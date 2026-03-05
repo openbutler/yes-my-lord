@@ -1,0 +1,93 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { Glob } from "bun";
+import type { TemplateEntry } from "../types";
+import { TEMPLATES_DIR } from "../utils/discover.ts";
+
+/**
+ * Explicit dest overrides for files that don't follow the default convention.
+ * Key: template path relative to templates dir (e.g. "cursor/rules/cursorrules.md")
+ * Value: destination path relative to project root
+ *
+ * Default convention: .<ide>/<feature>/<file>
+ * Add an entry here for anything that deviates (root-level files, renamed files, etc.)
+ */
+const DEST_OVERRIDES: Record<string, string> = {
+	// Claude — root-level files
+	"claude/CLAUDE.md": "CLAUDE.md",
+	"claude/AGENTS.md": "AGENTS.md",
+	// Cursor — .cursorrules is a dotfile at root
+	"cursor/rules/cursorrules.md": ".cursorrules",
+	// VS Code — copilot instructions go under .github/
+	"vscode/rules/copilot-instructions.md": ".github/copilot-instructions.md",
+	// OpenCode — root-level files
+	"opencode/rules/AGENTS.md": "AGENTS.md",
+	"opencode/rules/opencode.json": "opencode.json",
+	"opencode/mcp/mcp.json": "mcp.json",
+};
+
+/**
+ * Derive the destination path from a template's relative path.
+ *
+ * Default: .<ide>/<feature>/<file>  (e.g. .claude/skills/commit.md)
+ * Exceptions live in DEST_OVERRIDES above.
+ */
+function deriveDest(templateRelPath: string): string {
+	const override = DEST_OVERRIDES[templateRelPath];
+	if (override) return override;
+
+	// Default: .<ide>/<feature>/<file>
+	const parts = templateRelPath.split("/");
+	const ide = parts[0] ?? "";
+	const rest = parts.slice(1).join("/");
+	return `.${ide}/${rest}`;
+}
+
+/**
+ * Scan the templates directory and resolve which templates to install
+ * based on user's IDE + feature selections.
+ *
+ * Folder structure: templates/<ide>/<feature>/<file>
+ * Just drop a file in the right folder — no registry or matrix needed.
+ *
+ * @param selectedFiles - Optional map of feature → allowed file names.
+ *   If a feature has an entry, only those files are included.
+ *   If a feature has no entry, all files in that feature are included.
+ */
+export function resolveTemplates(
+	ides: string[],
+	features: string[],
+	selectedFiles?: Record<string, string[]>,
+): TemplateEntry[] {
+	const entries: TemplateEntry[] = [];
+	const seen = new Set<string>();
+
+	for (const ide of ides) {
+		for (const feature of features) {
+			const featureDir = join(TEMPLATES_DIR, ide, feature);
+			if (!existsSync(featureDir)) continue;
+			const glob = new Glob("**/*");
+			const allowed = selectedFiles?.[feature];
+
+			for (const match of glob.scanSync({ cwd: featureDir, onlyFiles: true })) {
+				// If specific files were selected for this feature, filter
+				if (allowed && !allowed.includes(match)) continue;
+
+				const key = `${ide}/${feature}/${match}`;
+				const dest = deriveDest(key);
+
+				// Deduplicate by dest path (e.g., if claude and opencode both write AGENTS.md)
+				if (!seen.has(dest)) {
+					seen.add(dest);
+					entries.push({
+						key,
+						dest,
+						srcPath: join(featureDir, match),
+					});
+				}
+			}
+		}
+	}
+
+	return entries;
+}

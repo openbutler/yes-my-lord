@@ -1,0 +1,22 @@
+{
+	"github.copilot.chat.codeGeneration.instructions": [
+		{
+			"file": "copilot-instructions.md"
+		}
+	],
+	"github.copilot.chat.reviewSelection.instructions": [
+		{
+			"text": "Check for correctness, error handling, security issues, and adherence to project conventions. Be specific and actionable in feedback."
+		}
+	],
+	"github.copilot.chat.testGeneration.instructions": [
+		{
+			"text": "Follow existing test patterns in the project. Write descriptive test names. Cover happy paths, edge cases, and error conditions."
+		}
+	],
+	"github.copilot.chat.commitMessageGeneration.instructions": [
+		{
+			"text": "Use conventional commits format: type(scope): description. Types: feat, fix, refactor, docs, test, chore, ci. Keep the first line under 72 characters."
+		}
+	]
+}

@@ -1,0 +1,29 @@
+{
+	"name": "yes-my-lord",
+	"version": "0.1.0",
+	"description": "Scaffold production-ready AI agent configs for Claude Code, Cursor, VS Code + Copilot, and OpenCode",
+	"type": "module",
+	"bin": {
+		"yes-my-lord": "src/index.ts"
+	},
+	"scripts": {
+		"dev": "bun run src/index.ts",
+		"build": "bun run scripts/build.ts",
+		"lint": "bunx biome check --write .",
+		"test": "bun test"
+	},
+	"keywords": ["cli", "scaffold", "ai", "agent", "claude", "cursor", "copilot", "opencode"],
+	"license": "MIT",
+	"devDependencies": {
+		"@biomejs/biome": "latest",
+		"@types/bun": "latest",
+		"@types/node": "^25.3.3"
+	},
+	"peerDependencies": {
+		"typescript": "^5"
+	},
+	"dependencies": {
+		"@clack/prompts": "^1.1.0",
+		"commander": "^14.0.3"
+	}
+}
