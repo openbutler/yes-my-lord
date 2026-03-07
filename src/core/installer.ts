@@ -37,8 +37,14 @@ export async function install(config: UserConfig): Promise<number> {
 	if (!config.force) {
 		const ide = config.ides[0];
 		if (ide) {
-			const base = resolveBase(ide, config.scope);
-			const conflicts = entries.map((e) => e.dest).filter((dest) => existsSync(join(base, dest)));
+			const idePrefix = `.${ide}/`;
+			const resolveDest = (d: string) => {
+				if (config.scope === "global" && d.startsWith(idePrefix)) {
+					return join(resolveBase(ide, "global"), d.slice(idePrefix.length));
+				}
+				return join(process.cwd(), d);
+			};
+			const conflicts = entries.map((e) => e.dest).filter((d) => existsSync(resolveDest(d)));
 
 			if (conflicts.length > 0) {
 				p.log.warn(
@@ -70,8 +76,18 @@ export async function install(config: UserConfig): Promise<number> {
 
 		const ide = config.ides[0];
 		if (!ide) continue;
-		const base = resolveBase(ide, config.scope);
-		const dest = join(base, entry.dest);
+
+		// For global scope, IDE-config files (dest starts with .<ide>/) go to
+		// ~/.<ide>/ with the prefix stripped. Project-level files (CLAUDE.md, etc.)
+		// always go to cwd.
+		const idePrefix = `.${ide}/`;
+		let dest: string;
+		if (config.scope === "global" && entry.dest.startsWith(idePrefix)) {
+			const base = resolveBase(ide, "global");
+			dest = join(base, entry.dest.slice(idePrefix.length));
+		} else {
+			dest = join(process.cwd(), entry.dest);
+		}
 
 		const force = config.force || strategy === "overwrite-all";
 		const skip = strategy === "skip-all" && existsSync(dest);

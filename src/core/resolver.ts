@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { Glob } from "bun";
 import type { TemplateEntry } from "../types";
@@ -16,6 +16,8 @@ const DEST_OVERRIDES: Record<string, string> = {
 	// Claude — root-level files
 	"claude/CLAUDE.md": "CLAUDE.md",
 	"claude/AGENTS.md": "AGENTS.md",
+	"claude/.mcp.json": ".mcp.json",
+	"claude/settings.json": "settings.json",
 	// Cursor — .cursorrules is a dotfile at root
 	"cursor/rules/cursorrules.md": ".cursorrules",
 	// VS Code — copilot instructions go under .github/
@@ -63,6 +65,26 @@ export function resolveTemplates(
 	const seen = new Set<string>();
 
 	for (const ide of ides) {
+		const ideDir = join(TEMPLATES_DIR, ide);
+		if (!existsSync(ideDir)) continue;
+
+		// 1. Always include root-level files (e.g. CLAUDE.md, AGENTS.md, .mcp.json)
+		const rootFiles = readdirSync(ideDir).filter((f) => statSync(join(ideDir, f)).isFile());
+		for (const match of rootFiles) {
+			const key = `${ide}/${match}`;
+			const dest = deriveDest(key);
+
+			if (!seen.has(dest)) {
+				seen.add(dest);
+				entries.push({
+					key,
+					dest,
+					srcPath: join(ideDir, match),
+				});
+			}
+		}
+
+		// 2. Include files from selected features
 		for (const feature of features) {
 			const featureDir = join(TEMPLATES_DIR, ide, feature);
 			if (!existsSync(featureDir)) continue;

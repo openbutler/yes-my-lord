@@ -1,50 +1,55 @@
 # {{projectName}} — Agent Instructions
 
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Core Principles
+
+1. **Agent-First** — Delegate to specialized agents for domain tasks
+2. **Plan Before Execute** — Plan complex features before writing code
+3. **Test-Driven** — Write tests before implementation, 80%+ coverage required
+4. **Security-First** — Never compromise on security; validate all inputs
+5. **Immutability** — Always create new objects, never mutate existing ones
+
+
+## Available Agents
+
+| Agent | Purpose | When to Use |
+|-------|---------|-------------|
+| planner | Requirements gathering + task planning | New feature ideation, breaking down work into specs |
+| architect | Technical design documents | After requirements approved, architecture and API design |
+| implementer | Execute spec tasks | After tasks approved, writing code from the plan |
+
+## Agent Routing Rules
+
+When a user describes a new feature idea, wants to plan a feature, or discusses something that needs requirements — **always delegate to the planner agent**. Do NOT use built-in plan mode for feature work.
+
+**Auto-route to `planner` when the user:**
+- Describes a new feature, idea, or enhancement
+- Asks to "plan", "spec out", or "break down" a feature
+- Wants to add significant new functionality (not a simple bug fix or small change)
+
+**Auto-route to `architect` when the user:**
+- Has approved requirements and needs a design
+- Asks to "design", "architect", or "create a technical design"
+- References an existing `requirements.md` and wants to move forward
+
+**Auto-route to `implementer` when the user:**
+- Has approved tasks and wants to start coding
+- Says "implement", "start task", "next task", or "continue"
+- References a `tasks.md` file
+
+**Do NOT use agents for:**
+- Simple bug fixes, small edits, or one-off questions
+- Tasks that can be completed in under 3 steps without architectural decisions
+
 ## Workflow Orchestration
 
-### 1. Plan First
-- Enter plan mode for any non-trivial task (3+ steps or architectural decisions)
-- If something goes sideways, STOP and re-plan immediately
-- Write detailed specs upfront to reduce ambiguity
-- Use plan mode for verification steps, not just building
+### 1. Spec-Driven Development
+- For any non-trivial feature, use the agent pipeline: planner → architect → planner (tasks) → implementer
+- Each agent produces one artifact and stops for user approval
+- Never skip phases or combine agents in a single step
 
 ### 2. Subagent Strategy
 - Use subagents to keep the main context window clean
 - Offload research, exploration, and parallel analysis to subagents
 - One task per subagent for focused execution
-
-### 3. Self-Improvement Loop
-- After any correction from the user: update `tasks/lessons.md`
-- Write rules that prevent the same mistake twice
-- Review lessons at session start
-
-### 4. Verify Before Done
-- Never mark a task complete without proving it works
-- Run tests, check logs, demonstrate correctness
-- Ask: "Would a senior engineer approve this?"
-
-### 5. Demand Elegance (Balanced)
-- For non-trivial changes: pause and consider a cleaner approach
-- Skip this for simple, obvious fixes
-- Challenge your own work before presenting it
-
-### 6. Autonomous Problem Solving
-- When given a bug: just fix it
-- Point at logs, errors, failing tests — then resolve them
-- Minimize context switching for the user
-
-## Task Management
-
-1. **Plan**: Write plan to `tasks/todo.md` with checkable items
-2. **Confirm**: Check in before starting implementation
-3. **Track**: Mark items complete as you go
-4. **Explain**: High-level summary at each step
-5. **Document**: Add review section to `tasks/todo.md`
-6. **Learn**: Update `tasks/lessons.md` after corrections
-
-## Core Principles
-
-- **Simplicity First**: Make every change as simple as possible. Minimal code impact.
-- **No Shortcuts**: Find root causes. No temporary fixes. Senior developer standards.
-- **Minimal Blast Radius**: Changes touch only what's necessary. Avoid introducing bugs.
-- **Prove It Works**: Tests, logs, or demonstrations before marking done.
