@@ -7,6 +7,13 @@
 		"kimi-delegate": {
 			"command": "node",
 			"args": ["/home/user/projects/ai/kimi-delegate/server.mjs"]
+		},
+		"playwriter": {
+			"command": "npx",
+			"args": ["-y", "playwriter@latest"],
+			"env": {
+				"PLAYWRITER_AUTO_ENABLE": "1"
+			}
 		}
 	}
 }
