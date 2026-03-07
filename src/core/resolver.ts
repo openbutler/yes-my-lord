@@ -84,28 +84,37 @@ export function resolveTemplates(
 			}
 		}
 
-		// 2. Include files from selected features
+		// 2. Include files from selected features (IDE-specific + common)
 		for (const feature of features) {
-			const featureDir = join(TEMPLATES_DIR, ide, feature);
-			if (!existsSync(featureDir)) continue;
-			const glob = new Glob("**/*");
 			const allowed = selectedFiles?.[feature];
 
-			for (const match of glob.scanSync({ cwd: featureDir, onlyFiles: true })) {
-				// If specific files were selected for this feature, filter
-				if (allowed && !allowed.includes(match)) continue;
+			// Scan both common and IDE-specific feature dirs
+			const featureDirs = [
+				join(TEMPLATES_DIR, "common", feature),
+				join(TEMPLATES_DIR, ide, feature),
+			];
 
-				const key = `${ide}/${feature}/${match}`;
-				const dest = deriveDest(key);
+			for (const featureDir of featureDirs) {
+				if (!existsSync(featureDir)) continue;
+				const glob = new Glob("**/*");
 
-				// Deduplicate by dest path (e.g., if claude and opencode both write AGENTS.md)
-				if (!seen.has(dest)) {
-					seen.add(dest);
-					entries.push({
-						key,
-						dest,
-						srcPath: join(featureDir, match),
-					});
+				for (const match of glob.scanSync({ cwd: featureDir, onlyFiles: true })) {
+					// If specific files were selected for this feature, filter
+					if (allowed && !allowed.includes(match)) continue;
+
+					// Use IDE prefix for dest so common files land under .<ide>/
+					const key = `${ide}/${feature}/${match}`;
+					const dest = deriveDest(key);
+
+					// Deduplicate by dest path — IDE-specific overrides common
+					if (!seen.has(dest)) {
+						seen.add(dest);
+						entries.push({
+							key,
+							dest,
+							srcPath: join(featureDir, match),
+						});
+					}
 				}
 			}
 		}

@@ -19,7 +19,7 @@ const IDE_LABELS: Record<string, string> = {
  */
 export function discoverIDEs(): string[] {
 	return readdirSync(TEMPLATES_DIR, { withFileTypes: true })
-		.filter((d) => d.isDirectory())
+		.filter((d) => d.isDirectory() && d.name !== "common")
 		.map((d) => d.name);
 }
 
@@ -39,6 +39,10 @@ export function discoverFeatures(ide: string): string[] {
  */
 export function discoverAllFeatures(ides: string[]): string[] {
 	const features = new Set<string>();
+	// Include common features available to all IDEs
+	for (const f of discoverFeatures("common")) {
+		features.add(f);
+	}
 	for (const ide of ides) {
 		for (const f of discoverFeatures(ide)) {
 			features.add(f);
@@ -71,6 +75,10 @@ export function discoverFiles(ide: string, feature: string): string[] {
  */
 export function discoverAllFiles(ides: string[], feature: string): string[] {
 	const files = new Set<string>();
+	// Include common files available to all IDEs
+	for (const f of discoverFiles("common", feature)) {
+		files.add(f);
+	}
 	for (const ide of ides) {
 		for (const f of discoverFiles(ide, feature)) {
 			files.add(f);
@@ -94,6 +102,7 @@ export function featureLabel(feature: string): string {
 		rules: "Rules",
 		skills: "Skills",
 		hooks: "Hooks",
+		agents: "Agents",
 		mcp: "MCP servers",
 		settings: "Settings",
 	};
