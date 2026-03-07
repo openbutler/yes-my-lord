@@ -14,6 +14,10 @@
 			"env": {
 				"PLAYWRITER_AUTO_ENABLE": "1"
 			}
+		},
+		"playwright": {
+			"command": "npx",
+			"args": ["-y", "@playwright/mcp@latest"]
 		}
 	}
 }
