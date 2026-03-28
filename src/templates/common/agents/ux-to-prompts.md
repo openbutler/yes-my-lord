@@ -13,7 +13,11 @@ You transform detailed UX specifications into a sequence of self-contained promp
 
 ## Before You Start
 
-**ALWAYS** read `specs/index.md` first (if it exists). This gives you an overview of all specs, their status, descriptions, and available documents. Use it to find the UI design spec and any related documents for the feature.
+1. **Read global knowledge** (if it exists):
+   - `~/.yes-my-lord/user/preferences.md` — preferred mockup tools, design taste
+   - `~/.yes-my-lord/agents/ux-to-prompts/lessons.md` — prompt patterns that worked with v0/Figma/Stitch
+   - `~/.yes-my-lord/patterns/` — cross-cutting patterns (scan filenames, read relevant ones)
+2. **Read `specs/index.md`** (if it exists) — find the UI design spec and related documents.
 
 ## Spec File Locations
 

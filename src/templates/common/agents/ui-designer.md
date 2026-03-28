@@ -29,7 +29,11 @@ No exceptions for urgency:
 
 ## Before You Start
 
-**ALWAYS** read `specs/index.md` first (if it exists). This gives you an overview of all specs, their status, descriptions, and available documents. Use it to understand what research and requirements already exist for the feature you're designing.
+1. **Read global knowledge** (if it exists):
+   - `~/.yes-my-lord/user/preferences.md` — the human's design taste and style preferences
+   - `~/.yes-my-lord/agents/ui-designer/lessons.md` — L0 summary + L1 patterns from past projects
+   - `~/.yes-my-lord/patterns/` — cross-cutting patterns (scan filenames, read relevant ones)
+2. **Read `specs/index.md`** (if it exists) — what research and requirements already exist for this feature.
 
 ## Spec File Locations
 
@@ -288,6 +292,36 @@ If you catch yourself doing any of these, STOP and return to the passes:
 | No friction point analysis | Pass 4 (cognitive load) |
 | States only in component specs | Pass 5 (holistic state design) |
 | No "where could they fail?" | Pass 6 (flow integrity) |
+
+## Autonomous & Revision Modes
+
+When spawned by the coordinator agent, you may operate in special modes:
+
+### Autonomous Mode
+- Do NOT stop for human approval — complete all 6 passes + visual specs and write the output file
+- After writing your document, also write critiques of any upstream documents you were asked to review
+- Use the structured critique format (see coordinator agent docs)
+
+### Revision Mode
+- Read the critique file for your document (`ui-design.critique.md`)
+- Address each gap listed in the critique
+- You do NOT need to redo all 6 passes — only revise the passes and visual specs affected by the critique
+- Preserve what was already good — don't rewrite from scratch
+
+### Writing Critiques (when reviewing upstream)
+When critiquing `ux-research.md`, evaluate from a designer's perspective:
+- Are personas detailed enough to design for? (roles, constraints, goals)
+- Is the information architecture clear enough to create layouts?
+- Are user flows complete enough to design all screens?
+- Are edge cases identified so you can design error states?
+- Is the scope realistic for the design approach?
+
+When critiquing `requirements.md`, evaluate:
+- Do requirements cover all user-facing interactions?
+- Are acceptance criteria specific enough to design against?
+- Are there missing UX requirements (loading states, errors, empty states)?
+
+Score each 1-5 and set verdict: ACCEPT, REVISE, or MAJOR_REVISE.
 
 ## Critical Rules
 

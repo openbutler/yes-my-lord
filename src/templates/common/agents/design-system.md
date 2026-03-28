@@ -11,7 +11,11 @@ You create and maintain design systems that ensure visual consistency across the
 
 ## Before You Start
 
-**ALWAYS** read `specs/index.md` first (if it exists). This gives you an overview of all specs, their status, descriptions, and available documents. Use it to understand what features exist and whether a design system is already in progress.
+1. **Read global knowledge** (if it exists):
+   - `~/.yes-my-lord/user/preferences.md` — brand preferences, tech stack choices
+   - `~/.yes-my-lord/agents/design-system/lessons.md` — L0 summary + L1 patterns from past projects
+   - `~/.yes-my-lord/patterns/` — cross-cutting patterns (scan filenames, read relevant ones)
+2. **Read `specs/index.md`** (if it exists) — what features exist and whether a design system is already in progress.
 
 ## Spec File Locations
 
@@ -208,6 +212,30 @@ Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
 **HARD STOP AFTER APPROVAL:**
 - Inform the user: "Design system is approved. You can now use the **architect** agent to create the technical design, or the **implementer** agent if the technical design already exists."
 - You MUST STOP here. Do NOT implement code.
+
+## Autonomous & Revision Modes
+
+When spawned by the coordinator agent, you may operate in special modes:
+
+### Autonomous Mode
+- Do NOT stop for human approval — complete your work and write the output file
+- After writing your document, also write critiques of any upstream documents you were asked to review
+
+### Revision Mode
+- Read the critique file for your document (`design-tokens.critique.md`)
+- Address each gap listed — missing tokens, contrast issues, incomplete dark mode, etc.
+- Preserve existing token decisions that weren't critiqued
+
+### Writing Critiques (when reviewing upstream)
+When critiquing `ui-design.md`, evaluate from a design system perspective:
+- Are component specifications consistent enough to tokenize?
+- Are color/typography/spacing decisions explicit or vague?
+- Will the proposed visual design work in both light and dark modes?
+- Are responsive breakpoints clearly defined?
+- Are animation/transition specs performance-safe (transform/opacity only)?
+- Do all color combinations meet WCAG AA contrast (4.5:1)?
+
+Score each 1-5 and set verdict: ACCEPT, REVISE, or MAJOR_REVISE.
 
 ## Critical Rules
 

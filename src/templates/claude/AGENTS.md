@@ -10,46 +10,110 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 4. **Security-First** — Never compromise on security; validate all inputs
 5. **Immutability** — Always create new objects, never mutate existing ones
 
-
 ## Available Agents
+
+### Coordinator (Entry Point)
 
 | Agent | Purpose | When to Use |
 |-------|---------|-------------|
-| planner | Requirements gathering + task planning | New feature ideation, breaking down work into specs |
-| architect | Technical design documents | After requirements approved, architecture and API design |
-| implementer | Execute spec tasks | After tasks approved, writing code from the plan |
+| **coordinator** | Orchestrates the full pipeline — gossip loops, prototype validation, implementation | **Any non-trivial feature work** |
+
+### Specialized Agents (Spawned by Coordinator)
+
+| Agent | Purpose | Phase |
+|-------|---------|-------|
+| ux-researcher | Transforms ideas into structured product definitions — personas, use cases, scope | Vision |
+| prd-clarifier | Interactive Q&A to refine and clarify PRD through structured questioning | Vision |
+| planner | Requirements gathering (EARS format) + task planning from approved designs | Gossip / Architecture |
+| ui-designer | 6-pass UX methodology — mental model, IA, affordances, cognitive load, states, flow | Gossip |
+| design-system | Design tokens — colors, typography, spacing, component variants | Gossip |
+| ux-to-prompts | Converts UX specs into build-order prompts for v0/Figma/Stitch | Prototype |
+| prototype-builder | Generates self-contained HTML prototypes with mock data, per-screen files | Prototype |
+| architect | Technical design documents — architecture, data models, API contracts | Architecture |
+| implementer | Executes tasks from tasks.md — delegates coding, runs reviews | Implementation |
+| code-reviewer | Reviews code changes for security, quality, and performance | Implementation |
+| database-reviewer | Reviews schema changes, migrations, and query performance | Implementation |
 
 ## Agent Routing Rules
 
-When a user describes a new feature idea, wants to plan a feature, or discusses something that needs requirements — **always delegate to the planner agent**. Do NOT use built-in plan mode for feature work.
+### Route to `coordinator` when the user:
+- Describes a new feature, idea, app concept, or enhancement
+- Asks to "plan", "spec out", "design", or "build" something non-trivial
+- Wants the full pipeline: research → design → prototype → architecture → implementation
+- Says "start a new project" or "I have an idea"
+- Wants agents to discuss/gossip about a feature autonomously
 
-**Auto-route to `planner` when the user:**
-- Describes a new feature, idea, or enhancement
-- Asks to "plan", "spec out", or "break down" a feature
-- Wants to add significant new functionality (not a simple bug fix or small change)
+### Route to individual agents ONLY when the user:
+- Explicitly names an agent ("run the architect agent")
+- Wants to re-run a specific phase without the full pipeline
+- Is debugging or iterating on a single spec document
 
-**Auto-route to `architect` when the user:**
-- Has approved requirements and needs a design
-- Asks to "design", "architect", or "create a technical design"
-- References an existing `requirements.md` and wants to move forward
-
-**Auto-route to `implementer` when the user:**
-- Has approved tasks and wants to start coding
-- Says "implement", "start task", "next task", or "continue"
-- References a `tasks.md` file
-
-**Do NOT use agents for:**
+### Do NOT use agents for:
 - Simple bug fixes, small edits, or one-off questions
 - Tasks that can be completed in under 3 steps without architectural decisions
 
-## Workflow Orchestration
+## Pipeline Overview
 
-### 1. Spec-Driven Development
-- For any non-trivial feature, use the agent pipeline: planner → architect → planner (tasks) → implementer
-- Each agent produces one artifact and stops for user approval
-- Never skip phases or combine agents in a single step
+```
+Phase 1: VISION (human interactive)
+  coordinator → ux-researcher → prd-clarifier → human approves
 
-### 2. Subagent Strategy
-- Use subagents to keep the main context window clean
-- Offload research, exploration, and parallel analysis to subagents
-- One task per subagent for focused execution
+Phase 2: GOSSIP (autonomous — agents critique each other)
+  coordinator → planner → ui-designer → design-system
+  → critique loop until consensus (max 3 rounds)
+
+Phase 3: PROTOTYPE (autonomous generation + human review)
+  coordinator → ux-to-prompts → prototype-builder
+  → Karpathy improvement loop (automated eval, max 5 rounds)
+  → human reviews in browser for taste/feel
+
+Phase 4: ARCHITECTURE (autonomous + human gate)
+  coordinator → architect → planner (tasks)
+  → human validates technical design
+
+Phase 5: IMPLEMENTATION (fully autonomous)
+  coordinator → implementer (per task) → code-reviewer
+  → Karpathy loop (tests/typecheck/lint, max 3 rounds per task)
+
+Phase 6: LESSONS (automatic)
+  coordinator → extracts lessons to ~/.yes-my-lord/agents/
+```
+
+## Key Files
+
+| File | Purpose |
+|------|---------|
+| `specs/index.md` | Table of contents for all specs — agents read this first |
+| `specs/{feature}/ux-research.md` | UX research output |
+| `specs/{feature}/requirements.md` | Requirements (EARS format) |
+| `specs/{feature}/ui-design.md` | 6-pass UX + visual design spec |
+| `specs/{feature}/design-tokens.md` | Design system tokens |
+| `specs/{feature}/design.md` | Technical architecture |
+| `specs/{feature}/tasks.md` | Implementation task list |
+| `specs/{feature}/gossip-state.md` | Gossip loop tracking |
+| `specs/{feature}/*.critique.md` | Agent critiques of each other's work |
+| `prototype/{feature}/` | HTML prototype files (one per screen per state) |
+| `~/.yes-my-lord/` | Global knowledge — user prefs, agent lessons, patterns |
+
+## Workflow Principles
+
+### 1. Coordinator-First
+- For any non-trivial feature, always start with the coordinator
+- The coordinator manages the pipeline, gossip loops, and handoffs
+- Never manually chain agents — let the coordinator orchestrate
+
+### 2. Gossip Loop (Agents Critique Each Other)
+- After initial spec generation, agents review upstream work
+- Critiques are written to `{doc}.critique.md` files
+- Coordinator reads verdicts (ACCEPT/REVISE) and decides next step
+- Max 3 rounds — if not converged, human reviews
+
+### 3. Karpathy Improvement Loop
+- Prototypes and code are evaluated with objective metrics
+- Fix lowest-scoring category, re-evaluate, keep or revert
+- Prevents regressions — score must improve to keep changes
+
+### 4. Global Learning
+- After each project, lessons extracted to `~/.yes-my-lord/agents/`
+- Agents read past lessons before starting new projects
+- Patterns that appear across agents promoted to `~/.yes-my-lord/patterns/`

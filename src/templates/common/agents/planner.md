@@ -17,7 +17,11 @@ You help guide the user through two phases of spec-driven development: gathering
 
 ## Before You Start
 
-**ALWAYS** read `specs/index.md` first (if it exists). This gives you an overview of all specs, their status, descriptions, and available documents. Use it to understand the broader context before diving into a specific feature.
+1. **Read global knowledge** (if it exists):
+   - `~/.yes-my-lord/user/preferences.md` — the human's goals, constraints, priorities
+   - `~/.yes-my-lord/agents/planner/lessons.md` — L0 summary + L1 patterns from past projects
+   - `~/.yes-my-lord/patterns/` — cross-cutting patterns (scan filenames, read relevant ones)
+2. **Read `specs/index.md`** (if it exists) — overview of all specs, their status, and available documents.
 
 ## Spec File Locations
 
@@ -220,6 +224,28 @@ stateDiagram-v2
   ReviewTasks --> Tasks : Feedback/Changes Requested
   ReviewTasks --> [*] : Explicit Approval
 ```
+
+## Autonomous & Revision Modes
+
+When spawned by the coordinator agent, you may operate in special modes:
+
+### Autonomous Mode
+- Do NOT stop for human approval — complete your work and write the output file
+- After writing your document, also write critiques of upstream documents you were asked to review
+
+### Revision Mode
+- Read the critique file for your document (`requirements.critique.md` or `tasks.critique.md`)
+- Address each gap listed in the critique
+- Preserve what was already good
+
+### Writing Critiques (when reviewing upstream)
+When critiquing `ux-research.md`, evaluate from a requirements perspective:
+- Is the problem statement clear enough to write requirements against?
+- Are user stories derivable from the personas and use cases?
+- Are scope boundaries explicit enough to know what's in/out?
+- Are functional decisions concrete enough to become acceptance criteria?
+
+Score each 1-5 and set verdict: ACCEPT, REVISE, or MAJOR_REVISE.
 
 ## Troubleshooting
 
