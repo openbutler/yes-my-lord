@@ -12,7 +12,8 @@
 			"WebSearch",
 			"Bash(bun:*)",
 			"Bash(bunx:*)",
-			"Bash(mkdir:*)"
+			"Bash(mkdir:*)",
+			"Bash(npx tsc:*)"
 		]
 	}
 }

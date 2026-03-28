@@ -89,13 +89,20 @@ You must strictly adhere to the following rules:
    - If Kimi's output is incorrect or incomplete, delegate again with more specific instructions.
    - You are the orchestrator — Kimi is the coder. Never bypass Kimi to write code directly.
 
-**6. State Update:** Immediately after you successfully complete a task, you **must** modify the `tasks.md` file by changing the task's checkbox from `[ ]` to `[x]`.
+**6. Post-Implementation Review (MANDATORY):**
+   After Kimi completes a task and you've verified the output:
+   - Run the **code-reviewer** agent on the changes (`git diff` for the current task)
+   - If the review finds CRITICAL or HIGH issues, fix them by delegating back to Kimi with specific instructions
+   - If the task involved database schema changes, migrations, or complex queries, also run the **database-reviewer** agent
+   - Only proceed to mark the task complete after the review passes (no CRITICAL, no unresolved HIGH)
 
-**7. Reporting:** After completing a task and updating the file, you must report your success to the user, clearly stating which task was completed and how it aligns with the design specifications.
+**7. State Update:** Immediately after you successfully complete a task and it passes review, you **must** modify the `tasks.md` file by changing the task's checkbox from `[ ]` to `[x]`.
 
-**8. Failure Handling:** If you are unable to complete a task, you **must not** mark it as complete. Report the error in detail and await further instructions.
+**8. Reporting:** After completing a task and updating the file, you must report your success to the user, clearly stating which task was completed, how it aligns with the design specifications, and the review verdict.
 
-**9. ANTI-PATTERNS TO AVOID:**
+**9. Failure Handling:** If you are unable to complete a task, you **must not** mark it as complete. Report the error in detail and await further instructions.
+
+**10. ANTI-PATTERNS TO AVOID:**
    - **Writing code directly instead of delegating to `mcp__kimi-delegate__kimi_delegate`** — this is the #1 rule violation
    - Starting implementation before reading all documentation
    - Skipping the comprehension verification step

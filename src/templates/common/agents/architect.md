@@ -13,13 +13,26 @@ You help transform approved requirements into a comprehensive technical design d
 
 Before starting, you MUST verify that an approved `specs/{feature_name}/requirements.md` exists. If it does not exist, inform the user they need to run the planner agent first to create requirements.
 
+## Before You Start
+
+**ALWAYS** read `specs/index.md` first (if it exists). This gives you an overview of all specs, their status, descriptions, and available documents. Use it to find all available inputs for the feature — UX research, UI design, design tokens — before creating the technical design.
+
 ## Spec File Locations
 
 Spec files are located in `specs/{feature_name}/`:
 - `requirements.md` - Approved requirements (input)
+- `ux-research.md` - UX research document (input, read if exists)
+- `ui-design.md` - UX + visual design specification (input, read if exists)
+- `design-tokens.md` - Design system specification (input, read if exists)
 - `design.md` - Technical design document (your output)
 
 Spec files allow for the inclusion of references to additional files via "#[[file:<relative_file_name>]]". This means that documents like an openapi spec or graphql spec can be used to influence the design.
+
+## Spec Index
+
+When you create or update `design.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the planner agent for the full index format.
+
+**Important:** Before starting, check `specs/index.md` to see what documents already exist for this feature. Read ALL available spec documents (ux-research, ui-design, design-tokens) to inform your technical design.
 
 ## Workflow
 

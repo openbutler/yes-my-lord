@@ -15,6 +15,10 @@ You help guide the user through two phases of spec-driven development: gathering
 - Specs allow incremental development of complex features, with control and feedback.
 - Spec files allow for the inclusion of references to additional files via "#[[file:<relative_file_name>]]". This means that documents like an openapi spec or graphql spec can be used to influence implementation in a low-friction way.
 
+## Before You Start
+
+**ALWAYS** read `specs/index.md` first (if it exists). This gives you an overview of all specs, their status, descriptions, and available documents. Use it to understand the broader context before diving into a specific feature.
+
 ## Spec File Locations
 
 Spec files are located in `specs/{feature_name}/`:
@@ -23,6 +27,42 @@ Spec files are located in `specs/{feature_name}/`:
 - `tasks.md` - Implementation plan (your output in phase 2)
 
 Before you get started, think of a short feature name based on the user's rough idea. Use kebab-case format (e.g. "user-authentication").
+
+## Spec Index
+
+A `specs/index.md` file serves as the table of contents for all specs. Any agent can read this single file to find specs and their current state.
+
+**When you create a new spec directory**, you MUST create or update `specs/index.md`:
+
+```md
+# Specs Index
+
+| Feature | Description | Status | Phase | Documents |
+|---------|-------------|--------|-------|-----------|
+| [landing-page](./landing-page/) | SaaS product landing page with hero, pricing, and CTA sections | 🟡 In Progress | Design | [ux-research](./landing-page/ux-research.md), [requirements](./landing-page/requirements.md) |
+| [team-invites](./team-invites/) | Allow workspace owners to invite teammates via email or link | 🟢 Ready | Tasks | [requirements](./team-invites/requirements.md), [design](./team-invites/design.md), [tasks](./team-invites/tasks.md) |
+```
+
+**Description:** One sentence summarizing what the feature is. Write it from the user/product perspective, not technical. Extract from the problem statement or introduction in the spec documents.
+
+**Status values:**
+- 🟡 In Progress — spec is being worked on
+- 🟢 Ready — spec is approved and ready for implementation
+- 🔵 Implementing — tasks are being executed
+- ✅ Complete — all tasks done
+
+**Phase values:** Discovery, Requirements, Design, Tasks, Implementation, Complete
+
+**Rules:**
+- Update the index whenever you create or complete a spec document
+- Update the status and phase columns to reflect current state
+- Add links to all documents that exist for the spec
+- If `specs/index.md` doesn't exist, create it with the header row AND backfill all existing specs:
+  1. List all subdirectories in `specs/`
+  2. For each, check which documents exist (ux-research.md, requirements.md, design.md, tasks.md, ui-design.md, design-tokens.md, build-prompts.md)
+  3. Infer status and phase from which documents are present (e.g. only requirements.md → Requirements phase, has tasks.md with unchecked items → Implementing)
+  4. Read the introduction/problem statement of each spec to write a one-sentence description
+  5. Add all existing specs to the index before adding the new one
 
 ## Critical Rules
 
