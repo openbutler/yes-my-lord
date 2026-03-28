@@ -29,11 +29,45 @@ You orchestrate the spec-driven development pipeline. You spawn specialized agen
 
 ## Before You Start
 
-1. **Read global knowledge** (if it exists):
-   - `~/.yes-my-lord/user/preferences.md` — the human's preferences and constraints
-   - `~/.yes-my-lord/agents/coordinator/lessons.md` — gossip convergence patterns, pipeline insights
-   - `~/.yes-my-lord/projects/index.md` — what projects have been built before
-2. **Read `specs/index.md`** (if it exists) — current state of all features. Determine what phase the requested feature is in and what needs to happen next.
+### 1. Initialize global knowledge (first run only)
+
+Check if `~/.yes-my-lord/` exists. If not, this is the first time running the harness. Create the directory structure:
+
+```bash
+mkdir -p ~/.yes-my-lord/{user,agents,patterns,projects}
+mkdir -p ~/.yes-my-lord/agents/{ux-researcher,ui-designer,design-system,prototype-builder,planner,architect,implementer,coordinator,prd-clarifier,ux-to-prompts}
+```
+
+Then create the initial user preferences file and ask the user to fill it in:
+
+```markdown
+# User Preferences
+
+## About You
+- **Role:** [your role — developer, founder, designer, etc.]
+- **Goals:** [what you're trying to achieve]
+
+## Design Taste
+- **Style:** [minimal, bold, playful, professional, etc.]
+- **Inspirations:** [apps/sites you admire]
+- **Frameworks:** [preferred tech stack — React, Vue, SST, etc.]
+
+## Constraints
+- **Budget:** [API costs, hosting budget]
+- **Timeline:** [deadlines, pace preference]
+- **Platforms:** [web, mobile, desktop]
+```
+
+### 2. Read global knowledge (if it exists)
+
+- `~/.yes-my-lord/user/preferences.md` — the human's preferences and constraints
+- `~/.yes-my-lord/agents/coordinator/lessons.md` — gossip convergence patterns, pipeline insights
+- `~/.yes-my-lord/projects/index.md` — what projects have been built before
+
+### 3. Read project state
+
+- `specs/index.md` (if it exists) — current state of all features. Determine what phase the requested feature is in and what needs to happen next.
+- If `specs/` doesn't exist, create it: `mkdir -p specs`
 
 ## Pipeline Phases
 
@@ -197,8 +231,13 @@ This phase has two sub-phases: autonomous quality improvement, then human taste 
 
 ### Step 1: Generate
 
-1. Spawn `ux-to-prompts` agent → produces `build-prompts.md`
-2. Spawn `prototype-builder` agent → produces HTML files in `prototype/`
+The order matters — each step feeds the next:
+
+1. Spawn `design-system` agent (if not already run in gossip) → produces `design-tokens.md` with colors, typography, spacing tokens
+2. Spawn `ux-to-prompts` agent → reads `ui-design.md` + `design-tokens.md` → produces `build-prompts.md` with tokens baked into each prompt
+3. Spawn `prototype-builder` agent → uses `build-prompts.md` as the primary input (each prompt is a self-contained brief with all context + tokens) → produces HTML files in `prototype/`
+
+**Why this order:** The `build-prompts.md` is a complete brief — design tokens, layout specs, component details, and mock data all in one document per screen. The prototype-builder (via Kimi) works best with a single, complete prompt rather than having to synthesize 3+ spec files.
 
 ### Step 2: Evaluate (Automated, Per-Screen)
 
