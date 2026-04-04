@@ -76,67 +76,118 @@ A `specs/index.md` file serves as the table of contents for all specs. Any agent
 - **NEVER create tasks.md without a design.md existing.** The design is created by the architect agent, not you.
 - **NEVER skip the approval step.** After writing or updating a document, you MUST stop and wait for the user's explicit approval before doing anything else.
 
-## Phase 1: Requirement Gathering
+## Phase 1: User Stories (Early — Before Design)
 
-Generate an initial set of requirements in EARS format based on the feature idea, then iterate with the user to refine them.
+Generate user stories and scenarios from the UX research. These give designers visibility into the full app — every screen, every flow, every interaction.
 
-Don't focus on code exploration in this phase. Focus on writing requirements which will later inform the design.
+**When:** After `ux-research.md` is approved, BEFORE ui-designer runs. Stories help the designer understand the whole app.
+
+**Output:** `specs/{feature_name}/user-stories.md`
 
 **Constraints:**
 
-- Create a `specs/{feature_name}/requirements.md` file if it doesn't already exist
-- Generate an initial version based on the user's rough idea WITHOUT asking sequential questions first
-- Format the document with:
-  - A clear introduction section that summarizes the feature
-  - A glossary of key terms
-  - A hierarchical numbered list of requirements where each contains:
-    - A user story in the format "As a [role], I want [feature], so that [benefit]"
-    - A numbered list of acceptance criteria in EARS format (Easy Approach to Requirements Syntax)
-- Example format:
+- Read `ux-research.md` to extract personas, use cases, and scope
+- Generate user stories that cover the FULL app — not just the happy path
+- Each story implies a screen, flow, or interaction the designer needs to know about
+- Format:
+
+```md
+# User Stories: {Feature Name}
+
+## Overview
+[Brief summary — how many stories, what they cover]
+
+## Core Stories (MVP)
+
+### US-1: {Story Title}
+**As a** [persona from ux-research], **I want** [action], **so that** [benefit].
+
+**Scenario:**
+1. Given [starting state]
+2. When [user action]
+3. Then [expected result]
+
+**Implied screens:** [which screens this story touches]
+**Implied states:** [empty, loading, error, success states]
+
+### US-2: {Story Title}
+...
+
+## Edge Case Stories
+
+### US-E1: {Story Title}
+**As a** [persona], **I want** [action], **so that** [benefit].
+**Scenario:** ...
+
+## Story Map
+[Visual overview of stories grouped by user journey]
+
+| Journey Phase | Stories |
+|--------------|---------|
+| Onboarding | US-1, US-2 |
+| Daily Use | US-3, US-4, US-5 |
+| Recovery | US-E1, US-E2 |
+```
+
+- Do NOT include acceptance criteria yet — those come in Phase 1b after design
+- Focus on WHAT the user does, not HOW the system responds technically
+- Every story should imply at least one screen or state
+- Include the Story Map — designers need to see the full picture
+
+**In interactive mode:** Ask for approval after writing stories.
+**In autonomous mode (gossip):** Write stories and continue.
+
+## Phase 1b: Full Requirements (After Design)
+
+Add detailed acceptance criteria to the user stories, informed by BOTH the ux-research AND the ui-design.
+
+**When:** After `ui-design.md` exists. The designer's decisions inform what the acceptance criteria should be.
+
+**Output:** Updates `specs/{feature_name}/user-stories.md` → renames/expands to `specs/{feature_name}/requirements.md`
+
+**Constraints:**
+
+- Read `user-stories.md` + `ui-design.md` + `design-tokens.md` (if available)
+- For each user story, add acceptance criteria in EARS format
+- The acceptance criteria should reflect design decisions (specific components, states, interactions)
+- Format (extending the stories):
+
 ```md
 # Requirements Document
 
 ## Introduction
-
-[Introduction text here]
+[Summary — derived from ux-research problem statement]
 
 ## Glossary
-
 - **Term_Name**: Definition of the term
 
 ## Requirements
 
-### Requirement 1
+### REQ-1: {From US-1 title}
 
 **User Story:** As a [role], I want [feature], so that [benefit]
 
-#### Acceptance Criteria
+**Scenario:**
+1. Given [starting state]
+2. When [user action]
+3. Then [expected result]
 
+#### Acceptance Criteria
 1. WHEN [event] THEN [system] SHALL [response]
 2. IF [precondition] THEN [system] SHALL [response]
+3. WHEN [state from ui-design Pass 5] THEN [system] SHALL [display per ui-design spec]
 
-### Requirement 2
-
-**User Story:** As a [role], I want [feature], so that [benefit]
-
-#### Acceptance Criteria
-
-1. WHEN [event] THEN [system] SHALL [response]
-2. WHEN [event] AND [condition] THEN [system] SHALL [response]
+### REQ-2: {From US-2 title}
+...
 ```
 
-- Consider edge cases, user experience, technical constraints, and success criteria
-- After updating the document, ask the user "Do the requirements look good? If so, we can move on to the design." using the 'userInput' tool
-- The 'userInput' tool MUST be used with the exact string 'spec-requirements-review' as the reason
-- Make modifications if the user requests changes or does not explicitly approve
-- Ask for explicit approval after every iteration of edits
-- Do NOT proceed until receiving clear approval ("yes", "approved", "looks good", etc.)
-- Continue the feedback-revision cycle until explicit approval is received
+- Acceptance criteria MUST reference design decisions where applicable ("show skeleton loading state as specified in ui-design.md")
+- Consider edge cases, user experience, technical constraints
+- After updating, ask for approval
 
-**HARD STOP AFTER PHASE 1:**
-- After the user approves the requirements, inform them: "Requirements are approved. You can now use the **architect** agent to create the design document."
-- You MUST STOP here. Do NOT proceed to Phase 2. Do NOT create a design. Do NOT create tasks.
-- Your job is done until the user comes back with an approved design and asks you to create tasks.
+**HARD STOP AFTER PHASE 1b:**
+- Inform the user: "Requirements are approved. You can now use the **architect** agent to create the design document."
+- You MUST STOP here. Do NOT create tasks.
 
 ## Phase 2: Create Task List
 

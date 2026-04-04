@@ -56,23 +56,23 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```
 Phase 1: VISION (human interactive)
-  coordinator → ux-researcher → prd-clarifier → human approves
+  coordinator → ux-researcher → prd-clarifier → planner (STORIES) → human approves
 
-Phase 2: GOSSIP (autonomous — agents critique each other)
-  coordinator → planner → ui-designer → design-system
+Phase 2: GOSSIP (autonomous — agents critique each other, delegate visual work to Kimi)
+  coordinator → ui-designer → design-system → planner (FULL REQUIREMENTS)
   → critique loop until consensus (max 3 rounds)
 
 Phase 3: PROTOTYPE (autonomous generation + human review)
-  coordinator → ux-to-prompts → prototype-builder
+  coordinator → design-system (refine) → ux-to-prompts → prototype-builder (via Kimi)
   → Karpathy improvement loop (automated eval, max 5 rounds)
   → human reviews in browser for taste/feel
 
 Phase 4: ARCHITECTURE (autonomous + human gate)
-  coordinator → architect → planner (tasks)
+  coordinator → architect → planner (TASKS)
   → human validates technical design
 
 Phase 5: IMPLEMENTATION (fully autonomous)
-  coordinator → implementer (per task) → code-reviewer
+  coordinator → implementer (per task, via Kimi) → code-reviewer
   → Karpathy loop (tests/typecheck/lint, max 3 rounds per task)
 
 Phase 6: LESSONS (automatic)
@@ -85,7 +85,8 @@ Phase 6: LESSONS (automatic)
 |------|---------|
 | `specs/index.md` | Table of contents for all specs — agents read this first |
 | `specs/{feature}/ux-research.md` | UX research output |
-| `specs/{feature}/requirements.md` | Requirements (EARS format) |
+| `specs/{feature}/user-stories.md` | User stories + scenarios (early, before design) |
+| `specs/{feature}/requirements.md` | Full requirements with EARS criteria (after design) |
 | `specs/{feature}/ui-design.md` | 6-pass UX + visual design spec |
 | `specs/{feature}/design-tokens.md` | Design system tokens |
 | `specs/{feature}/design.md` | Technical architecture |

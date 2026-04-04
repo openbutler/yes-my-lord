@@ -74,27 +74,32 @@ Then create the initial user preferences file and ask the user to fill it in:
 ```
 PHASE 1: VISION (human interactive)
   → ux-researcher (discovery mode) — human interacts
-  → prd-clarifier (optional) — human interacts
-  → Human approves
+  → prd-clarifier (mandatory) — human refines through Q&A
+  → planner (STORIES mode) — user stories + scenarios from ux-research
+  → Human approves stories
 
 PHASE 2: GOSSIP (autonomous — critique loop)
-  → planner (requirements from ux-research)
-  → ui-designer (6-pass, reviews ux-research first)
-  → design-system (reviews ui-design first)
+  → ui-designer (6-pass, reads stories + ux-research → delegates visual specs to Kimi)
+  → design-system (reads ui-design → delegates tokens to Kimi)
+  → planner (FULL REQUIREMENTS mode — adds EARS criteria informed by ui-design)
   → Critique loop: agents review each other, revise until converged
 
 PHASE 3: PROTOTYPE (human gate)
-  → ux-to-prompts (generate build prompts)
-  → prototype-builder (generate HTML)
-  → Human reviews prototype
+  → design-system (refine if gossip changed things)
+  → ux-to-prompts (generate build prompts with tokens baked in)
+  → prototype-builder (delegates HTML generation to Kimi)
+  → Karpathy eval loop → human taste review
 
 PHASE 4: ARCHITECTURE (autonomous + human gate)
   → architect (reads all specs)
-  → planner (creates tasks from design)
+  → planner (TASKS mode — creates tasks from design)
   → Human validates
 
 PHASE 5: IMPLEMENTATION (fully autonomous)
-  → implementer (executes tasks one by one)
+  → implementer (executes tasks one by one, delegates to Kimi)
+
+PHASE 6: LESSONS (automatic)
+  → extract learnings to ~/.yes-my-lord/
 ```
 
 ## Phase 1: Vision (Human Interactive)
@@ -115,9 +120,19 @@ This phase requires human interaction. Spawn agents in interactive mode.
    The clarifier forces the human to think through ambiguities, edge cases, and scope decisions NOW — before autonomous agents start working. Every minute spent here saves hours of gossip rounds later.
 
 4. After clarification session, update `ux-research.md` with resolved clarifications
-5. Update `specs/index.md` — status: 🟡 In Progress, phase: Discovery
 
-**STOP after Phase 1. Ask the user: "Vision refined and approved. Ready to start the autonomous gossip phase? Agents will discuss and critique the specs without your input."**
+5. Spawn `planner` agent in STORIES mode (interactive):
+   ```
+   Run the planner agent in STORIES mode for feature "{feature_name}".
+   Read specs/{feature_name}/ux-research.md and generate user stories.
+   Output to specs/{feature_name}/user-stories.md
+   ```
+   Stories give the designer visibility into the full app — every screen, every flow, every state.
+
+6. Wait for human to approve `user-stories.md`
+7. Update `specs/index.md` — status: 🟡 In Progress, phase: Stories
+
+**STOP after Phase 1. Ask the user: "Vision and user stories approved. Ready to start the autonomous gossip phase? Agents will design the UI/UX, create a design system, and write full requirements — all without your input."**
 
 ## Phase 2: Gossip (Autonomous Critique Loop)
 
@@ -125,11 +140,13 @@ This is the core autonomous phase. Agents review each other's work through criti
 
 ### Step 1: Initial Spec Generation
 
-Spawn agents sequentially. Each one reads upstream specs before working:
+Spawn agents sequentially. Each one reads upstream specs before working. The order matters — stories inform design, design informs requirements:
 
-1. **planner** — reads `ux-research.md`, produces `requirements.md`
-2. **ui-designer** — reads `ux-research.md` + `requirements.md`, produces `ui-design.md`
-3. **design-system** — reads `ui-design.md`, produces `design-tokens.md`
+1. **ui-designer** — reads `ux-research.md` + `user-stories.md` → delegates visual specs to Kimi → produces `ui-design.md`
+2. **design-system** — reads `ui-design.md` → delegates tokens to Kimi → produces `design-tokens.md`
+3. **planner (FULL REQUIREMENTS mode)** — reads `ux-research.md` + `user-stories.md` + `ui-design.md` → adds EARS acceptance criteria → produces `requirements.md`
+
+**Why this order:** The designer needs stories to see the whole app. Requirements need design decisions to write precise acceptance criteria (e.g. "show skeleton loading state as specified in ui-design.md").
 
 For each agent, use this prompt pattern:
 ```
@@ -366,11 +383,45 @@ Wait for human approval. If human gives feedback:
 
 **STOP when human approves.**
 
-## Phase 4: Architecture
+## Phase 4: Architecture (Single Pass + One Review)
 
-1. Spawn `architect` agent — reads ALL spec files (ux-research, requirements, ui-design, design-tokens)
-2. Spawn `planner` (Phase 2) — creates `tasks.md` from `design.md`
-3. Report to human for approval
+Architecture is deterministic — given approved specs + tech stack, the design mostly writes itself. No gossip loop needed, but one critique round to catch gaps.
+
+### Step 1: Generate
+
+1. Spawn `architect` agent in AUTONOMOUS mode:
+   ```
+   Read ALL spec files: ux-research.md, user-stories.md, requirements.md,
+   ui-design.md, design-tokens.md. Produce design.md.
+   Do NOT stop for human approval.
+   ```
+
+### Step 2: One Critique Round
+
+2. Spawn `planner` in AUTONOMOUS mode to critique `design.md`:
+   ```
+   Read design.md and requirements.md.
+   Write critique to specs/{feature_name}/design.critique.md.
+   Evaluate: Can you write concrete tasks from this design?
+   Are there gaps between requirements and architecture?
+   Are all user stories covered by the technical design?
+   ```
+
+3. Read the critique verdict:
+   - **ACCEPT** → proceed to tasks
+   - **REVISE** → spawn architect once more with the critique feedback, then proceed
+   - **MAJOR_REVISE** → spawn architect with feedback, re-critique once. If still MAJOR_REVISE → flag for human
+
+### Step 3: Tasks
+
+4. Spawn `planner` in TASKS mode → produces `tasks.md` from `design.md`
+5. Update `specs/index.md` — status: 🟢 Ready, phase: Tasks
+
+### Step 4: Human Validation
+
+Report to human: "Architecture and tasks are ready. Please review design.md and tasks.md before implementation begins."
+
+Wait for human approval.
 
 ## Phase 5: Implementation (Karpathy Loop for Code Quality)
 
