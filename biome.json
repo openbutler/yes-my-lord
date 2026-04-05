@@ -2,13 +2,15 @@
 	"$schema": "https://biomejs.dev/schemas/2.4.5/schema.json",
 	"formatter": {
 		"indentStyle": "tab",
-		"lineWidth": 100
+		"lineWidth": 100,
+		"includes": ["**", "!src/templates/**"]
 	},
 	"linter": {
 		"enabled": true,
 		"rules": {
 			"recommended": true
-		}
+		},
+		"includes": ["**", "!src/templates/**"]
 	},
 	"assist": {
 		"actions": {

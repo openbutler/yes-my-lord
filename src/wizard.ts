@@ -28,14 +28,13 @@ function bail(value: unknown): void {
 export async function runWizard(defaults?: Partial<UserConfig>): Promise<UserConfig> {
 	p.intro("yes-my-lord");
 
-	const detected = detectLanguage();
-
-	const lang = (await p.select({
+	const langs = (await p.multiselect({
 		message: "What type of project?",
 		options: LANGUAGE_OPTIONS,
-		initialValue: defaults?.lang ?? detected,
-	})) as Language;
-	bail(lang);
+		initialValues: defaults?.langs ?? ["typescript"],
+		required: true,
+	})) as Language[];
+	bail(langs);
 
 	// Auto-discover available IDEs from templates folder
 	const availableIDEs = discoverIDEs();
@@ -44,7 +43,7 @@ export async function runWizard(defaults?: Partial<UserConfig>): Promise<UserCon
 	const ides = (await p.multiselect({
 		message: "Which IDEs to configure?",
 		options: ideOptions,
-		initialValues: defaults?.ides ?? [availableIDEs[0] ?? "claude"],
+		initialValues: defaults?.ides ?? ["opencode"],
 		required: true,
 	})) as string[];
 	bail(ides);
@@ -56,8 +55,8 @@ export async function runWizard(defaults?: Partial<UserConfig>): Promise<UserCon
 	const features = (await p.multiselect({
 		message: "Select features:",
 		options: featureOptions,
-		initialValues: defaults?.features ?? availableFeatureNames,
-		required: true,
+		initialValues: defaults?.features ?? availableFeatureNames.filter(f => f !== "plugin"),
+		required: false,
 	})) as string[];
 	bail(features);
 
@@ -68,14 +67,14 @@ export async function runWizard(defaults?: Partial<UserConfig>): Promise<UserCon
 		message: "Install scope?",
 		options: [
 			{ value: "local" as Scope, label: "Local (current directory)" },
-			{ value: "global" as Scope, label: "Global (~/.claude, ~/.cursor, etc.)" },
+			{ value: "global" as Scope, label: "Global (~/.claude, ~/.config/opencode, etc.)" },
 		],
 		initialValue: defaults?.scope ?? ("local" as Scope),
 	})) as Scope;
 	bail(scope);
 
 	return {
-		lang,
+		langs,
 		ides,
 		features,
 		scope,
@@ -124,7 +123,7 @@ async function promptFileSelection(
  */
 export async function runAddWizard(
 	feature: string,
-	defaults?: { ides?: string[]; lang?: Language },
+	defaults?: { ides?: string[]; langs?: Language[] },
 ): Promise<UserConfig> {
 	p.intro("yes-my-lord");
 
@@ -169,7 +168,7 @@ export async function runAddWizard(
 	bail(selected);
 
 	return {
-		lang: defaults?.lang ?? detected,
+		langs: defaults?.langs ?? [detected],
 		ides,
 		features: [feature],
 		scope: "local",
@@ -186,7 +185,7 @@ export async function runEditWizard(presetName: string, existing?: Preset): Prom
 	const name = (await p.text({
 		message: "Preset display name:",
 		initialValue: existing?.name ?? presetName,
-		validate: (v) => (v.length === 0 ? "Name is required" : undefined),
+		validate: (v) => (v?.length === 0 ? "Name is required" : undefined),
 	})) as string;
 	bail(name);
 
@@ -198,12 +197,13 @@ export async function runEditWizard(presetName: string, existing?: Preset): Prom
 
 	const detected = detectLanguage();
 
-	const lang = (await p.select({
-		message: "Default language:",
+	const langs = (await p.multiselect({
+		message: "Default languages:",
 		options: LANGUAGE_OPTIONS,
-		initialValue: existing?.config.lang ?? detected,
-	})) as Language;
-	bail(lang);
+		initialValues: existing?.config.langs ?? [detected],
+		required: true,
+	})) as Language[];
+	bail(langs);
 
 	const availableIDEs = discoverIDEs();
 	const ideOptions = availableIDEs.map((ide) => ({ value: ide, label: ideLabel(ide) }));
@@ -222,8 +222,8 @@ export async function runEditWizard(presetName: string, existing?: Preset): Prom
 	const features = (await p.multiselect({
 		message: "Features to include:",
 		options: featureOptions,
-		initialValues: existing?.config.features ?? availableFeatureNames,
-		required: true,
+		initialValues: existing?.config.features ?? availableFeatureNames.filter(f => f !== "plugin"),
+		required: false,
 	})) as string[];
 	bail(features);
 
@@ -234,7 +234,7 @@ export async function runEditWizard(presetName: string, existing?: Preset): Prom
 		message: "Default scope:",
 		options: [
 			{ value: "local" as Scope, label: "Local (current directory)" },
-			{ value: "global" as Scope, label: "Global (~/.claude, ~/.cursor, etc.)" },
+			{ value: "global" as Scope, label: "Global (~/.claude, ~/.config/opencode, etc.)" },
 		],
 		initialValue: existing?.config.scope ?? ("local" as Scope),
 	})) as Scope;
@@ -244,7 +244,7 @@ export async function runEditWizard(presetName: string, existing?: Preset): Prom
 		name,
 		description,
 		config: {
-			lang,
+			langs,
 			ides,
 			features,
 			scope,
