@@ -8,7 +8,6 @@ export const TEMPLATES_DIR = join(import.meta.dir, "..", "templates");
 /** Nice display labels for known IDEs. Unknown ones get title-cased. */
 const IDE_LABELS: Record<string, string> = {
 	claude: "Claude Code",
-	cursor: "Cursor",
 	vscode: "VS Code + Copilot",
 	opencode: "OpenCode",
 };
@@ -52,7 +51,7 @@ export function discoverAllFeatures(ides: string[]): string[] {
 }
 
 /** Features where users can pick individual files */
-const SELECTABLE_FEATURES = new Set(["rules", "skills", "agents", "commands"]);
+const SELECTABLE_FEATURES = new Set(["skills", "agents", "commands", "plugin"]);
 
 export function isSelectableFeature(feature: string): boolean {
 	return SELECTABLE_FEATURES.has(feature);
@@ -61,10 +60,19 @@ export function isSelectableFeature(feature: string): boolean {
 /**
  * Discover individual template files for a given IDE + feature.
  * Returns relative file paths within that feature dir.
+ * For "plugin" feature, returns plugin folder names instead of individual files.
  */
 export function discoverFiles(ide: string, feature: string): string[] {
 	const featureDir = join(TEMPLATES_DIR, ide, feature);
 	if (!existsSync(featureDir)) return [];
+	
+	// For plugin feature, return folder names instead of files
+	if (feature === "plugin") {
+		return readdirSync(featureDir, { withFileTypes: true })
+			.filter((d) => d.isDirectory())
+			.map((d) => d.name);
+	}
+	
 	const glob = new Glob("**/*");
 	return [...glob.scanSync({ cwd: featureDir, onlyFiles: true })];
 }
@@ -103,8 +111,8 @@ export function featureLabel(feature: string): string {
 		skills: "Skills",
 		hooks: "Hooks",
 		agents: "Agents",
-		mcp: "MCP servers",
 		settings: "Settings",
+		plugin: "Plugins",
 	};
 	return labels[feature] ?? feature.charAt(0).toUpperCase() + feature.slice(1);
 }

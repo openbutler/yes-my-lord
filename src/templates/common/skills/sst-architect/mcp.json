@@ -1,44 +1,34 @@
 {
-    "mcpServers": {
-        "context7": {
-            "command": "npx",
-            "args": [
-                "-y",
-                "@upstash/context7-mcp"
-            ],
-            "env": {},
-            "disabled": false,
-            "autoApprove": [
-                "resolve-library-id",
-                "get-library-docs"
-            ]
-        },
-        "awsknowledge": {
-            "url": "https://knowledge-mcp.global.api.aws",
-            "disabled": false,
-            "autoApprove": []
-        },
-        "awspricing": {
-            "command": "uvx",
-            "args": [
-                "awslabs.aws-pricing-mcp-server@latest"
-            ],
-            "env": {
-                "FASTMCP_LOG_LEVEL": "ERROR"
-            },
-            "disabled": false,
-            "autoApprove": []
-        },
-        "awsapi": {
-            "command": "uvx",
-            "args": [
-                "awslabs.aws-api-mcp-server@latest"
-            ],
-            "env": {
-                "AWS_REGION": "eu-west-1"
-            },
-            "disabled": false,
-            "autoApprove": []
-        }
-    }
+	"mcpServers": {
+		"context7": {
+			"command": "npx",
+			"args": ["-y", "@upstash/context7-mcp"],
+			"env": {},
+			"disabled": false,
+			"autoApprove": ["resolve-library-id", "get-library-docs"]
+		},
+		"awsknowledge": {
+			"url": "https://knowledge-mcp.global.api.aws",
+			"disabled": false,
+			"autoApprove": []
+		},
+		"awspricing": {
+			"command": "uvx",
+			"args": ["awslabs.aws-pricing-mcp-server@latest"],
+			"env": {
+				"FASTMCP_LOG_LEVEL": "ERROR"
+			},
+			"disabled": false,
+			"autoApprove": []
+		},
+		"awsapi": {
+			"command": "uvx",
+			"args": ["awslabs.aws-api-mcp-server@latest"],
+			"env": {
+				"AWS_REGION": "eu-west-1"
+			},
+			"disabled": false,
+			"autoApprove": []
+		}
+	}
 }

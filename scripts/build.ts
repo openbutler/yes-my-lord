@@ -1,8 +1,9 @@
 /**
  * Build compiled binaries for all platforms using `bun build --compile`.
  */
-import { $ } from "bun";
+
 import { mkdirSync } from "node:fs";
+import { $ } from "bun";
 
 const TARGETS = [
 	"bun-linux-x64",

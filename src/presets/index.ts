@@ -9,11 +9,11 @@ const USER_PRESETS_DIR = join(import.meta.dir, "..", "..", "presets");
 const BUILTIN_PRESETS: Record<string, Preset> = {
 	"fullstack-ts": {
 		name: "Fullstack TypeScript",
-		description: "Claude Code + Cursor with all features for a TS project",
+		description: "Claude Code + OpenCode with all features for a TS project",
 		config: {
-			lang: "typescript",
-			ides: ["claude", "cursor"],
-			features: ["rules", "skills", "hooks", "mcp"],
+			langs: ["typescript"],
+			ides: ["claude", "opencode"],
+			features: ["rules", "skills", "hooks"],
 			scope: "local",
 		},
 	},
@@ -21,9 +21,9 @@ const BUILTIN_PRESETS: Record<string, Preset> = {
 		name: "Python ML",
 		description: "Claude Code + VS Code for Python / ML projects",
 		config: {
-			lang: "python",
+			langs: ["python"],
 			ides: ["claude", "vscode"],
-			features: ["rules", "skills", "hooks", "mcp"],
+			features: ["rules", "skills", "hooks"],
 			scope: "local",
 		},
 	},
@@ -31,7 +31,7 @@ const BUILTIN_PRESETS: Record<string, Preset> = {
 		name: "Minimal",
 		description: "Just Claude Code rules",
 		config: {
-			lang: "generic",
+			langs: ["generic"],
 			ides: ["claude"],
 			features: ["rules"],
 			scope: "local",
@@ -39,11 +39,11 @@ const BUILTIN_PRESETS: Record<string, Preset> = {
 	},
 	"all-ides": {
 		name: "All IDEs",
-		description: "Configure every supported IDE with rules and MCP",
+		description: "Configure every supported IDE with rules",
 		config: {
-			lang: "generic",
-			ides: ["claude", "cursor", "vscode", "opencode"],
-			features: ["rules", "mcp"],
+			langs: ["generic"],
+			ides: ["claude", "vscode", "opencode"],
+			features: ["rules"],
 			scope: "local",
 		},
 	},

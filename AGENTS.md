@@ -7,13 +7,13 @@ Setting up agents, skills, rules, hooks, and MCP servers from scratch
 for every new repository is repetitive, inconsistent, and error-prone.
 
 This project is an open-source scaffolding CLI that generates 
-production-ready configurations for Claude Code, Cursor, VS Code + Copilot, 
+production-ready configurations for Claude Code, VS Code + Copilot, 
 and OpenCode. One command bootstraps any repository with the right 
 structure — agent rules, skill templates, hooks, commands, and MCP configs 
 — tailored to your chosen IDE and workflow.
 
 ## What it scaffolds
-- Agent rules & memory files (CLAUDE.md, .cursorrules, .github/copilot-instructions.md)
+- Agent rules & memory files (CLAUDE.md, .github/copilot-instructions.md, opencode.jsonc)
 - Reusable skill & hook templates
 - MCP server configurations
 - Task management structure (todo.md, lessons.md)

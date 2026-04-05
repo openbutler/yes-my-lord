@@ -23,7 +23,7 @@ async function main() {
 
 	if (flags.add) {
 		// --add <feature>: pick individual files from a single feature
-		config = await runAddWizard(flags.add, { lang: flags.lang });
+		config = await runAddWizard(flags.add, { langs: flags.langs });
 		config.dryRun = flags.dryRun;
 		config.force = flags.force;
 	} else if (flags.preset) {
@@ -53,9 +53,9 @@ async function main() {
 		// -y without preset: non-interactive with defaults
 		p.intro("yes-my-lord");
 		config = {
-			lang: flags.lang ?? detectLanguage(),
-			ides: ["claude"],
-			features: ["rules", "skills", "hooks", "mcp"],
+			langs: flags.langs ?? [detectLanguage()],
+			ides: flags.ides ?? ["claude", "opencode"],
+			features: flags.features ?? ["rules", "skills", "hooks"],
 			scope: flags.global ? "global" : "local",
 			dryRun: flags.dryRun,
 			force: flags.force,
@@ -63,7 +63,7 @@ async function main() {
 	} else {
 		// Interactive wizard
 		config = await runWizard({
-			lang: flags.lang,
+			langs: flags.langs,
 			scope: flags.global ? "global" : undefined,
 		});
 		config.dryRun = flags.dryRun;
@@ -73,6 +73,8 @@ async function main() {
 	if (flags.global) {
 		config.scope = "global";
 	}
+
+	config.prune = !flags.add;
 
 	const start = performance.now();
 	const count = await install(config);

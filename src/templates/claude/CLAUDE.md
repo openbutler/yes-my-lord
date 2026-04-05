@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-{{projectName}} is a {{language}} project.
+<!-- Describe what this project does, its architecture, and key decisions. -->
 
 ## Workflow
 

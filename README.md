@@ -1,6 +1,6 @@
 # yes-my-lord
 
-Scaffold production-ready AI agent configs for **Claude Code**, **Cursor**, **VS Code + Copilot**, and **OpenCode**. One command bootstraps any repo with the right structure — agent rules, skill templates, hooks, commands, and MCP configs.
+Scaffold production-ready AI agent configs for **Claude Code**, **VS Code + Copilot**, and **OpenCode**. One command bootstraps any repo with the right structure — agent rules, skill templates, hooks, commands, and MCP configs.
 
 ## Install & Run
 
@@ -164,7 +164,6 @@ src/
 │   └── fs.ts             # Safe file writing (dry-run, overwrite prompt)
 ├── templates/            # Drop files here — auto-discovered
 │   ├── claude/
-│   ├── cursor/
 │   ├── vscode/
 │   └── opencode/
 ├── presets/

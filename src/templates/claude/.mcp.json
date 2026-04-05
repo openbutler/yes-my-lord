@@ -18,6 +18,11 @@
 		"playwright": {
 			"command": "npx",
 			"args": ["-y", "@playwright/mcp@latest"]
+		},
+		"fff": {
+			"type": "stdio",
+			"command": "fff-mcp",
+			"args": []
 		}
 	}
 }

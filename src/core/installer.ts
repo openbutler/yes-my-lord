@@ -1,13 +1,71 @@
-import { chmodSync, existsSync } from "node:fs";
+import { chmodSync, existsSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import * as p from "@clack/prompts";
-import type { UserConfig } from "../types";
+import type { Language, TemplateEntry, UserConfig } from "../types";
+import { discoverAllFeatures } from "../utils/discover.ts";
 import { resolveBase } from "../utils/paths.ts";
 import { safeWrite } from "./fs.ts";
+import { stripJsonComments } from "./jsonc.ts";
 import { render } from "./renderer.ts";
 import { resolveTemplates } from "./resolver.ts";
 
 type ConflictStrategy = "overwrite-all" | "one-by-one" | "skip-all";
+
+/**
+ * Formatter configuration mapping for OpenCode based on selected languages.
+ */
+const FORMATTER_MAP: Record<Language, string | null> = {
+	typescript: "biome",
+	python: "ruff",
+	rust: "rustfmt",
+	go: "gofmt",
+	generic: null,
+};
+
+/**
+ * Generate formatter configuration for opencode.jsonc based on selected languages.
+ */
+function generateFormatterConfig(langs: Language[]): Record<string, unknown> {
+	const formatters: Record<string, unknown> = {};
+	for (const lang of langs) {
+		const formatter = FORMATTER_MAP[lang];
+		if (formatter) {
+			formatters[formatter] = { disabled: false };
+		}
+	}
+	return formatters;
+}
+
+/**
+ * Process opencode.jsonc template to inject formatter configuration.
+ */
+function processOpencodeConfig(
+	templateContent: string,
+	langs: Language[],
+	vars: Record<string, string>,
+): string {
+	// First apply template variables
+	let content = render(templateContent, vars);
+
+	// Parse as JSON to inject formatters (strip comments first since it's JSONC)
+	try {
+		const jsonContent = stripJsonComments(content);
+		const config = JSON.parse(jsonContent) as Record<string, unknown>;
+
+		// Inject formatter configuration
+		config.formatter = generateFormatterConfig(langs);
+
+		// Re-serialize with proper formatting
+		content = JSON.stringify(config, null, "\t");
+	} catch {
+		// If parsing fails, just return the rendered content
+		p.log.warn(
+			"Could not inject formatter config into opencode.jsonc — file may contain invalid JSON.",
+		);
+	}
+
+	return content;
+}
 
 /**
  * Orchestrates the full install: resolve templates, render, write to disk.
@@ -15,102 +73,109 @@ type ConflictStrategy = "overwrite-all" | "one-by-one" | "skip-all";
  */
 export async function install(config: UserConfig): Promise<number> {
 	const entries = resolveTemplates(config.ides, config.features, config.selectedFiles);
+	const prunedDirs = getFeatureDirsToPrune(config);
 
-	if (entries.length === 0) {
+	if (entries.length === 0 && prunedDirs.length === 0) {
 		p.log.warn("No templates matched your selections.");
 		return 0;
 	}
 
 	if (config.dryRun) {
-		const paths = entries.map((e) => e.dest);
-		p.log.info(`[dry-run] Would write:\n${buildTree(paths)}`);
+		const paths = entries.flatMap((entry) => resolveDestinations(entry, config));
+		if (paths.length > 0) {
+			p.log.info(`[dry-run] Would write:\n${buildTree(paths)}`);
+		}
+		if (prunedDirs.length > 0) {
+			p.log.info(`[dry-run] Would prune:\n${buildTree(prunedDirs)}`);
+		}
 		return entries.length;
 	}
 
 	const vars: Record<string, string> = {
 		projectName: config.projectName ?? guessProjectName(),
-		language: config.lang,
 	};
 
 	// Check for conflicts upfront and ask once
 	let strategy: ConflictStrategy = "overwrite-all";
 	if (!config.force) {
-		const ide = config.ides[0];
-		if (ide) {
-			const idePrefix = `.${ide}/`;
-			const resolveDest = (d: string) => {
-				if (config.scope === "global" && d.startsWith(idePrefix)) {
-					return join(resolveBase(ide, "global"), d.slice(idePrefix.length));
-				}
-				return join(process.cwd(), d);
-			};
-			const conflicts = entries.map((e) => e.dest).filter((d) => existsSync(resolveDest(d)));
+		const conflicts = entries
+			.flatMap((entry) => resolveDestinations(entry, config))
+			.filter((dest) => existsSync(dest));
 
-			if (conflicts.length > 0) {
-				p.log.warn(
-					`${conflicts.length} file${conflicts.length === 1 ? "" : "s"} already exist:\n${buildTree(conflicts)}`,
-				);
-				const choice = await p.select({
-					message: "How to handle existing files?",
-					options: [
-						{ value: "overwrite-all" as const, label: "Overwrite all" },
-						{ value: "one-by-one" as const, label: "Review one by one" },
-						{ value: "skip-all" as const, label: "Skip all existing" },
-					],
-				});
-				if (p.isCancel(choice)) {
-					p.cancel("Cancelled.");
-					process.exit(0);
-				}
-				strategy = choice;
+		if (conflicts.length > 0) {
+			p.log.warn(
+				`${conflicts.length} file${conflicts.length === 1 ? "" : "s"} already exist:\n${buildTree(conflicts)}`,
+			);
+			const choice = await p.select({
+				message: "How to handle existing files?",
+				options: [
+					{ value: "overwrite-all" as const, label: "Overwrite all" },
+					{ value: "one-by-one" as const, label: "Review one by one" },
+					{ value: "skip-all" as const, label: "Skip all existing" },
+				],
+			});
+			if (p.isCancel(choice)) {
+				p.cancel("Cancelled.");
+				process.exit(0);
 			}
+			strategy = choice;
 		}
 	}
 
 	let written = 0;
 	const writtenPaths: string[] = [];
+	const removedPaths: string[] = [];
+
+	for (const dir of prunedDirs) {
+		if (!existsSync(dir)) continue;
+		rmSync(dir, { recursive: true, force: true });
+		removedPaths.push(dir);
+	}
 
 	for (const entry of entries) {
-		const raw = await Bun.file(entry.srcPath).text();
-		const content = render(raw, vars);
+		let raw = await Bun.file(entry.srcPath).text();
 
-		const ide = config.ides[0];
-		if (!ide) continue;
-
-		// For global scope, IDE-config files (dest starts with .<ide>/) go to
-		// ~/.<ide>/ with the prefix stripped. Project-level files (CLAUDE.md, etc.)
-		// always go to cwd.
-		const idePrefix = `.${ide}/`;
-		let dest: string;
-		if (config.scope === "global" && entry.dest.startsWith(idePrefix)) {
-			const base = resolveBase(ide, "global");
-			dest = join(base, entry.dest.slice(idePrefix.length));
-		} else {
-			dest = join(process.cwd(), entry.dest);
+		// If this is an agent with an IDE-specific header, combine them
+		if (entry.headerPath) {
+			const header = await Bun.file(entry.headerPath).text();
+			raw = `${header}\n\n${raw}`;
 		}
 
-		const force = config.force || strategy === "overwrite-all";
-		const skip = strategy === "skip-all" && existsSync(dest);
+		let content: string;
+		// Special handling for opencode.jsonc to inject formatter config
+		if (entry.dest === "opencode.jsonc") {
+			content = processOpencodeConfig(raw, config.langs, vars);
+		} else {
+			content = render(raw, vars);
+		}
 
-		if (skip) continue;
+		for (const dest of resolveDestinations(entry, config)) {
+			const force = config.force || strategy === "overwrite-all";
+			const skip = strategy === "skip-all" && existsSync(dest);
 
-		const ok = await safeWrite(dest, content, {
-			force,
-			// Only prompt per-file in one-by-one mode
-			promptOverwrite: strategy === "one-by-one",
-		});
+			if (skip) continue;
 
-		if (ok) {
-			if (entry.dest.endsWith(".sh")) {
-				chmodSync(dest, 0o755);
+			const ok = await safeWrite(dest, content, {
+				force,
+				promptOverwrite: strategy === "one-by-one",
+			});
+
+			if (ok) {
+				if (entry.dest.endsWith(".sh")) {
+					chmodSync(dest, 0o755);
+				}
+				writtenPaths.push(dest);
+				written++;
 			}
-			writtenPaths.push(entry.dest);
-			written++;
 		}
 	}
 
 	if (writtenPaths.length > 0) {
 		p.log.success(buildTree(writtenPaths));
+	}
+
+	if (removedPaths.length > 0) {
+		p.log.warn(`Pruned deselected feature directories:\n${buildTree(removedPaths)}`);
 	}
 
 	return written;
@@ -164,4 +229,51 @@ function buildTree(paths: string[]): string {
 function guessProjectName(): string {
 	const cwd = process.cwd();
 	return cwd.split("/").pop() ?? "my-project";
+}
+
+function resolveDestinations(entry: TemplateEntry, config: UserConfig): string[] {
+	const { dest, key } = entry;
+	const sourceScope = key.split("/")[0] ?? "";
+
+	if (config.scope === "local") {
+		return [join(process.cwd(), dest)];
+	}
+
+	if (dest.startsWith(".")) {
+		const ide = dest.slice(1).split("/")[0] ?? "";
+		const prefix = `.${ide}/`;
+		return [join(resolveBase(ide, "global"), dest.slice(prefix.length))];
+	}
+
+	if (sourceScope === "common") {
+		return config.ides.map((ide) => join(resolveBase(ide, "global"), dest));
+	}
+
+	return [join(resolveBase(sourceScope, "global"), dest)];
+}
+
+function getFeatureDirsToPrune(config: UserConfig): string[] {
+	if (config.prune === false) {
+		return [];
+	}
+
+	const selected = new Set(config.features);
+	const featuresToPrune = discoverAllFeatures(config.ides).filter(
+		(feature) => !selected.has(feature),
+	);
+
+	if (featuresToPrune.length === 0) {
+		return [];
+	}
+
+	const dirs: string[] = [];
+	for (const ide of config.ides) {
+		const base =
+			config.scope === "global" ? resolveBase(ide, "global") : join(process.cwd(), `.${ide}`);
+		for (const feature of featuresToPrune) {
+			dirs.push(join(base, feature));
+		}
+	}
+
+	return dirs;
 }

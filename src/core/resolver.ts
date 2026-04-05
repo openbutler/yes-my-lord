@@ -6,43 +6,47 @@ import { TEMPLATES_DIR } from "../utils/discover.ts";
 
 /**
  * Explicit dest overrides for files that don't follow the default convention.
- * Key: template path relative to templates dir (e.g. "cursor/rules/cursorrules.md")
- * Value: destination path relative to project root
+ * Key: template path relative to templates dir.
+ * Value: destination path relative to project root.
  *
- * Default convention: .<ide>/<feature>/<file>
- * Add an entry here for anything that deviates (root-level files, renamed files, etc.)
+ * Root-level files in templates/common and templates/<ide> automatically map
+ * to the project root. Add an entry here only for true exceptions.
  */
-const DEST_OVERRIDES: Record<string, string> = {
-	// Claude — root-level files
-	"claude/CLAUDE.md": "CLAUDE.md",
-	"claude/AGENTS.md": "AGENTS.md",
-	"claude/.mcp.json": ".mcp.json",
-	"claude/settings.json": "settings.json",
-	// Cursor — .cursorrules is a dotfile at root
-	"cursor/rules/cursorrules.md": ".cursorrules",
-	// VS Code — copilot instructions go under .github/
-	"vscode/rules/copilot-instructions.md": ".github/copilot-instructions.md",
-	// OpenCode — root-level files
-	"opencode/rules/AGENTS.md": "AGENTS.md",
-	"opencode/rules/opencode.json": "opencode.json",
-	"opencode/mcp/mcp.json": "mcp.json",
-};
+const DEST_OVERRIDES: Record<string, string> = {};
 
 /**
  * Derive the destination path from a template's relative path.
  *
- * Default: .<ide>/<feature>/<file>  (e.g. .claude/skills/commit.md)
+ * Default:
+ * - <ide>/<file> or common/<file> => <file> at project root
+ * - <ide>/<feature>/<file> => .<ide>/<feature>/<file>
  * Exceptions live in DEST_OVERRIDES above.
  */
 function deriveDest(templateRelPath: string): string {
 	const override = DEST_OVERRIDES[templateRelPath];
 	if (override) return override;
 
-	// Default: .<ide>/<feature>/<file>
 	const parts = templateRelPath.split("/");
-	const ide = parts[0] ?? "";
+	const scope = parts[0] ?? "";
+
+	if (parts.length === 2) {
+		return parts[1] ?? "";
+	}
+
 	const rest = parts.slice(1).join("/");
-	return `.${ide}/${rest}`;
+	return `.${scope}/${rest}`;
+}
+
+/**
+ * Check if there's an IDE-specific header file for an agent.
+ * Returns the header path if found, undefined otherwise.
+ */
+function getAgentHeaderPath(ide: string, agentName: string): string | undefined {
+	const headerPath = join(TEMPLATES_DIR, ide, "agents", agentName);
+	if (existsSync(headerPath)) {
+		return headerPath;
+	}
+	return undefined;
 }
 
 /**
@@ -64,11 +68,34 @@ export function resolveTemplates(
 	const entries: TemplateEntry[] = [];
 	const seen = new Set<string>();
 
+	// 0. Include root-level files from common directory (shared across all IDEs)
+	const commonDir = join(TEMPLATES_DIR, "common");
+	if (existsSync(commonDir)) {
+		const commonRootFiles = readdirSync(commonDir).filter((f) => {
+			const fullPath = join(commonDir, f);
+			return statSync(fullPath).isFile();
+		});
+		for (const match of commonRootFiles) {
+			const key = `common/${match}`;
+			const dest = deriveDest(key);
+
+			if (!seen.has(dest)) {
+				seen.add(dest);
+				entries.push({
+					key,
+					dest,
+					srcPath: join(commonDir, match),
+				});
+			}
+		}
+	}
+
 	for (const ide of ides) {
 		const ideDir = join(TEMPLATES_DIR, ide);
 		if (!existsSync(ideDir)) continue;
 
 		// 1. Always include root-level files (e.g. CLAUDE.md, AGENTS.md, .mcp.json)
+		// IDE-specific root files override common root files
 		const rootFiles = readdirSync(ideDir).filter((f) => statSync(join(ideDir, f)).isFile());
 		for (const match of rootFiles) {
 			const key = `${ide}/${match}`;
@@ -96,6 +123,39 @@ export function resolveTemplates(
 
 			for (const featureDir of featureDirs) {
 				if (!existsSync(featureDir)) continue;
+
+				// Special handling for plugin feature - copy entire plugin directories
+				if (feature === "plugin") {
+					// Get plugin directories
+					const plugins = readdirSync(featureDir, { withFileTypes: true })
+						.filter((d) => d.isDirectory())
+						.map((d) => d.name);
+
+					for (const pluginName of plugins) {
+						// If specific plugins were selected, filter
+						if (allowed && !allowed.includes(pluginName)) continue;
+
+						const pluginDir = join(featureDir, pluginName);
+						const pluginGlob = new Glob("**/*");
+
+						// Copy all files within the plugin directory
+						for (const match of pluginGlob.scanSync({ cwd: pluginDir, onlyFiles: true })) {
+							const key = `${ide}/${feature}/${pluginName}/${match}`;
+							const dest = deriveDest(key);
+
+							if (!seen.has(dest)) {
+								seen.add(dest);
+								entries.push({
+									key,
+									dest,
+									srcPath: join(pluginDir, match),
+								});
+							}
+						}
+					}
+					continue;
+				}
+
 				const glob = new Glob("**/*");
 
 				for (const match of glob.scanSync({ cwd: featureDir, onlyFiles: true })) {
@@ -109,11 +169,23 @@ export function resolveTemplates(
 					// Deduplicate by dest path — IDE-specific overrides common
 					if (!seen.has(dest)) {
 						seen.add(dest);
-						entries.push({
+
+						// Check if this is an agent file that needs a header
+						const entry: TemplateEntry = {
 							key,
 							dest,
 							srcPath: join(featureDir, match),
-						});
+						};
+
+						// If this is an agent from common/agents, check for IDE-specific header
+						if (feature === "agents" && featureDir.includes("/common/")) {
+							const headerPath = getAgentHeaderPath(ide, match);
+							if (headerPath) {
+								entry.headerPath = headerPath;
+							}
+						}
+
+						entries.push(entry);
 					}
 				}
 			}
