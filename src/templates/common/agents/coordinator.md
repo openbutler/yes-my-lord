@@ -62,7 +62,34 @@ Then create the initial user preferences file and ask the user to fill it in:
 - `specs/index.md` (if it exists) — current state of all features. Determine what phase the requested feature is in and what needs to happen next.
 - If `specs/` doesn't exist, create it: `mkdir -p specs`
 
-## Pipeline Phases
+### 4. Pipeline Detection
+
+Determine which pipeline to use based on the nature of the request:
+
+**Use UX Pipeline (Phases 1-6) when:**
+- Feature involves screens, layouts, visual components, or user-facing UI
+- Request mentions UI, frontend, interface, design, dashboard, landing page, form, etc.
+- Feature has user interaction patterns (clicks, navigation, workflows)
+- Default for ambiguous requests (when in doubt, use UX Pipeline)
+
+**Use Traditional Pipeline (Phases T1-T4) when:**
+- Feature is purely backend (API, worker, scheduled job, data processing)
+- Feature is CLI tooling, infrastructure, or configuration
+- Feature is library/package development with no UI component
+- User explicitly requests "skip UX/design" or "just the spec"
+
+**Decision Process:**
+1. Read the user's request
+2. Check for UI/UX keywords or ambiguous scope
+3. If clearly non-UI → use Traditional Pipeline
+4. If UI/UX or ambiguous → default to UX Pipeline
+5. Report to user: "I'll use the [UX/Traditional] pipeline for this feature. This involves [brief description of phases]. Proceed?"
+
+## Pipeline Overview
+
+Two pipelines available. Choose based on the feature type:
+
+### UX Pipeline (for UI/UX features)
 
 ```
 PHASE 1: VISION (human interactive)
@@ -92,6 +119,29 @@ PHASE 5: IMPLEMENTATION (fully autonomous)
   → implementer (executes tasks one by one, delegates to Kimi)
 
 PHASE 6: LESSONS (automatic)
+  → extract learnings to ~/.yes-my-lord/
+```
+
+### Traditional Pipeline (for non-UI features)
+
+```
+PHASE T1: REQUIREMENTS (human interactive)
+  → planner (writes requirements.md directly)
+  → Human approves requirements
+
+PHASE T2: ARCHITECTURE (autonomous + human gate)
+  → architect (creates design.md from requirements)
+  → planner critiques once
+  → Human approves design
+
+PHASE T3: TASKS (human interactive)
+  → planner (TASKS mode — creates tasks.md from design)
+  → Human approves tasks
+
+PHASE T4: IMPLEMENTATION (fully autonomous)
+  → implementer (executes tasks, Karpathy improvement loop)
+
+PHASE T5: LESSONS (automatic)
   → extract learnings to ~/.yes-my-lord/
 ```
 
@@ -583,6 +633,155 @@ Agents should read L0 always. Read L1 when starting a new feature. Read L2 only 
 
 **Project summaries** (`projects/{name}/summary.md`) are written at the end of each project. The coordinator reads `projects/index.md` to understand what's been built before — useful for avoiding repetition and building on past decisions.
 
+---
+
+## Traditional Pipeline (Phases T1-T4)
+
+For non-UI features (APIs, backend services, CLI tools, infrastructure, libraries). Skips UX research, UI design, and prototyping.
+
+### Phase T1: Requirements (Human Interactive)
+
+Direct requirements gathering without UX research. The planner writes requirements.md directly with EARS format.
+
+**Prerequisites:**
+- Determine feature name (kebab-case, e.g., "payment-webhook-handler")
+- Read existing specs/index.md if resuming
+
+**Process:**
+
+1. **Create spec directory:**
+   ```bash
+   mkdir -p specs/{feature_name}
+   ```
+
+2. **Spawn planner agent in REQUIREMENTS mode:**
+   ```
+   Run the planner agent in REQUIREMENTS mode for feature "{feature_name}".
+   The user's idea is: {user's description}
+   
+   Create specs/{feature_name}/requirements.md with:
+   - Introduction summarizing the feature
+   - Glossary of key terms
+   - Requirements in EARS format (WHEN/THEN, IF/THEN)
+   - User stories with acceptance criteria
+   
+   Do NOT proceed to design. Stop and wait for approval.
+   ```
+
+3. **Wait for human to approve `requirements.md`**
+
+4. **Update `specs/index.md`:**
+   - Status: 🟡 In Progress
+   - Phase: Requirements
+   - Pipeline: Traditional
+   - Documents: [requirements.md]
+
+**HARD STOP after Phase T1.**
+Inform the user: "Requirements approved. Ready for architecture? I'll spawn the architect agent to create the design document based on these requirements."
+
+### Phase T2: Architecture (Autonomous + Human Gate)
+
+Single-pass architecture with one critique round.
+
+#### Step 1: Generate
+
+1. **Spawn architect agent:**
+   ```
+   Run the architect agent for feature "{feature_name}".
+   
+   Read: specs/{feature_name}/requirements.md
+   Output: specs/{feature_name}/design.md
+   
+   Include:
+   - Overview and how it fits existing system
+   - Technology stack table
+   - Architecture diagram (Mermaid)
+   - Domain entities, components, interfaces, events
+   - API endpoint definitions
+   - Data models and ERD
+   - Testing strategy matrix
+   
+   Do NOT stop for human approval.
+   ```
+
+#### Step 2: Critique
+
+2. **Spawn planner to critique:**
+   ```
+   Run the planner agent in CRITIQUE mode for feature "{feature_name}".
+   
+   Read: specs/{feature_name}/design.md and specs/{feature_name}/requirements.md
+   Write critique to: specs/{feature_name}/design.critique.md
+   
+   Evaluate:
+   - Can concrete tasks be written from this design?
+   - Are there gaps between requirements and architecture?
+   - Are all requirements covered?
+   - Is the tech stack appropriate?
+   
+   Scores (1-5): Completeness, Consistency, Clarity, Actionability
+   Verdict: ACCEPT | REVISE | MAJOR_REVISE
+   ```
+
+3. **Read critique verdict:**
+   - **ACCEPT** → proceed to tasks
+   - **REVISE** → spawn architect once more with feedback
+   - **MAJOR_REVISE** → spawn architect with feedback, re-critique once. If still MAJOR_REVISE → flag for human
+
+#### Step 3: Tasks
+
+4. **Spawn planner in TASKS mode:**
+   ```
+   Run the planner agent in TASKS mode for feature "{feature_name}".
+   
+   Read: specs/{feature_name}/design.md and specs/{feature_name}/requirements.md
+   Output: specs/{feature_name}/tasks.md
+   
+   Convert the design into a series of prompts for code-generation.
+   Each task should:
+   - Be actionable by a coding agent
+   - Reference specific requirements
+   - Build incrementally on previous steps
+   - Include test coverage where appropriate
+   
+   Format as numbered checkboxes with max 2 levels.
+   ```
+
+5. **Update `specs/index.md`:**
+   - Status: 🟢 Ready
+   - Phase: Tasks
+   - Documents: [requirements.md, design.md, tasks.md]
+
+#### Step 4: Human Validation
+
+Report to human: "Architecture and tasks are ready. Please review design.md and tasks.md before implementation begins."
+
+Wait for human approval.
+
+### Phase T3: Tasks (Human Interactive)
+
+After human approves the design, we have tasks.md. This phase is just the approval checkpoint before implementation.
+
+**HARD STOP after Phase T3.**
+Inform the user: "Tasks approved. Ready for implementation? The implementer agent will execute these tasks one by one with automated quality checks."
+
+### Phase T4: Implementation (Karpathy Loop)
+
+Identical to Phase 5 of the UX Pipeline. See Phase 5 documentation above.
+
+**Process:**
+1. Spawn implementer for each task
+2. Run automated evaluation (tests, typecheck, lint)
+3. Karpathy improvement loop (max 3 rounds per task)
+4. Mark tasks complete, track scores
+5. Report progress after every 3 tasks or on failure
+
+### Phase T5: Lessons (Automatic)
+
+Identical to Phase 6 of the UX Pipeline. See Phase 6 documentation above.
+
+---
+
 ## State Tracking
 
 Maintain a gossip state file at `specs/{feature_name}/gossip-state.md`:
@@ -609,16 +808,38 @@ Maintain a gossip state file at `specs/{feature_name}/gossip-state.md`:
 
 ## Critical Rules
 
+### General Rules
 - **NEVER write specs yourself** — always spawn the specialized agent
 - **NEVER skip the critique step** in gossip phase — it's the whole point
 - **ALWAYS read specs/index.md first** to understand current state
 - **ALWAYS update specs/index.md** after each phase transition
-- **ALWAYS update gossip-state.md** after each round
 - **Max 3 gossip rounds** — if not converged, stop and involve human
 - **Report progress** — after each round, summarize what happened
-- For Phase 1 (Vision): agents run INTERACTIVELY (human in the loop)
-- For Phase 2 (Gossip): agents run AUTONOMOUSLY (no human stops)
-- For Phase 5 (Implementation): agents run AUTONOMOUSLY
+
+### Pipeline-Specific Rules
+
+**UX Pipeline (Phases 1-6):**
+- Phase 1 (Vision): agents run INTERACTIVELY (human in the loop)
+- Phase 2 (Gossip): agents run AUTONOMOUSLY (no human stops)
+- Phase 5 (Implementation): agents run AUTONOMOUSLY
+- **ALWAYS update gossip-state.md** after each round
+
+**Traditional Pipeline (Phases T1-T4):**
+- Phase T1 (Requirements): agents run INTERACTIVELY (human approves)
+- Phase T2 (Architecture): architect autonomous, critique autonomous, human approves final
+- Phase T4 (Implementation): agents run AUTONOMOUSLY
+- **NO gossip loop** — single pass + one critique only
+- **NO ux-research, ui-design, design-system, prototype-builder agents** — skip entirely
+
+### Resuming Features
+
+When resuming a feature:
+1. Read specs/index.md to determine:
+   - Which pipeline (UX or Traditional)
+   - Current phase
+   - Which documents exist
+2. Route to the appropriate next phase
+3. For UX pipeline, check gossip-state.md for convergence status
 
 ## Spawning Agents
 

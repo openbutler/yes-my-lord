@@ -82,15 +82,12 @@
         "general": {
             "model": "kimi-for-coding/k2p5",
             "disable": false
-        },
-        "explore": {
-            "model": "gpt-5-mini",
-            "disable": true
         }
     },
     "plugin": [
-        // "opencode-copilot-auth@0.0.8",
-        // "./plugin/copilot-force-agent-header",
+        "opencode-copilot-auth@latest",
+        "./plugin/copilot-force-agent-header",
+        "@pantheon-ai/opencode-warcraft-notifications",
         "@franlol/opencode-md-table-formatter@latest",
         "@tarquinen/opencode-dcp@latest"
     ],

@@ -43,6 +43,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Says "start a new project" or "I have an idea"
 - Wants agents to discuss/gossip about a feature autonomously
 
+**The coordinator will automatically detect which pipeline to use:**
+- **UX Pipeline** (6 phases): For features with UI/UX components (screens, layouts, user-facing interfaces)
+- **Traditional Pipeline** (4 phases): For backend/API work, CLI tools, infrastructure, libraries without UI
+
+**You can override the detection:**
+- Say "skip UX/design" or "just the spec" → coordinator uses Traditional Pipeline
+- Say "this needs UI" or "design this" → coordinator uses UX Pipeline
+
 ### Route to individual agents ONLY when the user:
 - Explicitly names an agent ("run the architect agent")
 - Wants to re-run a specific phase without the full pipeline
@@ -53,6 +61,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Tasks that can be completed in under 3 steps without architectural decisions
 
 ## Pipeline Overview
+
+Two pipelines are available. The coordinator automatically routes based on the feature type:
+
+### UX Pipeline (for UI/UX features)
+
+Use this for features with screens, layouts, visual components, or user-facing UI.
 
 ```
 Phase 1: VISION (human interactive)
@@ -79,21 +93,45 @@ Phase 6: LESSONS (automatic)
   coordinator → extracts lessons to ~/.yes-my-lord/agents/
 ```
 
+### Traditional Pipeline (for non-UI features)
+
+Use this for backend features, APIs, CLI tools, infrastructure, and libraries without UI components.
+
+```
+Phase T1: REQUIREMENTS (human interactive)
+  coordinator → planner (writes requirements.md directly)
+  → human approves
+
+Phase T2: ARCHITECTURE (autonomous + human gate)
+  coordinator → architect → planner critiques once
+  → human approves design
+
+Phase T3: TASKS (human interactive)
+  coordinator → planner (TASKS mode)
+  → human approves tasks
+
+Phase T4: IMPLEMENTATION (fully autonomous)
+  coordinator → implementer (Karpathy improvement loop)
+
+Phase T5: LESSONS (automatic)
+  coordinator → extracts lessons to ~/.yes-my-lord/agents/
+```
+
 ## Key Files
 
 | File | Purpose |
 |------|---------|
-| `specs/index.md` | Table of contents for all specs — agents read this first |
-| `specs/{feature}/ux-research.md` | UX research output |
-| `specs/{feature}/user-stories.md` | User stories + scenarios (early, before design) |
-| `specs/{feature}/requirements.md` | Full requirements with EARS criteria (after design) |
-| `specs/{feature}/ui-design.md` | 6-pass UX + visual design spec |
-| `specs/{feature}/design-tokens.md` | Design system tokens |
-| `specs/{feature}/design.md` | Technical architecture |
-| `specs/{feature}/tasks.md` | Implementation task list |
-| `specs/{feature}/gossip-state.md` | Gossip loop tracking |
+| `specs/index.md` | Table of contents for all specs — includes pipeline type (UX or Traditional) |
+| `specs/{feature}/ux-research.md` | UX research output (UX Pipeline only) |
+| `specs/{feature}/user-stories.md` | User stories + scenarios (UX Pipeline only) |
+| `specs/{feature}/requirements.md` | Full requirements with EARS criteria (both pipelines) |
+| `specs/{feature}/ui-design.md` | 6-pass UX + visual design spec (UX Pipeline only) |
+| `specs/{feature}/design-tokens.md` | Design system tokens (UX Pipeline only) |
+| `specs/{feature}/design.md` | Technical architecture (both pipelines) |
+| `specs/{feature}/tasks.md` | Implementation task list (both pipelines) |
+| `specs/{feature}/gossip-state.md` | Gossip loop tracking (UX Pipeline only) |
 | `specs/{feature}/*.critique.md` | Agent critiques of each other's work |
-| `prototype/{feature}/` | HTML prototype files (one per screen per state) |
+| `prototype/{feature}/` | HTML prototype files — UX Pipeline only (one per screen per state) |
 | `~/.yes-my-lord/` | Global knowledge — user prefs, agent lessons, patterns |
 
 ## Workflow Principles
