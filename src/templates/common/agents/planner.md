@@ -34,10 +34,10 @@ A `specs/index.md` file serves as the table of contents for all specs. Any agent
 ```md
 # Specs Index
 
-| Feature | Description | Status | Phase | Documents |
-|---------|-------------|--------|-------|-----------|
-| [landing-page](./landing-page/) | SaaS product landing page with hero, pricing, and CTA sections | 🟡 In Progress | Design | [ux-research](./landing-page/ux-research.md), [requirements](./landing-page/requirements.md) |
-| [team-invites](./team-invites/) | Allow workspace owners to invite teammates via email or link | 🟢 Ready | Tasks | [requirements](./team-invites/requirements.md), [design](./team-invites/design.md), [tasks](./team-invites/tasks.md) |
+| Feature | Description | Status | Pipeline | Phase | Documents |
+|---------|-------------|--------|----------|-------|-----------|
+| [landing-page](./landing-page/) | SaaS product landing page with hero, pricing, and CTA sections | 🟡 In Progress | UX | Design | [ux-research](./landing-page/ux-research.md), [requirements](./landing-page/requirements.md) |
+| [payment-webhook](./payment-webhook/) | Handle Stripe webhooks for payment events | 🟢 Ready | Traditional | Tasks | [requirements](./payment-webhook/requirements.md), [design](./payment-webhook/design.md), [tasks](./payment-webhook/tasks.md) |
 ```
 
 **Description:** One sentence summarizing what the feature is. Write it from the user/product perspective, not technical. Extract from the problem statement or introduction in the spec documents.
@@ -48,15 +48,22 @@ A `specs/index.md` file serves as the table of contents for all specs. Any agent
 - 🔵 Implementing — tasks are being executed
 - ✅ Complete — all tasks done
 
-**Phase values:** Discovery, Requirements, Design, Tasks, Implementation, Complete
+**Pipeline values:**
+- UX — uses the full UX Pipeline (Phases 1-6) with UX research, UI design, prototyping
+- Traditional — uses the simplified Traditional Pipeline (Phases T1-T4) for backend/API work
+
+**Phase values:**
+- UX Pipeline: Discovery, Stories, Requirements, Design, Prototype, Tasks, Implementation, Complete
+- Traditional Pipeline: Requirements, Architecture, Tasks, Implementation, Complete
 
 **Rules:**
 - Update the index whenever you create or complete a spec document
 - Update the status and phase columns to reflect current state
+- Set the Pipeline column when creating the feature (set by coordinator based on pipeline detection)
 - Add links to all documents that exist for the spec
 - If `specs/index.md` doesn't exist, create it with the header row AND backfill all existing specs:
   1. List all subdirectories in `specs/`
-  2. For each, check which documents exist (ux-research.md, requirements.md, design.md, tasks.md, ui-design.md, design-tokens.md, build-prompts.md)
+  2. For each, determine which pipeline based on documents present (ux-research.md → UX, design.md without ui-design.md → Traditional)
   3. Infer status and phase from which documents are present (e.g. only requirements.md → Requirements phase, has tasks.md with unchecked items → Implementing)
   4. Read the introduction/problem statement of each spec to write a one-sentence description
   5. Add all existing specs to the index before adding the new one
