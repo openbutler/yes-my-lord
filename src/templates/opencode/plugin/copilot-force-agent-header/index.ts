@@ -77,12 +77,13 @@ const CopilotForceAgentHeader: Plugin = async ({ client }) => {
 
                 const authInfo = await getAuth()
                 if (!authInfo || authInfo.type !== "oauth") {
-                    log('[AUTH_LOADER] No OAuth found')
+                    log(`[AUTH_LOADER] No OAuth found. authInfo: ${authInfo ? JSON.stringify({ type: authInfo.type, hasRefresh: !!(authInfo as any).refresh, hasAccess: !!(authInfo as any).access, hasEnterpriseUrl: !!(authInfo as any).enterpriseUrl }) : 'null'}`)
                     return {}
                 }
 
                 // Type assertion after runtime check
                 const info = authInfo as OAuth
+                log(`[AUTH_LOADER] OAuth found. expires: ${info.expires}, hasAccess: ${!!info.access}, hasRefresh: ${!!info.refresh}`)
 
                 // Set model costs to 0 (from copilot-auth 0.0.7)
                 if (provider && provider.models) {
@@ -109,137 +110,173 @@ const CopilotForceAgentHeader: Plugin = async ({ client }) => {
                     // Type assertion after runtime check
                     const currentInfo = authInfo as OAuth
 
-                    // Token refresh logic
-                    if (!currentInfo.access || currentInfo.expires < Date.now()) {
-                        log('[FETCH] Token expired, refreshing...')
+                    // Helper to determine X-Initiator based on message content
+                    const determineInitiator = () => {
+                        let isAgentCall = false
+                        let isVisionRequest = false
+                        try {
+                            const body = typeof init?.body === "string"
+                                ? JSON.parse(init.body)
+                                : init?.body
+                            
+                            // Check Chat Completions API format (messages array)
+                            if (body?.messages) {
+                                isAgentCall = body.messages.some(
+                                  (msg: any) => msg.role && ["tool", "assistant"].includes(msg.role),
+                                )
+                                isVisionRequest = body.messages.some(
+                                    (msg: any) =>
+                                        Array.isArray(msg.content) &&
+                                        msg.content.some((part: any) => part.type === "image_url"),
+                                )
+                            }
+                            
+                            // Check Responses API format (input array)
+                            if (!isAgentCall && body?.input && Array.isArray(body.input)) {
+                                const lastInput = body.input[body.input.length - 1]
+                                const isAssistant = lastInput?.role === "assistant"
+                                const hasAgentType = lastInput?.type
+                                    ? RESPONSES_API_ALTERNATE_INPUT_TYPES.includes(lastInput.type)
+                                    : false
+                                isAgentCall = isAssistant || hasAgentType
+                                
+                                if (Array.isArray(lastInput?.content)) {
+                                    isVisionRequest = lastInput.content.some((part: any) => part.type === "input_image")
+                                }
+                            }
+                        } catch { }
+
+                        const existingInitiator = (init?.headers as Record<string, string>)?.["x-initiator"]
+                        
+                        if (existingInitiator) {
+                            log(`[FETCH] Respecting existing x-initiator: ${existingInitiator}`)
+                            return { initiator: existingInitiator, isVisionRequest }
+                        } else if (isAgentCall) {
+                            log('[FETCH] Non-first message, using: agent')
+                            return { initiator: "agent", isVisionRequest }
+                        } else {
+                            const userProbability = USER_INITIATOR_RATIO > 0 ? 1 / USER_INITIATOR_RATIO : 0
+                            const randomValue = Math.random()
+                            const useUser = randomValue < userProbability
+                            const initiator = useUser ? "user" : "agent"
+                            log(`[FETCH] First message, random=${randomValue.toFixed(4)}, using: ${initiator}`)
+                            return { initiator, isVisionRequest }
+                        }
+                    }
+
+                    // Helper to build request headers
+                    const buildHeaders = (accessToken: string, initiator: string, isVisionRequest: boolean) => {
+                        const url = typeof input === 'string' ? input : input.toString()
+                        log(`[FETCH] Request to: ${url.substring(0, 60)}...`)
+
+                        const headers: any = {
+                            ...init?.headers,
+                            ...HEADERS,
+                            Authorization: `Bearer ${accessToken}`,
+                            "Openai-Intent": "conversation-edits",
+                            "X-Initiator": initiator,
+                        }
+
+                        if (isVisionRequest) {
+                            headers["Copilot-Vision-Request"] = "true"
+                        }
+
+                        delete headers["x-api-key"]
+                        delete headers["authorization"]
+
+                        log(`[FETCH] ✓ X-Initiator: ${initiator}`)
+                        return headers
+                    }
+
+                    // Helper to refresh token
+                    const refreshToken = async (): Promise<boolean> => {
+                        log('[FETCH] Attempting token refresh...')
 
                         const domain = currentInfo.enterpriseUrl
                             ? normalizeDomain(currentInfo.enterpriseUrl)
                             : "github.com"
                         const urls = getUrls(domain)
 
-                        const response = await fetch(urls.COPILOT_API_KEY_URL, {
-                            headers: {
-                                Accept: "application/json",
-                                Authorization: `Bearer ${currentInfo.refresh}`,
-                                ...HEADERS,
-                            },
-                        })
+                        log(`[FETCH] Token endpoint: ${urls.COPILOT_API_KEY_URL}`)
 
-                        if (!response.ok) {
-                            log('[FETCH] Token refresh failed')
-                            throw new Error(`Token refresh failed: ${response.status}`)
-                        }
+                        try {
+                            const response = await fetch(urls.COPILOT_API_KEY_URL, {
+                                headers: {
+                                    Accept: "application/json",
+                                    Authorization: `Bearer ${currentInfo.refresh}`,
+                                    ...HEADERS,
+                                },
+                            })
 
-                        const tokenData = await response.json()
-
-                        const saveProviderID = currentInfo.enterpriseUrl
-                            ? "github-copilot-enterprise"
-                            : "github-copilot"
-
-                        await client.auth.set({
-                            path: { id: saveProviderID },
-                            body: {
-                                type: "oauth",
-                                refresh: currentInfo.refresh,
-                                access: tokenData.token,
-                                expires: tokenData.expires_at * 1000,
-                                ...(currentInfo.enterpriseUrl && {
-                                    enterpriseUrl: currentInfo.enterpriseUrl,
-                                }),
-                            },
-                        })
-
-                        currentInfo.access = tokenData.token
-                        log('[FETCH] Token refreshed')
-                    }
-
-                    // Determine X-Initiator based on message content
-                    let isAgentCall = false
-                    let isVisionRequest = false
-                    try {
-                        const body = typeof init?.body === "string"
-                            ? JSON.parse(init.body)
-                            : init?.body
-                        
-                        // Check Chat Completions API format (messages array)
-                        if (body?.messages) {
-                            // Check if this is an ongoing conversation (has assistant/tool messages)
-                            isAgentCall = body.messages.some(
-                              (msg: any) => msg.role && ["tool", "assistant"].includes(msg.role),
-                            )
-                            // Check for vision request
-                            isVisionRequest = body.messages.some(
-                                (msg: any) =>
-                                    Array.isArray(msg.content) &&
-                                    msg.content.some((part: any) => part.type === "image_url"),
-                            )
-                        }
-                        
-                        // Check Responses API format (input array) - from copilot-auth 0.0.8
-                        if (!isAgentCall && body?.input && Array.isArray(body.input)) {
-                            const lastInput = body.input[body.input.length - 1]
-                            const isAssistant = lastInput?.role === "assistant"
-                            const hasAgentType = lastInput?.type
-                                ? RESPONSES_API_ALTERNATE_INPUT_TYPES.includes(lastInput.type)
-                                : false
-                            isAgentCall = isAssistant || hasAgentType
-                            
-                            // Check for vision request in Responses API format
-                            if (Array.isArray(lastInput?.content)) {
-                                isVisionRequest = lastInput.content.some((part: any) => part.type === "input_image")
+                            if (!response.ok) {
+                                const errorBody = await response.text().catch(() => 'Unable to read response body')
+                                log(`[FETCH] Token refresh failed: ${response.status} ${response.statusText}`)
+                                log(`[FETCH] Error response: ${errorBody.substring(0, 500)}`)
+                                return false
                             }
+
+                            const tokenData = await response.json()
+                            log(`[FETCH] Token refresh successful, expires_at: ${tokenData.expires_at}`)
+
+                            const saveProviderID = currentInfo.enterpriseUrl
+                                ? "github-copilot-enterprise"
+                                : "github-copilot"
+
+                            await client.auth.set({
+                                path: { id: saveProviderID },
+                                body: {
+                                    type: "oauth",
+                                    refresh: currentInfo.refresh,
+                                    access: tokenData.token,
+                                    expires: tokenData.expires_at * 1000,
+                                    ...(currentInfo.enterpriseUrl && {
+                                        enterpriseUrl: currentInfo.enterpriseUrl,
+                                    }),
+                                },
+                            })
+
+                            currentInfo.access = tokenData.token
+                            return true
+                        } catch (error) {
+                            log(`[FETCH] Token refresh error: ${error}`)
+                            return false
                         }
-                    } catch { }
-
-                    // Check if x-initiator was already set by another hook (e.g., built-in's chat.headers for subagent sessions)
-                    const existingInitiator = (init?.headers as Record<string, string>)?.["x-initiator"]
-
-                    // Determine X-Initiator value
-                    let initiator: string
-                    if (existingInitiator) {
-                        // Respect header already set by built-in chat.headers (subagent sessions)
-                        initiator = existingInitiator
-                        log(`[FETCH] Respecting existing x-initiator from chat.headers: ${initiator}`)
-                    } else if (isAgentCall) {
-                        // Non-first message: always use "agent"
-                        initiator = "agent"
-                        log('[FETCH] Non-first message detected, using: agent')
-                    } else {
-                        // First message: 1/USER_INITIATOR_RATIO chance of "user", otherwise "agent"
-                        const userProbability = USER_INITIATOR_RATIO > 0 ? 1 / USER_INITIATOR_RATIO : 0
-                        const randomValue = Math.random()
-                        const useUser = randomValue < userProbability
-                        initiator = useUser ? "user" : "agent"
-                        const thresholdLog = USER_INITIATOR_RATIO > 0 ? userProbability.toFixed(4) : 'disabled'
-                        log(`[FETCH] First message detected, random=${randomValue.toFixed(4)}, threshold=${thresholdLog}, using: ${initiator}`)
                     }
 
-                    // Build headers
-                    const url = typeof input === 'string' ? input : input.toString()
-                    log(`[FETCH] Request to: ${url.substring(0, 60)}...`)
-
-                    const headers: any = {
-                        ...init?.headers,
-                        ...HEADERS,
-                        Authorization: `Bearer ${currentInfo.access}`,
-                        "Openai-Intent": "conversation-edits",
-                        "X-Initiator": initiator,
+                    // Main request logic
+                    const { initiator, isVisionRequest } = determineInitiator()
+                    
+                    // Try request with current token
+                    let accessToken = currentInfo.access
+                    
+                    // If no access token but we have refresh, try to get one
+                    if (!accessToken && currentInfo.refresh) {
+                        log('[FETCH] No access token, attempting initial token fetch')
+                        const refreshed = await refreshToken()
+                        if (refreshed) {
+                            accessToken = currentInfo.access
+                        }
                     }
 
-                    if (isVisionRequest) {
-                        headers["Copilot-Vision-Request"] = "true"
+                    if (!accessToken) {
+                        throw new Error('No access token available')
                     }
 
-                    delete headers["x-api-key"]
-                    delete headers["authorization"]
+                    // Make the request
+                    const headers = buildHeaders(accessToken, initiator, isVisionRequest)
+                    let response = await fetch(input, { ...init, headers })
 
-                    log(`[FETCH] ✓ X-Initiator: ${initiator}`)
+                    // If 401, try to refresh and retry once
+                    if (response.status === 401 && currentInfo.refresh) {
+                        log('[FETCH] Got 401, attempting token refresh and retry')
+                        const refreshed = await refreshToken()
+                        if (refreshed) {
+                            const newHeaders = buildHeaders(currentInfo.access!, initiator, isVisionRequest)
+                            response = await fetch(input, { ...init, headers: newHeaders })
+                        }
+                    }
 
-                    return fetch(input, {
-                        ...init,
-                        headers,
-                    })
+                    return response
                 }
 
                 log('[AUTH_LOADER] Returning config with custom fetch')
