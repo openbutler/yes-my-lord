@@ -1,0 +1,35 @@
+---
+description: Essential templates for Memory Bank files
+globs: "**/memory-bank/**", "**/.cursor/rules", "**/docs/archive/**
+alwaysApply: false
+---
+# Memory Bank Core Templates Index
+
+## ⚠️ TEMPLATE REFERENCE GUIDE ⚠️
+
+This file serves as an index to all Memory Bank templates. Individual templates have been split into separate files for better organization and maintenance.
+
+## Core Memory Bank Templates
+
+Each template is available in its own `.mdc` file:
+
+- [projectbrief.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/projectbrief.mdc) - Project requirements
+- [productContext.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/productContext.mdc) - Why this exists
+- [activeContext.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/activeContext.mdc) - Current focus
+- [systemPatterns.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/systemPatterns.mdc) - Architecture
+- [techContext.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/techContext.mdc) - Technologies
+- [progress.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/progress.mdc) - Status & learnings
+- [tasks.mdc](mdc:.cursor/rules/000-SEBASTIAN/memory/templates/tasks.mdc) - Task tracking (**single source of truth**)
+
+## Usage Guidelines
+
+1. When creating a new Memory Bank file, **always** use the appropriate template
+2. Maintain the structure and sections defined in the templates
+3. Update templates only when approved by the team
+4. Follow the `tasks.md` guidelines for all task tracking:
+   - Single source of truth for all task tracking 
+   - Integrated with workflow and memory bank
+   - Reference project rules for best practices
+   - Use adaptive, complexity-based tracking
+
+⚠️ REFERENCE REQUIRED: For extended and specialized templates, see templates-extended.mdc.

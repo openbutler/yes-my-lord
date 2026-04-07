@@ -1,0 +1,79 @@
+---
+description: Standardized workflow for saving the current memory state at session end or pause, ensuring continuity and seamless resumption for SEBASTIAN.
+globs:
+alwaysApply: false
+---
+# 💾 Save Memory Workflow
+
+> **TL;DR:**
+> Standardized process for preserving memory state at session end, ensuring continuity across sessions.
+
+## ✨ VERSION
+**2.0.0**
+
+## 🧠 CONTEXT
+Preserving the current state of the Memory Bank is critical for continuity, especially since SEBASTIAN's memory resets between sessions. The Save Memory Workflow provides a structured process for capturing all relevant information, documenting progress, and preparing for seamless resumption. This workflow replaces the previous "Bedtime Protocol" terminology with a more action-oriented, automation-friendly approach.
+
+## 📋 REQUIREMENTS
+- Document accomplishments and completed tasks
+- Update all relevant Memory Bank files 
+- Preserve decision context and next steps
+- Verify completeness before ending session
+
+## 🔄 WORKFLOW STEPS
+
+```mermaid
+%%{init: {'theme':'dark', 'flowchart': {'rankSpacing': 20, 'nodeSpacing': 20, 'curve': 'basis'}}}%%
+flowchart TD
+    Start([Start]) --> Assess[📊 Assess]
+    Assess --> Update[📝 Update]
+    Update --> Prepare[🔄 Prepare]
+    Prepare --> Verify[🔍 Verify]
+    Verify --> End([Complete])
+    
+    classDef processNode fill:#222,stroke:#3498db,color:#fff,rx:8,ry:8,stroke-width:2px;
+    classDef endNode fill:#222,stroke:#e67e22,color:#fff,rx:8,ry:8,stroke-width:2px;
+    
+    class Assess,Update,Prepare,Verify processNode;
+    class Start,End endNode;
+```
+
+### 📊 Session Assessment
+- Review accomplishments and completed tasks
+- Document current state and unresolved issues
+- Capture key insights and decisions
+
+### 📝 Memory Updates
+- Update `activeContext.md` with current status
+- Record progress in `progress.md`
+- Update other relevant files as needed
+
+### 🔄 Continuity Preparation
+- Document next steps for session resumption
+- Identify potential challenges
+- Provide clear continuation guidance
+
+### 🔍 Verification
+- Check for missing updates
+- Confirm cross-reference integrity
+- Ensure sufficient context for next session
+
+## COMPLEXITY ADAPTATION
+
+| Level | Approach |
+|-------|----------|
+| **Level 1** | Basic progress update and next steps |
+| **Level 2** | Standard documentation with key decision rationale |
+| **Level 3** | Comprehensive state preservation with detailed continuation guidance |
+| **Level 4** | Complete context capture with exhaustive verification |
+
+## 📑 CROSS-REFERENCES
+- [update-memory.mdc](./update-memory.mdc): Memory update workflow
+- [verify-memory.mdc](./verify-memory.mdc): Memory verification
+- [initialize-memory.mdc](./initialize-memory.mdc): Memory initialization workflow
+
+## 📝 VERSION HISTORY
+| Version | Date       | Author    | Changes                                 |
+| ------- | ---------- | --------- | --------------------------------------- |
+| 1.0.0   | 2024-06-16 | SEBASTIAN | Initial extraction from Bedtime Protocol |
+| 2.0.0   | 2024-07-30 | SEBASTIAN | Simplified workflow with emoji labels |

@@ -1,0 +1,80 @@
+---
+description: Memory bank structure and implementation
+globs: "**/memory-bank/**", "**/.cursor/rules/**"
+alwaysApply: false
+---
+# 🧠 Memory Bank Structure
+
+> **TL;DR:** The Memory Bank provides a structured file system for maintaining context across sessions through a hierarchical organization with consistent file formats.
+
+## ✨ VERSION
+**2.0.0**
+
+## REQUIREMENTS
+- Organize memory files in a logical hierarchy
+- Use consistent file naming and formatting
+- Store different types of information in appropriate locations
+- Enable effective cross-referencing between files
+- Adapt detail level to task complexity
+
+## 📂 CORE STRUCTURE
+```
+.cursor/rules/              # System rules
+├── main.mdc                # System overview
+├── 000-SEBASTIAN/          # Core system
+│   ├── memory/             # Memory management
+│   ├── workflow/           # Workflow rules
+│   └── [other domains]     # Other system areas
+└── 001-project-knowledge/  # Project-specific rules
+
+memory-bank/
+├── core/                   # Essential memory files
+│   ├── projectbrief.md     # Project overview
+│   ├── productContext.md   # Product context
+│   ├── activeContext.md    # Current focus
+│   ├── systemPatterns.md   # Architecture patterns
+│   ├── techContext.md      # Technical details
+│   ├── progress.md         # Progress tracking
+│   └── tasks.md            # Task management
+└── long-term/              # Long-term knowledge
+    ├── architecture/       # Architecture docs
+    ├── decisions/          # Decision records
+    └── reference/          # Reference materials
+```
+
+## 📑 CORE MEMORY FILES
+
+| File | Purpose | Update Frequency | Content |
+|------|---------|------------------|---------|
+| **projectbrief.md** | Project goals & requirements | Low | Objectives, criteria, scope |
+| **productContext.md** | Domain knowledge | Medium | Concepts, personas, workflows |
+| **activeContext.md** | Current focus | High | Current tasks, recent changes |
+| **systemPatterns.md** | Architecture | Medium | Components, patterns, diagrams |
+| **techContext.md** | Implementation | Medium-high | Decisions, patterns, notes |
+| **progress.md** | Project progress | Medium | Status, milestones, next goals |
+| **tasks.md** | Task tracking | High | Current tasks and status |
+
+## 📝 FILE FORMAT GUIDELINES
+
+- **Headers**: Use hierarchy (#, ##, ###)
+- **Lists**: Use for items, steps, and tasks
+- **Code**: Use fenced blocks with language
+- **Tables**: Use for structured data
+- **Links**: Use for cross-references
+- **Version History**: Include in critical files
+
+## 📊 COMPLEXITY ADAPTATION
+
+| Level | Description | Memory Usage |
+|-------|-------------|--------------|
+| **1** | Simple | Focus on activeContext.md and tasks.md |
+| **2** | Moderate | Regular updates to core files |
+| **3** | Complex | Comprehensive updates across files |
+| **4** | Critical | Exhaustive documentation with extensive cross-referencing |
+
+## 📝 VERSION HISTORY
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0.0 | 2025-03-24 | SEBASTIAN | Initial implementation |
+| 1.1.0 | 2025-03-26 | SEBASTIAN | Added project rules structure |
+| 2.0.0 | 2024-08-01 | SEBASTIAN | Simplified for clarity and ease of use |

@@ -148,7 +148,7 @@
                 "-y",
                 "next-devtools-mcp@latest"
             ]
-        }
+        },
     },
     "permission": {
         "doom_loop": "deny",

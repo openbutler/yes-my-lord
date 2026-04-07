@@ -1,0 +1,37 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# Product Context Template
+
+## ⚠️ ALWAYS USE THIS TEMPLATE ⚠️
+
+When creating or updating the `productContext.md` file, use this template as the starting point.
+
+```markdown
+# Product Context
+
+## Problem Statement
+[Description of the problem this project solves]
+
+## Target Users
+- [User type 1]: [Needs and expectations]
+- [User type 2]: [Needs and expectations]
+
+## User Experience Goals
+- [UX goal 1]
+- [UX goal 2]
+
+## Key Features
+- [Feature 1]: [Purpose and value]
+- [Feature 2]: [Purpose and value]
+
+## Workflows
+[Description of key user workflows]
+
+## Market Context
+[Relevant market information, competition, etc.]
+```
+
+This template ensures the Product Context contains all essential information about the problem being solved, target users, and key features of the solution.

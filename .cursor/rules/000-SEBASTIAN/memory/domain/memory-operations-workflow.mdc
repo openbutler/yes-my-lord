@@ -1,0 +1,42 @@
+---
+description: WHEN performing memory bank operations FOLLOW standardized workflows for consistency and reliability
+globs: ["**/*.md", "**/*.mdc"]
+alwaysApply: true
+---
+# 🧠 Memory Operations Workflow
+
+> **TL;DR:**
+> Quick reference guide to standardized memory bank operations for initialization, updates, verification, and session saving.
+
+## ✨ VERSION
+**2.0.0**
+
+## REQUIREMENTS
+- Use the appropriate workflow for each memory operation
+- Follow the specific steps defined in each workflow
+- Adapt workflow detail to task complexity level
+- Document workflow execution for continuity
+
+## 📊 WORKFLOWS REFERENCE
+
+| Workflow | Purpose | Reference | Key Steps |
+|---------|---------|-----------|-----------|
+| 🚀 **Initialization** | Start new sessions | [initialize-memory.mdc](../use-cases/initialize-memory.mdc) | Check existence → Load/Create → Assess → Verify |
+| 🔄 **Update** | Maintain current state | [update-memory.mdc](../use-cases/update-memory.mdc) | Assess → Make Updates → Verify |
+| 🔍 **Verification** | Ensure integrity | [verify-memory.mdc](../use-cases/verify-memory.mdc) | Check Files → Structure → Content → Consistency → Report |
+| 💾 **Save Memory** | Preserve session state | [save-memory.mdc](../use-cases/save-memory.mdc) | Assess → Update → Prepare → Verify |
+
+## 📊 COMPLEXITY ADAPTATION
+
+| Level | Description | Workflow Detail |
+|-------|-------------|----------------|
+| **Level 1** | Simple | Essential steps only |
+| **Level 2** | Moderate | Standard process |
+| **Level 3** | Complex | Comprehensive detail |
+| **Level 4** | Critical | Exhaustive process |
+
+## 📝 VERSION HISTORY
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0.0 | 2025-03-24 | BIG BRAIN | Initial implementation |
+| 2.0.0 | 2024-08-01 | SEBASTIAN | Simplified for clarity and ease of use |

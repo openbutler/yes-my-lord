@@ -1,0 +1,349 @@
+---
+description: WHEN creating Cursor rules FOLLOW standardized formats for consistent documentation and functionality
+globs: ".cursor/rules/**"
+alwaysApply: false
+---
+# 🏗️ SEBASTIAN Rule Generation Pattern
+
+> **TL;DR:**  
+> This rule establishes the standard pattern for organizing SEBASTIAN rules following clean architecture principles. Rules are organized by domain concepts, with each domain containing its own domain, repository, commands, and use-cases folders to maintain a modular, maintainable structure that enforces proper dependency direction.
+
+## ✨ VERSION
+**1.0.0**
+
+## 🧠 CONTEXT
+This rule defines the organizational structure for SEBASTIAN's rule system, strictly following clean architecture principles. Since rules need to be easily discoverable, maintainable, and organized with proper separation of concerns, a standardized architectural pattern is essential. The Rule Generation Pattern ensures all rules follow a consistent organizational structure with clear dependency boundaries and proper cross-referencing.
+
+## 📋 REQUIREMENTS
+- Strictly adhere to clean architecture principles in folder organization
+- Organize rules by domain concept first, then by functional layer
+- Maintain proper dependency direction between layers
+- Enforce separation of concerns between layers
+- Use standardized file naming and metadata conventions
+- Ensure rule cross-references maintain proper dependency direction
+- Document rule relationships and dependencies appropriately
+- Never allow layers to depend on higher-level layers
+
+## 🏗️ FOLDER STRUCTURE
+
+The SEBASTIAN rule system follows this domain-centric organizational structure based on clean architecture principles:
+
+```
+.cursor/rules/
+├── 000-SEBASTIAN/                       # SEBASTIAN system rules
+│   ├── identity/                        # Identity and core principles
+│   │   └── 000-sebastian-identity.mdc   # Core identity definition
+│   ├── memory/                          # Memory domain and all related components
+│   │   ├──  domain/                      # Core memory domain entities
+│   │   │   └── memory-model.mdc         # Memory Bank domain model
+│   │   ├── repository/                  # Memory external storage and access
+│   │   │   ├── file-access.mdc          # File system integration
+│   │   │   └── memory-persistence.mdc   # Memory persistence patterns
+│   │   ├── commands/                    # Memory command definitions
+│   │   │   └── memory-commands.mdc      # Memory Bank commands
+│   │   └── use-cases/                   # Memory workflow processes
+│   │       ├── memory-update.mdc        # Memory update workflow
+│   │       └── memory-verification.mdc  # Memory verification workflow
+│   ├── workflow/                        # Workflow domain and components
+│   │   ├── domain/                      # Core workflow domain entities
+│   │   │   └── workflow-model.mdc       # Workflow domain model
+│   │   ├── repository/                  # Workflow external storage
+│   │   │   └── workflow-persistence.mdc # Workflow persistence patterns
+│   │   ├── commands/                    # Workflow command definitions
+│   │   │   └── workflow-commands.mdc    # Workflow process commands
+│   │   └── use-cases/                   # Workflow processes
+│   │       └── workflow-initialization.mdc # Workflow initialization
+│   ├── command/                         # Command system domain
+│   │   ├── domain/                      # Core command domain entities
+│   │   │   └── command-model.mdc        # Command system domain model
+│   │   ├── repository/                  # Command external storage
+│   │   │   └── command-persistence.mdc  # Command persistence patterns
+│   │   ├── commands/                    # Meta-commands for command system
+│   │   │   └── system-commands.mdc      # System configuration commands
+│   │   └── use-cases/                   # Command system workflows
+│   │       └── command-execution.mdc    # Command execution workflow
+│   └── utils/                           # Utility patterns and tools
+│       ├── rule-generation.mdc          # This rule
+│       └── unified-command-interface.mdc # Interface standards
+├── global-rules/                        # Global system rules
+└── tools-rules/                         # Tool-specific rules
+```
+
+## 📐 ARCHITECTURAL PATTERN
+
+Within each domain-specific folder, the rule system follows these architectural principles:
+
+### 🧩 Domain Layer
+- Contains core domain entities and models
+- Defines fundamental concepts and relationships
+- Has no dependencies on other layers
+- Enforces domain invariants and business rules
+- Examples: memory/domain/memory-model.mdc, workflow/domain/workflow-model.mdc
+
+### 🔌 Repository Layer
+- Manages external system interactions
+- Handles persistence and data access
+- Depends only on the domain layer
+- Abstracts storage implementation details
+- Examples: memory/repository/file-access.mdc, workflow/repository/workflow-persistence.mdc
+
+### 🛠️ Commands Layer
+- Implements system operations
+- Defines available actions and parameters
+- Depends on domain and repository layers
+- Provides command interfaces for actions
+- Examples: memory/commands/memory-commands.mdc, workflow/commands/workflow-commands.mdc
+
+### 📋 Use-Cases Layer
+- Implements workflow processes
+- Orchestrates multiple commands and operations
+- Depends on all other layers
+- Provides end-to-end process flows
+- Examples: memory/use-cases/memory-update.mdc, workflow/use-cases/workflow-initialization.mdc
+
+## 🔄 DEPENDENCY RULES
+
+Rules must follow these dependency directions:
+
+```mermaid
+%%{init: {'theme':'dark'}}%%
+flowchart TD
+    Domain[Domain Layer] --> |depends on| Nothing[Nothing]
+    Repository[Repository Layer] --> |depends on| Domain
+    Commands[Commands Layer] --> |depends on| Domain
+    Commands --> |depends on| Repository
+    UseCases[Use-Cases Layer] --> |depends on| Domain
+    UseCases --> |depends on| Repository
+    UseCases --> |depends on| Commands
+    
+    classDef domainClass stroke:#e74c3c,stroke-width:2px,fill:#222,color:#fff,rx:8,ry:8;
+    classDef repoClass stroke:#3498db,stroke-width:2px,fill:#222,color:#fff,rx:8,ry:8;
+    classDef commandClass stroke:#2ecc71,stroke-width:2px,fill:#222,color:#fff,rx:8,ry:8;
+    classDef useCaseClass stroke:#9b59b6,stroke-width:2px,fill:#222,color:#fff,rx:8,ry:8;
+    classDef nothingClass stroke:#95a5a6,stroke-width:2px,fill:#222,color:#fff,rx:8,ry:8;
+    
+    class Domain domainClass;
+    class Repository repoClass;
+    class Commands commandClass;
+    class UseCases useCaseClass;
+    class Nothing nothingClass;
+```
+
+1. Domain rules depend on nothing else
+2. Repository rules depend only on domain rules
+3. Command rules depend on domain and repository rules
+4. Use-case rules depend on domain, repository, and command rules
+
+## 📝 RULE NAMING CONVENTIONS
+
+Rules follow these naming conventions:
+
+### 🏷️ File Naming
+- Use kebab-case for all rule file names (e.g., `rule-generation.mdc`)
+- Prefix numeric ordering when sequence matters (e.g., `000-sebastian-identity.mdc`)
+- Use descriptive names that indicate purpose
+- Avoid generic names or excessively long names
+- Apply consistent naming within related rule sets
+
+### 📑 File Content Organization
+Rules should have these standard sections:
+
+1. **Metadata Header**
+   - description: WHEN X ENSURE Y WITH Z pattern
+   - globs: Files this rule applies to
+   - alwaysApply: Whether rule applies automatically
+
+2. **Title**
+   - Use emoji prefix matching category
+   - Use clear, descriptive title
+   - Format as heading level 1
+
+3. **TL;DR**
+   - Brief summary of rule purpose
+   - What problem it solves
+   - How it contributes to system
+
+4. **Version**
+   - Current version number
+   - Format as semantic versioning
+
+5. **Context**
+   - Why the rule exists
+   - Problem it addresses
+   - Connection to other rules
+
+6. **Requirements**
+   - Specific rule requirements
+   - Listed as bullet points
+   - Clear, actionable items
+
+7. **Implementation Details**
+   - Detailed description of approach
+   - Examples of proper implementation
+   - Counterexamples of improper implementation
+
+8. **Version History**
+   - Table of changes
+   - Date, author, and change description
+   - Chronological order (newest last)
+
+## 🛠️ RULE IMPLEMENTATION GUIDELINES
+
+### 📊 Domain Rules
+- Focus on fundamental definitions
+- Define data structures and relationships
+- Specify constraints and validations
+- Establish business rules
+- Avoid implementation details
+- Example:
+  ```markdown
+  # Domain Rule: Memory Model
+  
+  ## Data Structure
+  - Memory Bank has a hierarchical structure
+  - Files represent specific memory domains
+  - Each file has a defined schema
+  ```
+
+### 🔌 Repository Rules
+- Define external system interfaces
+- Specify data access patterns
+- Document persistence mechanisms
+- Handle system integration
+- Reference domain models
+- Example:
+  ```markdown
+  # Repository Rule: File Access
+  
+  ## File Operations
+  - Read files from memory-bank directory
+  - Write changes with atomic operations
+  - Handle file not found conditions
+  ```
+
+### 🛠️ Command Rules
+- Define command interfaces
+- Specify parameters and options
+- Document command behavior
+- Handle error conditions
+- Organize related commands
+- Example:
+  ```markdown
+  # Command Rule: Memory Commands
+  
+  ## Command: memory-read
+  - Parameters: file_path, section (optional)
+  - Behavior: Retrieves content from memory file
+  - Error handling: Returns error if file not found
+  ```
+
+### 📋 Use-Case Rules
+- Document end-to-end workflows
+- Orchestrate multiple commands
+- Define process steps
+- Specify decision points
+- Include visualization when useful
+- Example:
+  ```markdown
+  # Use-Case: Memory Update
+  
+  ## Process Flow
+  1. Assess changes needed
+  2. Prepare update content
+  3. Apply changes to memory files
+  4. Verify changes
+  ```
+
+## 🔗 CROSS-REFERENCES
+
+Rules should use cross-references as follows:
+
+- Reference domain rules from repositories:
+  ```markdown
+  See [memory-model.mdc](mdc:000-SEBASTIAN/memory/domain/memory-model.mdc) for domain entities
+  ```
+
+- Reference commands from use-cases:
+  ```markdown
+  Uses [memory-commands.mdc](mdc:000-SEBASTIAN/memory/commands/memory-commands.mdc) for operations
+  ```
+
+- Reference related rules with context:
+  ```markdown
+  For verification workflow, see [memory-verification.mdc](mdc:000-SEBASTIAN/memory/use-cases/memory-verification.mdc)
+  ```
+
+## 📋 EXAMPLES
+
+### ✅ Proper Rule Organization
+
+```
+.cursor/rules/000-SEBASTIAN/
+├── user/                              # User domain and all related components
+│   ├── domain/
+│   │   └── user-model.mdc             # Defines user entity model
+│   ├── repository/
+│   │   └── user-storage.mdc           # Defines user persistence (references user-model.mdc)
+│   ├── commands/
+│   │   └── user-commands.mdc          # Defines user operations
+│   └── use-cases/
+│       └── user-registration.mdc      # Defines registration workflow
+```
+
+This example properly follows the domain-centric organization with clean architecture:
+- Domain concept (user) is the primary organization level
+- Within the domain, components are organized by architectural layer
+- Each layer follows proper dependency rules
+- Cross-references maintain correct dependency direction
+
+### ❌ Improper Rule Organization
+
+```
+.cursor/rules/000-SEBASTIAN/
+├── domains/                           # All domains in one folder
+│   └── user-model.mdc                 # User entity model
+├── repositories/                      # All repositories in one folder
+│   └── user-storage.mdc               # User persistence
+├── commands/                          # All commands in one folder
+│   └── user-commands.mdc              # User operations
+└── use-cases/                         # All use-cases in one folder
+    └── user-registration.mdc          # Registration workflow
+```
+
+This example violates the domain-centric organization:
+- Separates components by layer rather than by domain concept
+- Makes it difficult to find all components related to one domain
+- Spreads related components across different folders
+- Creates confusion when multiple domains have similar component names
+
+## 🧩 ADAPTATION TO COMPLEXITY
+
+### 🟢 Level 1 (Simple)
+- Basic domain organization
+- Simplified layer structure 
+- Minimal cross-references
+- Focus on documentation
+
+### 🟡 Level 2 (Moderate)
+- Full domain-centric organization
+- Standard four-layer architecture
+- Clear dependency direction
+- Consistent documentation
+
+### 🟠 Level 3 (Complex)
+- Detailed domain organization
+- Extensive cross-references
+- Strict dependency enforcement
+- Comprehensive documentation
+
+### 🔴 Level 4 (Critical)
+- Rigorous architectural adherence
+- Exhaustive cross-reference validation
+- Formal dependency verification
+- Complete documentation with diagrams
+
+## 📝 VERSION HISTORY
+
+| Version | Date       | Author    | Changes                         |
+| ------- | ---------- | --------- | ------------------------------- |
+| 1.0.0   | 2025-03-25 | SEBASTIAN | Initial rule generation pattern |

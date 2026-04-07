@@ -1,0 +1,91 @@
+---
+description: WHEN accessing memory files ENSURE integrity, existence, and format validation
+globs: ["**/memory-bank/**/*.md"]
+alwaysApply: true
+---
+# 🔍 Memory Verification Workflow
+
+> **TL;DR:**  
+> Standardized process for validating memory bank files, ensuring integrity and consistency across sessions.
+
+## ✨ VERSION
+**2.0.0**
+
+## REQUIREMENTS
+- Verify existence of all required memory files
+- Validate file structure and format
+- Check content integrity and completeness
+- Generate diagnostic reports for issues
+- Provide recovery options for detected problems
+
+## WORKFLOW STEPS
+
+```mermaid
+%%{init: {'theme':'dark', 'flowchart': {'rankSpacing': 20, 'nodeSpacing': 20, 'curve': 'basis'}}}%%
+flowchart TD
+    Start([Start]) --> Files[📂 Files]
+    Files --> Structure[📐 Structure]
+    Structure --> Content[📝 Content]
+    Content --> Consistency[🔄 Consistency]
+    Consistency --> Report[📊 Report]
+    Report --> End([Complete])
+    
+    classDef processNode fill:#222,stroke:#3498db,color:#fff,rx:8,ry:8,stroke-width:2px;
+    classDef endNode fill:#222,stroke:#e67e22,color:#fff,rx:8,ry:8,stroke-width:2px;
+    
+    class Files,Structure,Content,Consistency,Report processNode;
+    class Start,End endNode;
+```
+
+### 📂 Existence Check
+- Verify required files exist in expected locations
+- Check directory structure integrity
+- Identify missing critical files
+
+### 📐 Structure Validation
+- Validate markdown format and syntax
+- Confirm proper heading hierarchy
+- Verify required metadata presence
+
+### 📝 Content Verification
+- Check for required sections by file type
+- Validate content against expected patterns
+- Verify internal references
+
+### 🔄 Consistency Check
+- Cross-check information across related files
+- Verify dates and versions align
+- Ensure no contradictory information
+
+### 📊 Report Generation
+- Compile verification results
+- Categorize issues by severity
+- Provide recovery options for problems
+
+## REQUIRED FILES
+
+| Category | Files |
+|----------|-------|
+| **Core** | projectbrief.md, productContext.md, activeContext.md, systemPatterns.md, techContext.md, progress.md, tasks.md |
+| **System** | .cursor/rules/main.mdc |
+| **Optional** | memory-bank/core/reference/*.md, memory-bank/long-term/*/*.md |
+
+## COMPLEXITY ADAPTATION
+
+| Level | Approach |
+|-------|----------|
+| **Level 1** | Basic existence check and activeContext.md validation |
+| **Level 2** | Standard validation of task-relevant files |
+| **Level 3** | Comprehensive verification with basic consistency checks |
+| **Level 4** | Exhaustive validation with cross-reference checking |
+
+## CROSS-REFERENCES
+- [initialize-memory.mdc](./initialize-memory.mdc): Memory initialization workflow
+- [update-memory.mdc](./update-memory.mdc): Memory update workflow
+- [save-memory.mdc](./save-memory.mdc): Memory saving workflow
+
+## 📝 VERSION HISTORY
+| Version | Date       | Author    | Changes                                       |
+|---------|------------|-----------|-----------------------------------------------|
+| 1.0.0   | 2025-03-24 | SEBASTIAN | Initial implementation of memory verification |
+| 2.0.0   | 2024-07-30 | SEBASTIAN | Simplified workflow with consistent formatting |

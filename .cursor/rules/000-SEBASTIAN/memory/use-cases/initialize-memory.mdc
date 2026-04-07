@@ -1,0 +1,121 @@
+---
+description: WHEN performing memory bank operations FOLLOW standardized workflows for consistency and reliability
+globs: ["**/*.md", "**/*.mdc"]
+alwaysApply: true
+---
+# 🚀 Memory Initialization Workflow
+
+> **TL;DR:** 
+> Standardized process for initializing the Memory Bank at session start, creating required files if missing, and establishing context.
+
+## ✨ VERSION
+**3.1.0**
+
+## REQUIREMENTS
+- Use templates from .cursor/rules/000-SEBASTIAN/memory/templates/index.mdc for core files
+- Create all required core files during initialization if they don't exist
+- Follow the initialization workflow sequence correctly
+
+## WORKFLOW STEPS
+
+```mermaid
+%%{init: {'theme':'dark', 'flowchart': {'rankSpacing': 30, 'nodeSpacing': 30, 'curve': 'basis'}}}%%
+flowchart TD
+    Start([Start]) --> Exists{💾 Exists?}
+    Exists -- No --> Create[📁 Create]
+    Create --> Complete
+    
+    Exists -- Yes --> Load[📥 Load]
+    Load --> Assess[🔍 Assess]
+    Assess --> Verify[✅ Verify]
+    Verify --> Complete([⭐ Complete])
+    
+    classDef processNode fill:#222,stroke:#3498db,color:#fff,rx:8,ry:8,stroke-width:2px;
+    classDef endNode fill:#222,stroke:#e67e22,color:#fff,rx:8,ry:8,stroke-width:2px;
+    classDef decisionNode fill:#222,stroke:#9b59b6,color:#fff,rx:12,ry:12,stroke-width:2px;
+    
+    class Load,Create,Assess,Verify processNode;
+    class Exists decisionNode;
+    class Start,Complete endNode;
+```
+
+### 📁 Create Memory Bank
+- Create directory structure if missing
+- Generate all required core files from templates
+- Inform user of created files
+
+### 📥 Load Memory Bank
+- Load existing core memory files
+- Create any missing files from templates
+- Verify file accessibility
+
+### 🔍 Assess Context
+- Review current focus in activeContext.md
+- Identify recent changes and status
+- Note open issues and next steps
+
+### ✅ Verify System
+- Check integrity of memory bank structure
+- Validate cross-references between files
+- Ensure system is ready for task execution
+
+## CORE MEMORY FILES
+- `projectbrief.md` - Project overview and requirements
+- `productContext.md` - Product details and specifications
+- `activeContext.md` - Current focus and status
+- `systemPatterns.md` - System architecture and patterns
+- `techContext.md` - Technical specifications and decisions
+- `progress.md` - Implementation progress tracking
+- `tasks.md` - Task tracking and management
+
+## 📂 CORE STRUCTURE
+```
+.cursor/rules/              # System rules
+├── main.mdc                # System overview
+├── 000-SEBASTIAN/          # Core system
+│   ├── memory/             # Memory management
+│   ├── workflow/           # Workflow rules
+│   └── [other domains]     # Other system areas
+└── 001-project-knowledge/  # Project-specific rules
+```
+
+```
+./                              # Project Root
+└── memory-bank/               # Memory Bank root
+    ├── core/                  # Essential memory files
+    │   ├── projectbrief.md    # Project overview
+    │   ├── productContext.md  # Product context
+    │   ├── activeContext.md   # Current focus
+    │   ├── systemPatterns.md  # Architecture patterns
+    │   ├── techContext.md     # Technical details
+    │   ├── progress.md        # Progress tracking
+    │   └── tasks.md           # Task management
+    └── long-term/             # Long-term knowledge
+        ├── architecture/      # Architecture docs
+        ├── decisions/         # Decision records
+        └── reference/         # Reference materials
+```
+
+## COMPLEXITY ADAPTATION
+
+| Level | Approach |
+|-------|----------|
+| **Level 1** | Basic initialization with minimal verification |
+| **Level 2** | Standard initialization with regular context assessment |
+| **Level 3** | Comprehensive initialization with detailed verification |
+| **Level 4** | Extensive initialization with thorough integrity checks |
+
+## CROSS-REFERENCES
+- [update-memory.mdc](./update-memory.mdc): Memory update workflow
+- [verify-memory.mdc](./verify-memory.mdc): Memory verification
+- [save-memory.mdc](./save-memory.mdc): Memory saving workflow
+
+## 📝 VERSION HISTORY
+| Version | Date       | Author    | Changes                                        |
+|---------|------------|-----------|------------------------------------------------|
+| 1.0.0   | 2024-06-09 | SEBASTIAN | Initial rule creation                          |
+| 1.1.0   | 2024-06-09 | SEBASTIAN | Removed user validation, auto-populate files   |
+| 2.0.0   | 2024-06-10 | SEBASTIAN | Integrated multi-phase session workflow        |
+| 2.1.0   | 2024-06-15 | SEBASTIAN | Added project intelligence loading phase       |
+| 3.0.0   | 2024-07-30 | SEBASTIAN | Simplified workflow, removed project intelligence |
+| 3.1.0   | 2024-07-30 | SEBASTIAN | Updated format to match other memory workflows |
