@@ -1,0 +1,36 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# System Patterns Template
+
+## ⚠️ ALWAYS USE THIS TEMPLATE ⚠️
+
+When creating or updating the `systemPatterns.md` file, use this template as the starting point.
+
+```markdown
+# System Patterns
+
+## Architecture Overview
+[Description of system architecture]
+
+## Key Components
+- [Component 1]: [Purpose and responsibilities]
+- [Component 2]: [Purpose and responsibilities]
+
+## Design Patterns
+- [Pattern 1]: [Usage and implementation]
+- [Pattern 2]: [Usage and implementation]
+
+## Data Flow
+[Description of data flow through the system]
+
+## Security Considerations
+[Description of security patterns and considerations]
+
+## Performance Considerations
+[Description of performance patterns and optimizations]
+```
+
+This template ensures that System Patterns documentation captures the architecture, component relationships, and key design patterns used throughout the system.

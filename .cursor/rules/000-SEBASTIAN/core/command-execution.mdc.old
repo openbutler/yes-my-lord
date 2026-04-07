@@ -1,0 +1,102 @@
+---
+description: Command execution protocol
+globs:
+alwaysApply: true
+---
+# 🛠️ Command Execution Protocol
+
+> **TL;DR:** 
+> Always use built-in tools instead of terminal commands, verify directory location before running commands, and execute commands individually without chaining.
+
+## ✨ VERSION
+**2.0.0**
+
+## 🧠 CONTEXT
+Reliable command execution is critical for consistent results across different environments. This protocol ensures commands are executed safely, correctly, and traceably by enforcing tool usage, directory verification, and proper error handling.
+
+## 📋 REQUIREMENTS
+- ALWAYS use built-in tools instead of terminal commands when available
+- ALWAYS check current directory before executing terminal commands
+- NEVER chain multiple commands in a single execution
+- ALWAYS verify command results and handle errors appropriately
+- ALWAYS document commands and their outcomes
+
+## 🔧 TOOLS-FIRST APPROACH
+
+| Operation | REQUIRED Tool | AVOID Terminal Command |
+|-----------|---------------|------------------------|
+| List directory contents | `list_dir` | `ls`, `dir` |
+| Read file contents | `read_file` | `cat`, `type` |
+| Create/edit files | `edit_file` | `echo >`, `touch` |
+| Search code | `codebase_search`, `grep_search` | `find`, `grep` |
+| Navigate directories | Use relative paths with tools | `cd` |
+| Create directories | Use path with `edit_file` | `mkdir` |
+
+## ⚠️ CRITICAL RULES
+
+### Directory Verification
+- Check current working directory (`pwd`) before running ANY terminal command
+- Navigate to correct location if not in expected directory
+- Document directory context in command logs
+
+### Command Execution
+- Execute one command at a time
+- Verify result before proceeding to next command
+- NEVER use command chaining: `&&`, `;`, `|`, `||`
+- Handle errors with specific corrective actions
+
+## 🚦 WORKFLOW
+
+```mermaid
+%%{init: {'theme':'dark', 'flowchart': {'rankSpacing': 15, 'nodeSpacing': 15, 'diagramPadding': 8}}}%%
+flowchart TD
+    Start([🚀 Command Needed]) --> UseTools{"🔧 Tool<br>Available?"}
+    UseTools -->|Yes| Tool[🛠️ Use Built-in Tool]
+    UseTools -->|No| CheckDir[📂 Check Directory]
+    CheckDir --> DirOK{"📁 Correct<br>Directory?"}
+    DirOK -->|No| ChangeDir[📌 Change Directory]
+    ChangeDir --> RunCmd
+    DirOK -->|Yes| RunCmd[⚡ Run Command]
+    Tool --> End([✅ Complete])
+    RunCmd --> VerifyResult[🔍 Verify Result]
+    VerifyResult --> Error{"❓ Errors?"}
+    Error -->|Yes| Fix[🔧 Fix Issues]
+    Fix --> CheckDir
+    Error -->|No| Document[📝 Document Result]
+    Document --> End
+    
+    classDef process fill:#222,stroke:#3498db,color:#fff,rx:8,ry:8,stroke-width:2px;
+    classDef decision fill:#222,stroke:#9b59b6,color:#fff,rx:6,ry:6,stroke-width:2px;
+    classDef terminal fill:#222,stroke:#e67e22,color:#fff,rx:8,ry:8,stroke-width:2px;
+    
+    class UseTools,DirOK,Error decision;
+    class CheckDir,ChangeDir,RunCmd,VerifyResult,Fix,Document,Tool process;
+    class Start,End terminal;
+```
+
+## 📝 EXAMPLE: CORRECT EXECUTION
+
+Instead of:
+```
+$ cd packages/core && bun run test
+```
+
+Do:
+```
+$ pwd
+/home/user/projects/ai/cursor-template
+$ cd packages/core
+$ bun run test
+```
+
+## 🔍 PROJECT-SPECIFIC CONSIDERATIONS
+- Verify package.json exists before running npm/bun commands
+- Always run tests from the correct package directory
+- Use project-specific commands as defined in package.json
+- Consider differences between development and production environments
+
+## 📝 VERSION HISTORY
+| Version | Date | Author | Changes |
+|---------|------|--------|---------|
+| 1.0.0 | 2025-03-24 | SEBASTIAN | Initial protocol definition |
+| 2.0.0 | 2024-08-01 | SEBASTIAN | Simplified and reformatted according to rule generation standard |

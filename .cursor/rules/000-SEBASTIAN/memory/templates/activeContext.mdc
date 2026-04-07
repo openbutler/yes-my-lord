@@ -1,0 +1,38 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# Active Context Template
+
+## ⚠️ ALWAYS USE THIS TEMPLATE ⚠️
+
+When creating or updating the `activeContext.md` file, use this template as the starting point.
+
+```markdown
+# Active Context
+
+## Current Focus
+[Description of current development focus]
+
+## Recent Changes
+- [Change 1] - [Date]
+- [Change 2] - [Date]
+
+## Active Decisions
+- [Decision 1]: [Rationale]
+- [Decision 2]: [Rationale]
+
+## Next Steps
+- [Next step 1]
+- [Next step 2]
+
+## Open Questions
+- [Question 1]
+- [Question 2]
+
+## Recent Completions
+[Most recent completed task and next focus]
+```
+
+This template ensures the Active Context provides a clear snapshot of the current development state, recent changes, and immediate next steps for continuity between sessions.

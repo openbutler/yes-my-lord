@@ -1,0 +1,37 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# Project Progress Template
+
+## ⚠️ ALWAYS USE THIS TEMPLATE ⚠️
+
+When creating or updating the `progress.md` file, use this template as the starting point.
+
+```markdown
+# Project Progress
+
+## Completed Tasks
+[List of completed tasks with links to archive]
+
+## In Progress
+- [Feature 3] - [Status]
+- [Feature 4] - [Status]
+
+## Planned
+- [Feature 5]
+- [Feature 6]
+
+## Known Issues
+- [Issue 1]: [Description and workaround]
+- [Issue 2]: [Description and workaround]
+
+## Implementation Notes
+[Important implementation details and decisions]
+
+## Lessons Learned
+[Key insights gained during development]
+```
+
+This template ensures that Project Progress tracking documents completed work, work in progress, planned features, known issues, and lessons learned throughout development.

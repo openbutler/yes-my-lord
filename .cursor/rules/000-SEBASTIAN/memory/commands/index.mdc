@@ -1,0 +1,141 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# 📝 MEMORY COMMANDS REFERENCE 🧠
+
+> **TL;DR:** This rule documents all available memory commands for the SEBASTIAN Memory Bank system, providing standardized syntax, parameters, and examples for effective memory operations.
+
+## 🔍 AVAILABLE COMMANDS
+
+### Core Memory Operations
+
+#### 📖 READ Command
+```
+SB memory read [file] [--section] [--format]
+```
+- **Purpose**: Retrieve content from memory files
+- **Parameters**:
+  - `file`: Path to memory file (e.g., activeContext.md)
+  - `--section`: Specific section to read (optional)
+  - `--format`: Output format (optional: text, json, markdown)
+- **Examples**:
+  ```
+  SB memory read projectbrief.md
+  SB memory read activeContext.md --section "Current Focus"
+  SB memory read techContext.md --format json
+  ```
+
+#### ✏️ WRITE Command
+```
+SB memory write [file] [content] [--append]
+```
+- **Purpose**: Create or overwrite memory file content
+- **Parameters**:
+  - `file`: Target memory file path
+  - `content`: Content to write (text or file reference)
+  - `--append`: Add to existing content instead of overwriting
+- **Examples**:
+  ```
+  SB memory write notes.md "Important design decisions"
+  SB memory write progress.md "Completed authentication" --append
+  ```
+
+#### 🔄 UPDATE Command
+```
+SB memory update [file] [--section] [content]
+```
+- **Purpose**: Modify specific sections of memory files
+- **Parameters**:
+  - `file`: Target memory file path
+  - `--section`: Section to update
+  - `content`: New content for the section
+- **Examples**:
+  ```
+  SB memory update activeContext.md --section "Current Focus" "API implementation"
+  SB memory update systemPatterns.md --section "Architecture" "Modified component diagram"
+  ```
+
+#### 🔎 SEARCH Command
+```
+SB memory search [query] [--files] [--context]
+```
+- **Purpose**: Find information across memory files
+- **Parameters**:
+  - `query`: Search term or phrase
+  - `--files`: Specific files to search (comma-separated)
+  - `--context`: Lines of context to include (default: 2)
+- **Examples**:
+  ```
+  SB memory search "authentication"
+  SB memory search "database schema" --files systemPatterns.md,techContext.md
+  SB memory search "API" --context 5
+  ```
+
+#### 📋 LIST Command
+```
+SB memory list [--type] [--status]
+```
+- **Purpose**: Enumerate memory files by category
+- **Parameters**:
+  - `--type`: Filter by file type (core, reference, system)
+  - `--status`: Filter by status (current, archived, pending)
+- **Examples**:
+  ```
+  SB memory list
+  SB memory list --type core
+  SB memory list --status current
+  ```
+
+#### 🚀 INIT Command
+```
+SB init
+```
+- **Purpose**: Initialize the complete Memory Bank system
+- **Behavior**:
+  - Creates memory-bank directory structure if missing
+  - Creates and populates all required core memory files
+  - Verifies initialization success
+  - Reports status with clear next steps
+- **Example**:
+  ```
+  SB init
+  ```
+
+## 📊 COMMAND PARAMETERS
+
+### Parameter Formats
+
+- **File paths**: Use relative paths from memory root (e.g., `core/activeContext.md`)
+- **Section names**: Use exact section headings in quotes (e.g., `"Current Focus"`)
+- **Content**: Use quoted text for inline content or file path for file content
+
+### Common Options
+
+- `--verbose`: Provide detailed output
+- `--quiet`: Minimize output to essential information
+- `--format`: Specify output format (text, json, markdown)
+
+## 🧰 COMMAND COMPOSITION
+
+Commands can be combined for complex operations:
+
+```
+SB memory search "API design" --files systemPatterns.md | SB memory update activeContext.md --section "Current Focus"
+```
+
+## 🛠️ TROUBLESHOOTING
+
+- If a command fails, check:
+  - File path correctness
+  - Section name exact match
+  - Proper quoting of parameters with spaces
+  - Memory Bank health status
+
+## 📝 VERSION HISTORY
+
+| Version | Date       | Author    | Changes                                      |
+| ------- | ---------- | --------- | -------------------------------------------- |
+| 1.0.0   | 2025-03-25 | SEBASTIAN | Initial memory commands reference |
+| 1.1.0   | 2025-03-26 | SEBASTIAN | Added INIT command for memory bank initialization |

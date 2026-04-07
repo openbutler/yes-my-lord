@@ -1,0 +1,37 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# Technical Context Template
+
+## ⚠️ ALWAYS USE THIS TEMPLATE ⚠️
+
+When creating or updating the `techContext.md` file, use this template as the starting point.
+
+```markdown
+# Technical Context
+
+## Technology Stack
+- Frontend: [Technologies]
+- Backend: [Technologies]
+- Database: [Technologies]
+- DevOps: [Technologies]
+
+## Development Environment Setup
+[Instructions for setting up the development environment]
+
+## Dependencies
+- [Dependency 1]: [Version] - [Purpose]
+- [Dependency 2]: [Version] - [Purpose]
+
+## External Services
+- [Service 1]: [Purpose and integration details]
+- [Service 2]: [Purpose and integration details]
+
+## Technical Constraints
+- [Constraint 1]
+- [Constraint 2]
+```
+
+This template ensures the Technical Context documents the technology stack, development environment, dependencies, and external services relevant to the project.

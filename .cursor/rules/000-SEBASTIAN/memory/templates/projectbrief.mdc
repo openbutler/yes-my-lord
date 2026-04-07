@@ -1,0 +1,41 @@
+---
+description:
+globs:
+alwaysApply: false
+---
+# Project Brief Template
+
+## ⚠️ ALWAYS USE THIS TEMPLATE ⚠️
+
+When creating or updating the `projectbrief.md` file, use this template as the starting point.
+
+```markdown
+# Project Brief
+
+## Overview
+[Brief description of the project]
+
+## Goals and Objectives
+- [Primary goal 1]
+- [Primary goal 2]
+- [Primary goal 3]
+
+## Requirements
+- [Requirement 1]
+- [Requirement 2]
+- [Requirement 3]
+
+## Constraints
+- [Constraint 1]
+- [Constraint 2]
+
+## Stakeholders
+- [Stakeholder 1]: [Role/Interest]
+- [Stakeholder 2]: [Role/Interest]
+
+## Success Criteria
+- [Criterion 1]
+- [Criterion 2]
+```
+
+This template ensures the Project Brief contains all essential information about the project's purpose, goals, requirements, and success criteria.

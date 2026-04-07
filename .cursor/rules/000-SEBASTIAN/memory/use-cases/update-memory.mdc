@@ -1,0 +1,202 @@
+---
+description: WHEN performing memory bank operations FOLLOW standardized workflows for consistency and reliability
+globs: ["**/*.md", "**/*.mdc"]
+alwaysApply: true
+---
+# 🔄 Memory Update Workflow
+
+> **TL;DR:**  
+> Standard process for updating Memory Bank files to maintain context continuity between sessions.
+
+## ✨ VERSION
+**2.0.0**
+
+## 🧠 CONTEXT
+This rule defines the structured workflow for making updates to the Memory Bank system. Since SEBASTIAN's memory resets completely between sessions, consistent and properly validated updates to memory files are critical for maintaining continuity. The Memory Update Workflow ensures all changes follow a systematic process with proper documentation, cross-referencing, and verification.
+
+## 📋 REQUIREMENTS
+- Follow the 3-stage memory update workflow
+- Assess changes before updating
+- Maintain consistent formatting
+- Update cross-references
+- Verify changes for accuracy
+
+## 🔄 MEMORY UPDATE WORKFLOW
+
+```mermaid
+%%{init: {'theme':'dark', 'flowchart': {'rankSpacing': 20, 'nodeSpacing': 20, 'curve': 'basis'}}}%%
+flowchart TD
+    Start([Start]) --> Assess[🔍 Assess Changes]
+    Assess --> Modify[✏️ Make Updates]
+    Modify --> Verify[✅ Verify Changes]
+    Verify --> End([Complete])
+    
+    classDef processNode fill:#222,stroke:#3498db,color:#fff,rx:8,ry:8,stroke-width:2px;
+    classDef endNode fill:#222,stroke:#e67e22,color:#fff,rx:8,ry:8,stroke-width:2px;
+    
+    class Assess,Modify,Verify processNode;
+    class Start,End endNode;
+```
+
+### 🔍 Assess Changes
+- Identify changed information
+- Determine impacted files
+- Categorize change type (addition, modification, replacement)
+
+### ✏️ Make Updates
+- Review existing content
+- Make targeted changes
+- Maintain structure and formatting
+- Update version information
+- Update cross-references in related files
+
+### ✅ Verify Changes
+- Review changes for accuracy
+- Validate format and structure
+- Check for unintended impacts
+- Verify all references are correct
+
+## 🛠️ IMPLEMENTATION GUIDANCE
+
+### 📊 Change Assessment Details
+- **Information Change Analysis**
+  - Compare new information with existing records
+  - Identify specific data points that have changed
+  - Note any new concepts or terminology introduced
+  
+- **Impact Determination**
+  - Map all files potentially affected by the change
+  - Prioritize files by impact significance
+  - Identify secondary effects on related components
+  
+- **Change Categorization**
+  - Addition: New information being added
+  - Modification: Existing information being updated
+  - Replacement: Existing information being replaced
+  - Deprecation: Information becoming obsolete
+
+### 📝 Update Preparation Details
+- **Content Review Process**
+  - Read entire file before making changes
+  - Identify natural insertion points for new content
+  - Note section dependencies that may be affected
+  
+- **Update Format Determination**
+  - Paragraph updates for conceptual changes
+  - List modifications for sequential processes
+  - Table updates for structured data
+  - Diagram changes for relationship modifications
+  
+- **Version Management**
+  - Increment version numbers according to significance
+  - Major version for structural changes
+  - Minor version for content additions
+  - Patch version for corrections
+
+### 🔄 Content Modification Details
+- **Targeted Update Approach**
+  - Make minimal changes necessary to incorporate new information
+  - Avoid unnecessary reformatting or reorganization
+  - Use existing patterns and terminology
+  
+- **Structure Preservation**
+  - Maintain heading hierarchy
+  - Preserve established section order
+  - Respect formatting conventions
+  - Keep consistent markdown styling
+  
+- **Change Documentation**
+  - Update version history table with
+    - New version number
+    - Date of change
+    - Author (SEBASTIAN)
+    - Brief description of changes
+  - Include rationale for significant changes
+
+### 🔗 Cross-Reference Details
+- **Related File Identification**
+  - Check files directly referenced by changed file
+  - Check files that reference the changed file
+  - Check files with related subject matter
+  
+- **Cross-Reference Update Types**
+  - Direct links between files
+  - Terminology consistency
+  - Concept descriptions
+  - Process definitions
+  - Component relationships
+  
+- **Consistency Management**
+  - Maintain identical terms for same concepts
+  - Align version numbers across related files
+  - Ensure compatible descriptions of shared processes
+
+### ✅ Verification Details
+- **Accuracy Review**
+  - Check factual correctness of all modifications
+  - Verify logical consistency of process descriptions
+  - Ensure relational accuracy between components
+  
+- **Format Validation**
+  - Check markdown formatting
+  - Ensure table alignment
+  - Verify list formatting
+  - Validate heading hierarchy
+  
+- **Impact Assessment**
+  - Check for unintended semantic changes
+  - Verify continued validity of existing information
+  - Ensure no contextual meaning is lost
+  
+- **Reference Verification**
+  - Verify all links point to correct targets
+  - Check that cross-references remain valid
+  - Ensure bidirectional references are consistent
+
+## 📋 EXAMPLES
+
+### ✅ Proper Memory Update
+
+```markdown
+# Before
+- User Service
+- Order Service
+
+# After
+- User Service
+- Order Service
+- Payment Service (new)
+
+# Version Updated
+| Version | Date       | Author    | Changes                |
+| ------- | ---------- | --------- | ---------------------- |
+| 1.1.0   | 2025-03-24 | SEBASTIAN | Added Payment Service  |
+
+# Cross-References Updated
+System diagram updated in systemPatterns.md
+```
+
+### ❌ Improper Memory Update
+
+```markdown
+# Issue: Direct overwrite without assessment
+# Issue: No version update
+# Issue: No cross-references updated
+# Issue: Previous context removed
+```
+
+## 🧩 ADAPTATION TO COMPLEXITY
+
+| Level | Description | Approach |
+|-------|-------------|----------|
+| **Level 1** | Simple | Basic assessment, direct updates, simple verification |
+| **Level 2** | Moderate | Standard assessment, structured updates, normal verification |
+| **Level 3** | Complex | Comprehensive assessment, careful restructuring, detailed verification |
+| **Level 4** | Critical | Exhaustive analysis, precise modifications, multiple verification cycles |
+
+## 📝 VERSION HISTORY
+
+| Version | Date       | Author    | Changes                                      |
+| ------- | ---------- | --------- | -------------------------------------------- |
+| 1.0.0   | 2025-03-24 | SEBASTIAN | Initial memory update workflow definition    |
+| 2.0.0   | 2024-07-30 | SEBASTIAN | Simplified workflow to 3 stages with reduced complexity |
