@@ -38,11 +38,17 @@ function deriveDest(templateRelPath: string): string {
 }
 
 /**
- * Check if there's an IDE-specific header file for an agent.
+ * Features that support IDE-specific header files prepended to common body.
+ * Header files live in templates/<ide>/<feature>/<filename>.
+ */
+const HEADER_FEATURES = new Set(["agents", "commands"]);
+
+/**
+ * Check if there's an IDE-specific header file for a feature file.
  * Returns the header path if found, undefined otherwise.
  */
-function getAgentHeaderPath(ide: string, agentName: string): string | undefined {
-	const headerPath = join(TEMPLATES_DIR, ide, "agents", agentName);
+function getFeatureHeaderPath(ide: string, feature: string, fileName: string): string | undefined {
+	const headerPath = join(TEMPLATES_DIR, ide, feature, fileName);
 	if (existsSync(headerPath)) {
 		return headerPath;
 	}
@@ -170,16 +176,16 @@ export function resolveTemplates(
 					if (!seen.has(dest)) {
 						seen.add(dest);
 
-						// Check if this is an agent file that needs a header
+						// Check if this file needs an IDE-specific header
 						const entry: TemplateEntry = {
 							key,
 							dest,
 							srcPath: join(featureDir, match),
 						};
 
-						// If this is an agent from common/agents, check for IDE-specific header
-						if (feature === "agents" && featureDir.includes("/common/")) {
-							const headerPath = getAgentHeaderPath(ide, match);
+						// If this is from common/ and the feature supports headers, check for IDE-specific header
+						if (HEADER_FEATURES.has(feature) && featureDir.includes("/common/")) {
+							const headerPath = getFeatureHeaderPath(ide, feature, match);
 							if (headerPath) {
 								entry.headerPath = headerPath;
 							}

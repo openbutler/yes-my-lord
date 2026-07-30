@@ -1,9 +1,3 @@
----
-description: git commit and push
-model: opencode/glm-4.7
-subtask: true
----
-
 commit and push
 
 make sure it includes a prefix like

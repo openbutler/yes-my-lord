@@ -5,7 +5,7 @@ import type { Language, TemplateEntry, UserConfig } from "../types";
 import { discoverAllFeatures } from "../utils/discover.ts";
 import { resolveBase } from "../utils/paths.ts";
 import { safeWrite } from "./fs.ts";
-import { stripJsonComments } from "./jsonc.ts";
+import { stripJsonComments, stripTrailingCommas } from "./jsonc.ts";
 import { render } from "./renderer.ts";
 import { resolveTemplates } from "./resolver.ts";
 
@@ -49,7 +49,7 @@ function processOpencodeConfig(
 
 	// Parse as JSON to inject formatters (strip comments first since it's JSONC)
 	try {
-		const jsonContent = stripJsonComments(content);
+		const jsonContent = stripTrailingCommas(stripJsonComments(content));
 		const config = JSON.parse(jsonContent) as Record<string, unknown>;
 
 		// Inject formatter configuration

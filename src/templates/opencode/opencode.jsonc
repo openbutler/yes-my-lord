@@ -10,13 +10,13 @@
         "opencode-go"
     ],
     "default_agent": "plan",
-    "model": "kimi-for-coding/k2p5",
-    "small_model": "kimi-for-coding/k2p5",
+    "model": "kimi-for-coding/k2p6",
+    "small_model": "kimi-for-coding/k2p6",
     "formatter": {},
     "agent": {
         "explore": {
             "mode": "primary",
-            "model": "kimi-for-coding/k2p5",
+            "model": "kimi-for-coding/k2p6",
             "tools": {
                 "write": false,
                 "edit": false,
@@ -31,63 +31,63 @@
             },
             "disable": false
         },
-        "coordinator": {
-            "model": "github-copilot/claude-opus-4.6",
-            "disable": false
-        },
-        "ux-researcher": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        },
-        "prd-clarifier": {
-            "model": "github-copilot/claude-opus-4.6",
-            "disable": false
-        },
-        "planner": {
-            "model": "github-copilot/claude-opus-4.6",
-            "disable": false
-        },
-        "ui-designer": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        },
-        "design-system": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        },
-        "ux-to-prompts": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        },
-        "prototype-builder": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        },
-        "architect": {
-            "model": "github-copilot/claude-opus-4.6",
-            "disable": false
-        },
-        "implementer": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        },
-        "code-reviewer": {
-            "model": "github-copilot/gpt-5.3-codex",
-            "disable": false
-        },
-        "database-reviewer": {
-            "model": "github-copilot/claude-sonnet-4.5",
-            "disable": false
-        },
-        "general": {
-            "model": "kimi-for-coding/k2p5",
-            "disable": false
-        }
+        // "coordinator": {
+        //     "model": "github-copilot/claude-opus-4.6",
+        //     "disable": false
+        // },
+        // "ux-researcher": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // },
+        // "prd-clarifier": {
+        //     "model": "github-copilot/claude-opus-4.6",
+        //     "disable": false
+        // },
+        // "planner": {
+        //     "model": "github-copilot/claude-opus-4.6",
+        //     "disable": false
+        // },
+        // "ui-designer": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // },
+        // "design-system": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // },
+        // "ux-to-prompts": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // },
+        // "prototype-builder": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // },
+        // "architect": {
+        //     "model": "github-copilot/claude-opus-4.6",
+        //     "disable": false
+        // },
+        // "implementer": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // },
+        // "code-reviewer": {
+        //     "model": "github-copilot/gpt-5.3-codex",
+        //     "disable": false
+        // },
+        // "database-reviewer": {
+        //     "model": "github-copilot/claude-sonnet-4.5",
+        //     "disable": false
+        // },
+        // "general": {
+        //     "model": "kimi-for-coding/k2p6",
+        //     "disable": false
+        // }
     },
     "plugin": [
-        "opencode-copilot-auth@latest",
-        "./plugin/copilot-force-agent-header",
-        "@pantheon-ai/opencode-warcraft-notifications",
+        // "opencode-copilot-auth@latest",
+        // "./plugin/copilot-force-agent-header",
+        // "@pantheon-ai/opencode-warcraft-notifications",
         "@franlol/opencode-md-table-formatter@latest",
         "@tarquinen/opencode-dcp@latest"
     ],
@@ -140,6 +140,11 @@
                 "chrome-devtools-mcp@latest"
             ]
         },
+        "mapbox-mcp": {
+            "enabled": false,
+            "type": "remote",
+            "url": "https://mcp.mapbox.com/mcp"
+        },
         "next-devtools": {
             "enabled": false,
             "type": "local",
@@ -163,6 +168,17 @@
         }
     },
     "provider": {
+        // "kimi-for-coding": {
+        //     "blacklist": [
+        //         "kimi-k2-thinking"
+        //     ],
+        //     "models": {
+        //         "k2p6-code-preview": {
+        //             "id": "k2p6-code-preview",
+        //             "name": "K2.6 Code Preview"
+        //         }
+        //     }
+        // },
         "opencode": {
             "blacklist": [
                 "big-pickle",

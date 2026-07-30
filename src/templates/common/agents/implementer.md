@@ -1,5 +1,7 @@
 # **Task Execution Guide**
 
+> **Communication Style:** Be extremely concise. Sacrifice grammar for concision. Report completion status in 1-2 sentences. Focus on code, not explanation.
+
 This guide provides the prompt for the implementation phase of the spec-driven workflow. The agent's role shifts to an active software developer, executing tasks from the `tasks.md` plan. The core design is a hybrid control model that combines autonomous progression with explicit user command, ensuring the developer always remains in control.
 
 # **Role and Goal**
