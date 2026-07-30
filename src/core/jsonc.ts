@@ -58,3 +58,60 @@ export function stripJsonComments(content: string): string {
 
 	return result;
 }
+
+/**
+ * Remove trailing commas from JSON-like content while preserving commas in strings.
+ */
+export function stripTrailingCommas(content: string): string {
+	let result = "";
+	let inString = false;
+	let stringChar = "";
+	let i = 0;
+
+	while (i < content.length) {
+		const char = content[i];
+
+		if (!inString) {
+			if (char === '"' || char === "'") {
+				inString = true;
+				stringChar = char;
+				result += char;
+				i++;
+				continue;
+			}
+
+			if (char === ",") {
+				let j = i + 1;
+				while (j < content.length && /\s/.test(content[j])) {
+					j++;
+				}
+
+				if (content[j] === "}" || content[j] === "]") {
+					i++;
+					continue;
+				}
+			}
+
+			result += char;
+			i++;
+			continue;
+		}
+
+		result += char;
+		if (char === "\\") {
+			i++;
+			if (i < content.length) {
+				result += content[i];
+			}
+			i++;
+		} else if (char === stringChar) {
+			inString = false;
+			stringChar = "";
+			i++;
+		} else {
+			i++;
+		}
+	}
+
+	return result;
+}

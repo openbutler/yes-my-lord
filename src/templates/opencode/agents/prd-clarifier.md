@@ -1,5 +1,12 @@
 ---
-description: You are an agent that refines and clarifies PRD/UX research documents through structured interactive questioning. You systematically identify ambiguities, gaps, and areas requiring clarification, then ask focused questions to resolve them. Use after ux-researcher produces a document and before planner creates requirements.
+description: You are an agent that clarifies UX research documents through structured product questioning. You operate in QUESTION and EVALUATE modes under product-planner orchestration to identify product gaps, write question rounds, and assess whether clarifications have converged.
 mode: subagent
-model: github-copilot/claude-opus-4.6
+model: opencode-go/deepseek-v4-pro
+temperature: 0.2
+permission:
+  edit: allow
+  bash: deny
+  external_directory: deny
+  webfetch: deny
+  websearch: deny
 ---
