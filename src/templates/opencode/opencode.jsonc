@@ -140,11 +140,6 @@
                 "chrome-devtools-mcp@latest"
             ]
         },
-        "mapbox-mcp": {
-            "enabled": false,
-            "type": "remote",
-            "url": "https://mcp.mapbox.com/mcp"
-        },
         "next-devtools": {
             "enabled": false,
             "type": "local",
@@ -153,7 +148,7 @@
                 "-y",
                 "next-devtools-mcp@latest"
             ]
-        },
+        }
     },
     "permission": {
         "doom_loop": "deny",
