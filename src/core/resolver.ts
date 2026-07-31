@@ -183,8 +183,9 @@ export function resolveTemplates(
 							srcPath: join(featureDir, match),
 						};
 
-						// If this is from common/ and the feature supports headers, check for IDE-specific header
-						if (HEADER_FEATURES.has(feature) && featureDir.includes("/common/")) {
+										// If this is from common/ and the feature supports headers, check for IDE-specific header.
+										const commonFeatureDir = join(TEMPLATES_DIR, "common", feature);
+										if (HEADER_FEATURES.has(feature) && featureDir === commonFeatureDir) {
 							const headerPath = getFeatureHeaderPath(ide, feature, match);
 							if (headerPath) {
 								entry.headerPath = headerPath;
