@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "diff": true,
+        "bun": true,
+        "printf": true,
+        "git ls-tree": true
+    }
+}
