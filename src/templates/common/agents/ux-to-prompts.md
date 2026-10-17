@@ -21,7 +21,7 @@ Spec files are located in `specs/{feature_name}/`:
 
 ## Spec Index
 
-When you create `build-prompts.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the planner agent for the full index format.
+When you create `build-prompts.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of AGENTS.md for the full index format.
 
 ## Prerequisites
 

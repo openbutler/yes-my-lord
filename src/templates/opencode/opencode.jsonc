@@ -1,184 +1,122 @@
 {
     "$schema": "https://opencode.ai/config.json",
-    "autoupdate": true,
-    "enabled_providers": [
-        "github-copilot",
-        "kimi-for-coding",
-        "moonshotai",
-        "openrouter",
-        "opencode",
-        "opencode-go"
-    ],
-    "default_agent": "plan",
-    "model": "kimi-for-coding/k2p6",
-    "small_model": "kimi-for-coding/k2p6",
-    "formatter": {},
-    "agent": {
-        "explore": {
-            "mode": "primary",
-            "model": "kimi-for-coding/k2p6",
-            "tools": {
-                "write": false,
-                "edit": false,
-                "bash": false,
-                "read": true,
-                "glob": true,
-                "grep": true,
-                "list": true,
-                "fff_find_files": true,
-                "fff_grep": true,
-                "fff_multi_grep": true
-            },
-            "disable": false
-        },
-        // "coordinator": {
-        //     "model": "github-copilot/claude-opus-4.6",
-        //     "disable": false
-        // },
-        // "ux-researcher": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // },
-        // "prd-clarifier": {
-        //     "model": "github-copilot/claude-opus-4.6",
-        //     "disable": false
-        // },
-        // "planner": {
-        //     "model": "github-copilot/claude-opus-4.6",
-        //     "disable": false
-        // },
-        // "ui-designer": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // },
-        // "design-system": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // },
-        // "ux-to-prompts": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // },
-        // "prototype-builder": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // },
-        // "architect": {
-        //     "model": "github-copilot/claude-opus-4.6",
-        //     "disable": false
-        // },
-        // "implementer": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // },
-        // "code-reviewer": {
-        //     "model": "github-copilot/gpt-5.3-codex",
-        //     "disable": false
-        // },
-        // "database-reviewer": {
-        //     "model": "github-copilot/claude-sonnet-4.5",
-        //     "disable": false
-        // },
-        // "general": {
-        //     "model": "kimi-for-coding/k2p6",
-        //     "disable": false
-        // }
+    "update": "auto",
+    "experimental": {
+        "policies": [
+            { "action": "provider.use", "resource": "*", "effect": "deny" },
+            { "action": "provider.use", "resource": "github-copilot", "effect": "allow" },
+            { "action": "provider.use", "resource": "opencode", "effect": "allow" },
+            { "action": "provider.use", "resource": "opencode-go", "effect": "allow" },
+            // Hard blocks: policies never prompt and override saved approvals
+            { "action": "permission", "resource": "shell:git push *--force *", "effect": "deny" },
+            { "action": "permission", "resource": "shell:git push *-f *", "effect": "deny" },
+            { "action": "permission", "resource": "shell:rm -rf /*", "effect": "deny" },
+            { "action": "permission", "resource": "shell:rm -rf ~*", "effect": "deny" },
+            { "action": "permission", "resource": "shell:mkfs*", "effect": "deny" },
+            { "action": "permission", "resource": "shell:dd *of=/dev/*", "effect": "deny" },
+            { "action": "permission", "resource": "shell:chmod -R 777 *", "effect": "deny" }
+        ]
     },
-    "plugin": [
+    "default_agent": "plan",
+    "model": "github-copilot/claude-sonnet-5.5",
+    "formatter": {},
+    "agents": {
+        "title": {
+            "model": "github-copilot/gpt-6-luna"
+        }
+    },
+    "plugins": [
         // "opencode-copilot-auth@latest",
         // "./plugin/copilot-force-agent-header",
         // "@pantheon-ai/opencode-warcraft-notifications",
-        "@franlol/opencode-md-table-formatter@latest",
-        "@tarquinen/opencode-dcp@latest"
+        // Removed: these two failed to install on OpenCode V2 (npm install error); re-add only after confirming a V2 build
+        // "@franlol/opencode-md-table-formatter@latest",
+        // "@tarquinen/opencode-dcp@latest"
     ],
     "mcp": {
-        "exa": {
-            "enabled": false,
-            "type": "remote",
-            "url": "https://mcp.exa.ai/mcp"
-        },
-        "fff": {
-            "type": "local",
-            "command": [
-                "fff-mcp"
-            ],
-            "enabled": true
-        },
-        "context7": {
-            "enabled": false,
-            "type": "remote",
-            "url": "https://mcp.context7.com/mcp",
-            "headers": {
-                "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
-            }
-        },
-        "deepwiki": {
-            "type": "remote",
-            "url": "https://mcp.deepwiki.com/mcp",
-            "enabled": false
-        },
-        "grep_app": {
-            "enabled": false,
-            "type": "remote",
-            "url": "https://mcp.grep.app"
-        },
-        "shadcn": {
-            "enabled": false,
-            "command": [
-                "npx",
-                "shadcn@latest",
-                "mcp"
-            ],
-            "type": "local"
-        },
-        "chrome-devtools": {
-            "enabled": false,
-            "type": "local",
-            "command": [
-                "npx",
-                "-y",
-                "chrome-devtools-mcp@latest"
-            ]
-        },
-        "mapbox-mcp": {
-            "enabled": false,
-            "type": "remote",
-            "url": "https://mcp.mapbox.com/mcp"
-        },
-        "next-devtools": {
-            "enabled": false,
-            "type": "local",
-            "command": [
-                "npx",
-                "-y",
-                "next-devtools-mcp@latest"
-            ]
-        },
-    },
-    "permission": {
-        "doom_loop": "deny",
-        "webfetch": "allow",
-        "bash": {
-            "sst deploy": "deny",
-            "sst dev": "deny",
-            "rm *": "ask"
-        },
-        "external_directory": {
-            "*": "allow"
+        "servers": {
+            "exa": {
+                "disabled": true,
+                "type": "remote",
+                "url": "https://mcp.exa.ai/mcp"
+            },
+            "fff": {
+                "type": "local",
+                "command": [
+                    "fff-mcp"
+                ],
+                "disabled": false
+            },
+            "context7": {
+                "disabled": true,
+                "type": "remote",
+                "url": "https://mcp.context7.com/mcp",
+                "headers": {
+                    "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+                }
+            },
+            "deepwiki": {
+                "type": "remote",
+                "url": "https://mcp.deepwiki.com/mcp",
+                "disabled": true
+            },
+            "grep_app": {
+                "disabled": true,
+                "type": "remote",
+                "url": "https://mcp.grep.app"
+            },
+            "shadcn": {
+                "disabled": true,
+                "command": [
+                    "npx",
+                    "shadcn@latest",
+                    "mcp"
+                ],
+                "type": "local"
+            },
+            "chrome-devtools": {
+                "disabled": true,
+                "type": "local",
+                "command": [
+                    "npx",
+                    "-y",
+                    "chrome-devtools-mcp@latest"
+                ]
+            },
+            "mapbox-mcp": {
+                "disabled": true,
+                "type": "remote",
+                "url": "https://mcp.mapbox.com/mcp"
+            },
+            "next-devtools": {
+                "disabled": true,
+                "type": "local",
+                "command": [
+                    "npx",
+                    "-y",
+                    "next-devtools-mcp@latest"
+                ]
+            },
         }
     },
-    "provider": {
-        // "kimi-for-coding": {
-        //     "blacklist": [
-        //         "kimi-k2-thinking"
-        //     ],
-        //     "models": {
-        //         "k2p6-code-preview": {
-        //             "id": "k2p6-code-preview",
-        //             "name": "K2.6 Code Preview"
-        //         }
-        //     }
-        // },
+    "permissions": [
+        { "action": "webfetch", "resource": "*", "effect": "allow" },
+        { "action": "shell", "resource": "sst deploy", "effect": "deny" },
+        { "action": "shell", "resource": "sst dev", "effect": "deny" },
+        { "action": "shell", "resource": "rm *", "effect": "ask" },
+        // Pushing, merging, publishing, and history-destroying commands always need a human decision
+        { "action": "shell", "resource": "git push *", "effect": "ask" },
+        { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
+        { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+        { "action": "shell", "resource": "git clean *", "effect": "ask" },
+        { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
+        { "action": "shell", "resource": "npm publish *", "effect": "ask" },
+        { "action": "shell", "resource": "bun publish *", "effect": "ask" },
+        { "action": "shell", "resource": "sudo *", "effect": "ask" },
+        { "action": "external_directory", "resource": "*", "effect": "allow" }
+    ],
+    // NOTE: `blacklist` arrays below are accepted but ignored in OpenCode V2 (no native equivalent).
+    "providers": {
         "opencode": {
             "blacklist": [
                 "big-pickle",
@@ -242,14 +180,12 @@
             ],
             "models": {
                 "claude-opus-4.5": {
-                    "reasoning": true,
-                    "options": {
+                    "settings": {
                         "reasoningEffort": "high"
                     }
                 },
                 "claude-sonnet-4.5": {
-                    "reasoning": true,
-                    "options": {
+                    "settings": {
                         "reasoningEffort": "high"
                     }
                 }

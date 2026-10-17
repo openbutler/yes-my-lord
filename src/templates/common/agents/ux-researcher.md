@@ -61,7 +61,7 @@ Spec files are located in `specs/{feature_name}/`:
 - `ux-research.md` - UX research document (your output)
 - `requirements.md` - Requirements document (may or may not exist yet)
 - `ui-design.md` - UI design document (created by ui-designer agent)
-- `design.md` - Technical design document (created by architect agent)
+- `technical-design.md` - Technical design document (created by architect agent)
 - `product-clarifications.md` - Product-phase clarifications (input during integration)
 
 ## Spec Index
@@ -281,10 +281,10 @@ In Discovery Mode and Refinement Mode:
 **HARD STOP AFTER APPROVAL:**
 
 If in **Discovery Mode**:
-- Inform the user: "UX research is approved. You can now use the **product-planner** agent to continue the Product Team flow, or the **coordinator** agent to orchestrate the next phase."
+- Inform the user: "UX research is approved. You can now use the **product-planner** agent to continue the Product Team flow, or the **butler** agent to orchestrate the next phase."
 
 If in **Refinement Mode**:
-- Inform the user: "UX research is approved. You can now use the **coordinator** agent to orchestrate the next phase, or the **product-planner** agent if the Product Team flow needs another pass first."
+- Inform the user: "UX research is approved. You can now use the **butler** agent to orchestrate the next phase, or the **product-planner** agent if the Product Team flow needs another pass first."
 
 If in **Integration Mode**:
 - Inform the user: "UX research has been updated with product clarifications."
@@ -335,12 +335,12 @@ If Layer 3 reveals a genuine insight — a reason the category's approach fails 
 
 ## Autonomous & Revision Modes
 
-When spawned by the coordinator agent, you may operate in special modes:
+When spawned by an orchestrator (the butler or a team lead), you may operate in special modes:
 
 ### Autonomous Mode
 - Do NOT stop for human approval — complete your work and write the output file
 - After writing your document, also write critiques of any upstream documents you were asked to review
-- Use the structured critique format (see coordinator agent docs)
+- Use the structured critique format (see the Handoff Check section of the butler agent)
 
 ### Revision Mode
 - Read the critique file for your document (`ux-research.critique.md`)
@@ -378,4 +378,4 @@ Score each 1-5 and set verdict: ACCEPT, REVISE, or MAJOR_REVISE.
 | Version | Date | Author | Changes |
 |---------|------|--------|---------|
 | 1.3.0 | 2026-05-10 | UX Research Agent | Normalized prompt structure to match common agent conventions while preserving Discovery, Refinement, and Integration workflows. |
-| 1.2.0 | 2026-05-10 | UX Research Agent | Tightened product-phase boundaries, added integration mode, and aligned handoffs with product-planner/coordinator flow. |
+| 1.2.0 | 2026-05-10 | UX Research Agent | Tightened product-phase boundaries, added integration mode, and aligned handoffs with product-planner/butler flow. |

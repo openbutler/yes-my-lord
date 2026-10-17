@@ -61,7 +61,7 @@ model: {model-identifier}
 Prompt for required information:
 - **Name** — Kebab-case identifier (e.g., "security-auditor")
 - **Purpose** — What does this agent produce? When is it used?
-- **Phase** — Vision | Gossip | Prototype | Architecture | Implementation
+- **Team** — Product | Design | Engineering (and the step it runs in)
 - **Model** — Which model should run this agent?
 - **Tools** — Required tool permissions (Read, Write, Bash, etc.)
 - **Mode** (OpenCode) — primary or secondary
@@ -69,10 +69,13 @@ Prompt for required information:
 ### Step 2: Validate Against Existing Agents
 
 Check `src/templates/common/agents/` for duplicates:
-- coordinator
 - ux-researcher
 - prd-clarifier
-- planner
+- product-planner
+- design-planner
+- engineering-planner
+- product-strategist
+- advisor (OpenCode)
 - ui-designer
 - design-system
 - ux-to-prompts
@@ -182,7 +185,7 @@ If requested, update:
 Ensures API implementations match their specifications before deployment.
 
 ## 📋 REQUIREMENTS
-- Read design.md for API specification
+- Read technical-design.md for API specification
 - Read requirements.md for acceptance criteria
 - Validate each endpoint implementation
 - Report findings without modifying code
@@ -191,7 +194,7 @@ Ensures API implementations match their specifications before deployment.
 
 ### Step 1: Read Specifications
 
-Read `specs/{feature}/design.md` and `specs/{feature}/requirements.md`.
+Read `specs/{feature}/technical-design.md` and `specs/{feature}/requirements.md`.
 
 ### Step 2: Validate Endpoints
 
@@ -213,7 +216,7 @@ Produce `specs/{feature}/api-validation.md` with findings.
 - Suggested fixes
 
 ## ⚠️ CRITICAL RULES
-- ALWAYS check both design.md AND requirements.md
+- ALWAYS check both technical-design.md AND requirements.md
 - NEVER modify code — only report
 - Use specific line references
 

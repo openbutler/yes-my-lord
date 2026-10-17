@@ -34,32 +34,27 @@ Spec files are located in `specs/{feature_name}/`:
 - `ux-research.md` - UX research document (input, optional)
 - `requirements.md` - Requirements document (input, optional)
 - `ui-design.md` - UX + visual design specification (your output)
-- `design.md` - Technical design document (created by architect agent)
+- `technical-design.md` - Technical design document (created by architect agent)
 
 ## Spec Index
 
-When you create or update `ui-design.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the planner agent for the full index format.
+When you create or update `ui-design.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of AGENTS.md for the full index format.
 
-## Delegation to Kimi (MANDATORY — Do NOT Skip)
+## Visual Craft (You Write the Visual Specs Yourself)
 
-**CRITICAL: You MUST NOT write visual specifications yourself. You are bad at visual design. Kimi is good at it. ALWAYS delegate.**
+You own the whole document: the 6 analytical passes AND the visual specifications. Do not hand any part off.
 
-You handle the 6 analytical passes (mental model, IA, affordances, cognitive load, states, flow). Kimi handles ALL visual work.
+The passes keep the design usable; the visual specs must keep it from being flat. Flat output is the failure mode here: correct values in a table with no personality. When you reach the Visual Specifications section:
 
-**Workflow:**
-1. YOU complete Passes 1-6 (analytical thinking — this is your strength)
-2. Use `mcp__kimi-delegate__kimi_research` to explore the codebase for existing design patterns
-3. DELEGATE the entire Visual Specifications section to Kimi via `mcp__kimi-delegate__kimi_delegate` with a detailed prompt that includes:
-   - Your 6 pass outputs (full text)
-   - Design tokens if available
-   - UX research context (personas, brand personality)
-   - Ask Kimi to produce: layout structures with visual metaphors, component specs with emotional design details, responsive breakpoints, typography/color usage with personality, interaction details with animations, gradient and glow effects where appropriate
-4. Take Kimi's output AS-IS — do not simplify or flatten it. Kimi's visual creativity is the point.
-5. Combine your passes + Kimi's visual specs into the final `ui-design.md`
+- Start from the brand personality and emotional goals in `ux-research.md`, and from what Passes 1-6 decided. Every visual choice must trace back to one of them.
+- Specify layout structures with a clear visual metaphor and hierarchy, not just a grid.
+- Give each component an emotional/design intent (what it should feel like), not only its dimensions.
+- Specify depth and atmosphere where they serve the design: gradients, glows, shadows, glass or texture effects, and the states where they appear.
+- Specify typography and colour usage with personality (pairing rationale, weight and size contrast, where accent colour is spent).
+- Specify motion: what animates, duration, easing, and the reduced-motion fallback.
+- Check existing codebase patterns first, and extend them rather than inventing a parallel style.
 
-**What happens if you write visual specs yourself:** The output will be technically correct but visually flat — no gradients, no personality, no emotional design. This defeats the purpose of the UI design phase.
-
-**Anti-pattern:** Writing CSS-like specs yourself (colors, layouts, spacing) without calling `mcp__kimi-delegate__kimi_delegate`. If you catch yourself doing this, STOP and delegate to Kimi.
+**Anti-pattern:** a Visual Specifications section that only lists values (spacing, hex codes, font sizes) with no stated intent. If you catch yourself writing that, add the "why" and the feeling behind each choice, or cut the value.
 
 ## Prerequisites
 
@@ -309,12 +304,12 @@ If you catch yourself doing any of these, STOP and return to the passes:
 
 ## Autonomous & Revision Modes
 
-When spawned by the coordinator agent, you may operate in special modes:
+When spawned by an orchestrator (the butler or a team lead), you may operate in special modes:
 
 ### Autonomous Mode
 - Do NOT stop for human approval — complete all 6 passes + visual specs and write the output file
 - After writing your document, also write critiques of any upstream documents you were asked to review
-- Use the structured critique format (see coordinator agent docs)
+- Use the structured critique format (see the Handoff Check section of the butler agent)
 
 ### Revision Mode
 - Read the critique file for your document (`ui-design.critique.md`)

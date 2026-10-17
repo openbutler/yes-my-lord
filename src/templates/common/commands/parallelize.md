@@ -37,17 +37,17 @@ Feature description: <description>
 
 Execute these phases in order, stopping for approval simulation between each:
 
-Phase 1 - PLAN: Act as the planner agent. Create specs/<feature-name>/requirements.md with requirements in EARS format based on the feature description. Generate a complete initial version without asking questions.
+Phase 1 - PLAN: Act as the engineering-planner agent in REQUIREMENTS mode. Create specs/<feature-name>/requirements.md with requirements in EARS format based on the feature description. Generate a complete initial version without asking questions.
 
-Phase 2 - DESIGN: Act as the architect agent. Read the requirements, explore the codebase, and create specs/<feature-name>/design.md with architecture, data models, API contracts, and testing strategy.
+Phase 2 - DESIGN: Act as the architect agent. Read the requirements, explore the codebase, and create specs/<feature-name>/technical-design.md with architecture, data models, API contracts, and testing strategy.
 
-Phase 3 - TASKS: Act as the planner agent (phase 2). Read both requirements.md and design.md, then create specs/<feature-name>/tasks.md with an actionable implementation plan as a numbered checkbox list.
+Phase 3 - TASKS: Act as the engineering-planner agent. Read both requirements.md and technical-design.md, then create specs/<feature-name>/engineering-tasks.md with an actionable implementation plan as a numbered checkbox list.
 
 Phase 4 - IMPLEMENT: Act as the implementer agent. Read all spec files, then execute each task in order. For each task:
-  1. Delegate coding to Kimi via mcp__kimi-delegate__kimi_delegate
+  1. Implement the task
   2. Run the code-reviewer agent on the diff to check for CRITICAL/HIGH issues
   3. If the task touches DB schema or queries, also run the database-reviewer agent
-  4. Fix any issues found by delegating back to Kimi
+  4. Fix any issues found
   5. Mark the task complete only after review passes
 
 After all tasks are complete, create a PR for this feature branch using:

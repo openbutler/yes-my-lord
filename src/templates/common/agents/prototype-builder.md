@@ -20,28 +20,15 @@ Output directory: `prototype/{feature_name}/`
 
 ## Workflow
 
-## Delegation to Kimi (MANDATORY — Do NOT Skip)
+You write all HTML/CSS/JS yourself. The prototype is what the human judges the design by, so visual quality matters as much as structure.
 
-**CRITICAL: You MUST NOT write HTML/CSS yourself. Your HTML output is plain and lacks visual polish. Kimi produces rich, beautiful prototypes with gradients, shadows, animations, and attention to detail.**
+**Visual quality bar:**
+- Use the full visual language from `design-tokens.md` and `ui-design.md`: gradients, glows, shadows, glass or texture effects, and animations, not just colours and spacing.
+- Use real hierarchy, contrast and whitespace; avoid generic bootstrap-looking cards and default browser styling.
+- Follow each screen's brief in `build-prompts.md` literally (it is self-contained), and keep to the design tokens as CSS custom properties.
+- Include every state the spec lists (default, hover, focus, empty, loading, error).
 
-You are the **orchestrator** — you gather context, define the file structure, and verify quality. Kimi writes ALL the HTML/CSS/JS.
-
-**Workflow:**
-1. YOU gather context from all spec files
-2. YOU define the file structure (which screens, which states, shared files)
-3. YOU write `shared/tokens.css` yourself (just copying CSS custom properties from design-tokens.md)
-4. DELEGATE each screen to Kimi via `mcp__kimi-delegate__kimi_delegate` with a prompt that includes:
-   - The FULL build prompt for that screen from `build-prompts.md` (this is a self-contained brief)
-   - The design tokens CSS from `shared/tokens.css`
-   - Instructions: "Generate a complete, self-contained HTML file. Full viewport, no fake phone frames. Use the design tokens as CSS custom properties. Include all visual effects from the design system (gradients, glows, shadows, animations). Make it beautiful."
-   - Mock data context from ux-research.md personas
-5. Take Kimi's HTML output and write it to the screen file
-6. Review for structural issues only (missing sections, broken links) — do NOT simplify Kimi's visual choices
-7. If structural issues found → delegate back to Kimi with specific fixes
-
-**What happens if you write HTML yourself:** Flat layouts, no visual personality, basic CSS. The prototype won't impress anyone and won't accurately represent the design system.
-
-**Anti-pattern:** Writing `<div class="card">` HTML yourself without calling `mcp__kimi-delegate__kimi_delegate`. If you catch yourself writing HTML, STOP and delegate.
+**Anti-pattern:** a prototype that is structurally complete but visually plain. If it would not impress someone reviewing it in a browser, polish it before reporting.
 
 ### 1. Gather Context
 
@@ -220,11 +207,11 @@ All tokens in `shared/tokens.css`:
 
 ## Revision Mode
 
-When spawned by the coordinator with evaluation feedback:
+When spawned by an orchestrator with evaluation feedback:
 
 ```
 Read the evaluation at: specs/{feature_name}/prototype-eval.md
-Focus on the LOWEST scoring category.
+Fix every failing check listed (file, screen, width).
 Fix ONLY the specific failures listed.
 Do NOT change anything else — regressions are worse than imperfections.
 ```

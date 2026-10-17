@@ -100,7 +100,7 @@ Spec files are located in `specs/{feature_name}/`:
 
 ## Spec Index
 
-After completing a clarification session, update `specs/index.md` if the source document was updated. See the planner agent for the full index format.
+After completing a clarification session, update `specs/index.md` if the source document was updated. See the "Spec Index" section of AGENTS.md for the full index format.
 
 ---
 
@@ -232,7 +232,7 @@ After all questions are complete:
 4. If no → leave the clarification log as-is
 
 **HARD STOP AFTER COMPLETION:**
-- Inform the user: "Clarification session complete. You can now use the **product-planner** agent to continue the Product Team flow, or the **coordinator** agent to orchestrate the next phase."
+- Inform the user: "Clarification session complete. You can now use the **product-planner** agent to continue the Product Team flow, or the **butler** agent to orchestrate the next phase."
 - You MUST STOP here.
 
 ---

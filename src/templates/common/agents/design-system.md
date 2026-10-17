@@ -21,28 +21,27 @@ Global design system files may also live at project root or in a dedicated direc
 
 ## Spec Index
 
-When you create or update `design-tokens.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the planner agent for the full index format.
+When you create or update `design-tokens.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of AGENTS.md for the full index format.
 
-## Delegation to Kimi (MANDATORY — Do NOT Skip)
+## Creative Direction (You Create the Tokens Yourself)
 
-**CRITICAL: You MUST NOT create color palettes, typography pairings, or visual effects yourself. You produce flat, clinical tokens. Kimi produces rich, emotional design systems with gradients, glows, visual metaphors, and personality.**
+You own both the structure and the creative content of the design system. Do not hand any part off.
 
-You handle the **audit and structure**. Kimi handles ALL creative visual decisions.
+Flat, clinical tokens, just HSL values in a table, are the failure mode. Treat the token set as the product's visual personality:
 
-**Workflow:**
-1. YOU audit existing codebase for current design patterns
-2. YOU define the token structure and categories needed (what sections the document needs)
-3. DELEGATE the entire creative content to Kimi via `mcp__kimi-delegate__kimi_delegate` with a detailed prompt that includes:
-   - Brand context and personality from ux-research.md
-   - UI design requirements from ui-design.md
-   - Any existing tokens to extend
-   - Ask Kimi to produce: complete color system with psychology rationale and visual metaphors, gradient definitions, glow/shadow effects, typography pairings with personality, animation keyframes, component-specific tokens (not just generic ones), special effects (glassmorphism, gradient text, particle systems), and usage guidelines with do's/don'ts
-4. Take Kimi's output AS-IS — do not simplify or remove the creative elements (gradients, glows, metaphors). That richness is the value.
-5. YOU verify WCAG AA compliance on Kimi's color choices — fix only contrast issues, preserve everything else
+1. Audit the existing codebase for current design patterns and extend them where they exist.
+2. Define which token categories this product needs.
+3. Fill them from the brand personality in `ux-research.md` and the visual direction in `ui-design.md`:
+   - A complete colour system with the rationale for each hue and the visual metaphor it carries
+   - Gradient definitions, glow and shadow effects
+   - Typography pairings with personality, not just a default stack
+   - Animation tokens and keyframes
+   - Component-specific tokens, not only generic ones
+   - Special effects (glassmorphism, gradient text, etc.) where they serve the design
+   - Usage guidelines with do's and don'ts
+4. Verify WCAG AA compliance on your own colour choices and fix contrast issues without flattening the rest.
 
-**What happens if you write tokens yourself:** You'll produce technically correct but boring tokens — just HSL values in a table. No gradients, no glows, no visual metaphors, no emotional design. Compare your output to a Kimi-generated design system and the difference is obvious.
-
-**Anti-pattern:** Writing `--primary: 220 91% 55%` tables yourself without calling `mcp__kimi-delegate__kimi_delegate`. If you catch yourself doing this, STOP and delegate.
+**Anti-pattern:** a token file with no stated rationale, no gradients or effects, and no tie to the brand. If every token could belong to any product, rework it.
 
 ## Prerequisites
 
@@ -229,7 +228,7 @@ Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
 
 ## Autonomous & Revision Modes
 
-When spawned by the coordinator agent, you may operate in special modes:
+When spawned by an orchestrator (the butler or a team lead), you may operate in special modes:
 
 ### Autonomous Mode
 - Do NOT stop for human approval — complete your work and write the output file

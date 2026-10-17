@@ -1,13 +1,5 @@
 {
 	"mcpServers": {
-		"kimi-code": {
-			"command": "npx",
-			"args": ["-y", "kimi-mcp-server"]
-		},
-		"kimi-delegate": {
-			"command": "node",
-			"args": ["/home/user/projects/ai/kimi-delegate/server.mjs"]
-		},
 		"playwriter": {
 			"command": "npx",
 			"args": ["-y", "playwriter@latest"],
