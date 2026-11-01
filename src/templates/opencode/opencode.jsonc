@@ -66,7 +66,7 @@
     // "@pantheon-ai/opencode-warcraft-notifications",
     // Tracing: sends prompts, tool inputs/outputs and reasoning to Langfuse. Needs keys in
     // ~/.config/opencode/opencode-langfuse.json (publicKey, secretKey, baseUrl) or LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY env vars.
-    "@langfuse/opencode-observability-plugin@latest",
+    // "@langfuse/opencode-observability-plugin@latest",
     // Removed: these two failed to install on OpenCode V2 (npm install error); re-add only after confirming a V2 build
     // "@franlol/opencode-md-table-formatter@latest",
     // "@tarquinen/opencode-dcp@latest"
