@@ -33,6 +33,7 @@ Every time you are asked to make a change follow:
 - See it fail for the reason you expect.
 - Make the smallest change that makes it pass.
 - If an honest test is impractical, do not write a bad one.
+- This applies to backend and business logic. Frontend code gets a few behavior tests plus a screenshot or typecheck, and the crapper and mutator gates apply to backend files only.
 
 ## Redesign From First Principles
 
@@ -120,7 +121,7 @@ Every time you are asked to make a change follow:
 
 - Use the mutator tool
 - Cover the uncovered.
-- Kill the survivors.
+- Kill the survivors that change behavior. Ignore those that only change a default, a message or a log line.
 - Delete dead code.
 
 ## Refactoring

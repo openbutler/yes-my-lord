@@ -51,25 +51,34 @@ Format: a numbered checkbox list, at most two levels, for example:
 - Test one file: `bun test {file}`
 - Format + lint changed files (check mode): `bunx biome check {files}`
 - Typecheck (whole project): `bunx tsc --noEmit`
-- Coverage for some tests (crapper): `bun test --coverage --coverage-reporter=lcov {test files}`
-- Tests for mutants (mutator): `bun test {test files}`
+- Coverage for some tests (crapper, `backend` files only): `bun test --coverage --coverage-reporter=lcov {test files}`
+- Tests for mutants (mutator, `backend` files only): `bun test {test files}`
 - Full gate (final integration task only): `bun test && bunx tsc --noEmit && bun run build`
 
 - [ ] 1. Set up project structure and core interfaces
   - Create the directory structure and domain interfaces; set up test infrastructure
+  - _Kind: backend_
   - _Requirements: foundation for all subsequent work_
 - [ ] 2.1 Implement the [Entity] model with validation
   - Write the class and types, validation, and unit tests
+  - _Kind: backend_   _Layer: unit_
   - _Requirements: US-1 (data validation)_
   - _Files: src/models/Entity.ts, src/models/Entity.test.ts_
   - _Verify: `bun test src/models/Entity.test.ts` passes_
 ```
 
-**Task rules:** each task is 1–2 hours at most; names the files or components to create or modify; references requirements (US-N); is concrete enough for a coding agent; builds incrementally; prefers writing tests first; and ends with a `_Verify:_` line: the exact command or evidence that proves it is done (a test command that passes, or for UI a screenshot or console check). Prefer something the implementer can run over a description, and keep it scoped: a single test file or test name, not the full suite (the final integration task is the one exception). Tasks must NOT include user testing, deployment, performance analysis, or documentation.
+**Task kinds:** tag every task with `_Kind:_`, which decides how strict its tests are.
+- `backend`: business logic and anything with real rules: domain code, APIs, data access, parsing, validation, formatting, state machines. Logic found in a frontend file is extracted into a pure function and tagged `backend`. Add `_Layer: unit | integration_`: default to `unit`; use `integration` only at a real boundary (database, vector store, HTTP layer). Strict rules apply: test-first, crapper, mutator.
+- `frontend`: presentation and interaction: components, routes, styling, view glue. Light rules: a few behavior tests at most, no crapper or mutator. Its `_Verify:_` is a scoped behavior test, or typecheck plus a screenshot or console check.
+- `config`: Makefile, CI workflows, env files, build scripts. No tests that read the file's text. Verify by running it (for example `make -n`) or a one-time check.
 
-**Check commands:** fill `## Check commands` with this project's real commands, read from its config (package.json scripts, Makefile, pyproject, existing CI). Give each scoped command a `{file}` / `{files}` placeholder; mark repo-wide commands (format or lint with `--write`, full suite) so the implementer never runs them per task. Name the smallest generation command too (API client, types) if tasks depend on generated code, and the two ub-mode gate commands (a coverage command and a test command that take `{test files}`), so crapper and mutator never run the whole suite.
+**E2E:** do not plan e2e tests while the project has no deployed environment, unless the user asks.
 
-**Final integration task:** end the plan with one task that runs the full gate: the full test suite, end-to-end or smoke tests, build, and code or client generation with a drift check. Ordinary tasks' `Verify:` lines never run these. Write two rules into it:
+**Task rules:** each task is 1–2 hours at most; names the files or components to create or modify; references requirements (US-N); is concrete enough for a coding agent; builds incrementally; prefers writing tests first for `backend` tasks; and ends with a `_Verify:_` line: the exact command or evidence that proves it is done (a test command that passes, or for UI a screenshot or console check). Prefer something the implementer can run over a description, and keep it scoped: a single test file or test name, not the full suite (the final integration task is the one exception). Tasks must NOT include user testing, deployment, performance analysis, or documentation.
+
+**Check commands:** fill `## Check commands` with this project's real commands, read from its config (package.json scripts, Makefile, pyproject, existing CI). Give each scoped command a `{file}` / `{files}` placeholder; mark repo-wide commands (format or lint with `--write`, full suite) so the implementer never runs them per task. Name the smallest generation command too (API client, types) if tasks depend on generated code, and the two ub-mode gate commands (a coverage command and a test command that take `{test files}`), so crapper and mutator never run the whole suite. The two gate commands are for `backend` files only.
+
+**Final integration task:** end the plan with one task that runs the full gate: the full test suite, end-to-end or smoke tests (only if the project defines them), build, and code or client generation with a drift check. Ordinary tasks' `Verify:` lines never run these. Write two rules into it:
 - **Drift check:** copy the generated files aside, run generation once, and diff against that copy (not against `HEAD`, which differs whenever there is uncommitted work). Any difference means the generated code was out of date: keep the regenerated files, re-run the checks that use them, and report it.
 - **Flaky checks:** re-run a failing check once. If it then passes, record it as flaky in `implementation-scores.md` (test name, failure message) so it shows at the Final review, and do not re-run it again. If it fails twice, it is a real failure: fix it.
 

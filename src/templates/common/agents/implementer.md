@@ -116,10 +116,15 @@ After you complete a task and have verified your output:
 **6b. ub-mode Quality Gates (MANDATORY, blocks completion):**
 
 - Load the `ub-mode` skill before writing code and follow it: failing test first, fix root causes, subtract before you add, small verifiable units.
-- After the task's tests pass, run the gates from the project root on this task's changed files (as defined in Check scope; in a fix round, only the files the fix touched). Pass those files explicitly: never use `--changed`, which means every uncommitted file in the repo and grows with each task. Tools live in `$UB_TOOLS_DIR` (default `/home/user/projects/ai/others`):
+- **Task kind decides the rules** (the `_Kind:_` line in the task; if missing, infer it from the files):
+  - `backend`: everything below applies. Mock only the outside boundary (a paid API, the clock, the network), never the project's own modules.
+  - `frontend`: test-first is optional. Write a few behavior tests at most (render, user interaction, visible result, queried by role and text), each behavior at one level only. No snapshots, no `className` or DOM-structure assertions, no assertions on internal state or call counts, no unit test for a display-only component. Run dryer only; skip crapper and mutator and note "frontend task: crapper and mutator not applicable" in the `implementation-scores.md` line. Logic in a UI file goes into a pure function with `backend` rules.
+  - `config`: no tests that read the file's text. Verify by running it or a one-time check; skip crapper and mutator.
+- For `backend` tasks, after the task's tests pass, run the gates from the project root on this task's changed files (as defined in Check scope; in a fix round, only the files the fix touched). Pass those files explicitly: never use `--changed`, which means every uncommitted file in the repo and grows with each task. Tools live in `$UB_TOOLS_DIR` (default `/home/user/projects/ai/others`):
   - `$UB_TOOLS_DIR/crapper/crapper --coverage-command "<coverage command for the tests of these files>" {files}` — every function must have CRAP < 10 (split it, test it, or both). This run produces the coverage both tools use.
   - `$UB_TOOLS_DIR/dryer/dryer` — no duplicate pair with score >= 0.8
   - `$UB_TOOLS_DIR/mutator/mutator --reuse-coverage --test-command "<test command for the tests of these files>" {files}` — cover the uncovered, kill the survivors, delete dead code. Do not let it recompute coverage or run the whole suite for each mutant.
+  - **Stop at enough:** 80% coverage on `backend` code is a floor, not a goal. Once the task's behaviors are covered and the floor is met, stop adding tests. A survivor that reveals real behavior (a changed condition, a missing check) gets a test; a survivor that only changes a default, a message or a log line, or is an equivalent mutant, does not: ignore it or delete the dead code.
   - Take both commands from `## Check commands` in `engineering-tasks.md`. A survivor that only a test in another file kills: add a test next to the code; if that is noisy, add the importers' tests to `--test-command`.
 - Python needs `pytest` and `coverage` in the project's `.venv` and a `pytest.ini` or `conftest.py` (otherwise the tools fall back to unittest and see no tests). If a tool is missing or cannot run, say so in the report; do not silently skip it.
 - If a gate fails, fix and re-run (max 3 rounds). Still failing: do not mark the task complete; report which gate and why.
@@ -138,6 +143,7 @@ After you complete a task and have verified your output:
 - Marking a task complete without running its Verify step
 - Running the full suite, smoke tests, builds, or drift checks on every task or fix (they run in the final integration task)
 - Formatting or linting the whole repo instead of the changed files
+- Writing snapshot, styling, or DOM-structure tests for frontend components, or tests that read a config file's text
 - Committing, amending, or pushing (the human commits)
 - Skipping the comprehension verification step (outside Fix-round mode)
 - Making assumptions about requirements without referencing source documents

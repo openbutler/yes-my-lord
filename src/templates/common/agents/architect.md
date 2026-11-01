@@ -51,7 +51,7 @@ Create a detailed design document at `specs/{feature_name}/technical-design.md` 
 - **Domain Entities, Components, Interfaces and Events**: Using SST DDD architecture, detailed definitions for any new or modified namespaces, components, functions, and events including TypeScript interface or type definitions where applicable. List only functions and events in namespaces.
 - **API Endpoint Definitions**: Clear contract for any new or modified API endpoints, including HTTP method, path, request body, and response structures for both success and error cases
 - **Data Models**: ORM model definitions for any database modifications using Drizzle for SQL databases or ElectroDB for DynamoDB. An entity relationship diagram using Mermaid.js syntax illustrating the relation between models.
-- **Testing Strategy**: Matrix of tests, specifying what will be covered by unit, integration, and end-to-end (E2E) tests
+- **Testing Strategy**: Matrix of tests, specifying what will be covered by unit, integration, and end-to-end (E2E) tests. Default to unit tests; use integration only at a real boundary (database, vector store, HTTP layer). E2E is "not planned" while the project has no deployed environment
 
 ### 3. Design Principles
 

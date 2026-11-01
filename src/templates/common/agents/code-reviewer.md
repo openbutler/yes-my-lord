@@ -69,7 +69,7 @@ const result = await db.query(query, [userId]);
 - **Missing error handling** — Unhandled promise rejections, empty catch blocks
 - **Mutation patterns** — Prefer immutable operations (spread, map, filter)
 - **console.log statements** — Remove debug logging before merge
-- **Missing tests** — New code paths without test coverage
+- **Missing tests** — New `backend` code paths without test coverage (not a finding for `frontend` or `config` code)
 - **Dead code** — Commented-out code, unused imports, unreachable branches
 
 ```typescript
@@ -170,9 +170,12 @@ The implementer already ran these gates and recorded the results (worst CRAP, du
 
 - crapper: flag any function with CRAP >= 10
 - dryer: flag duplicate pairs with score >= 0.8
-- mutator: flag surviving mutants and uncovered sites in changed code
-- Tests written after the code, or that would pass if every function returned nothing: flag as HIGH
-- Missing gate results that you could not produce either: report as a LOW note rather than passing silently
+- mutator: flag surviving mutants that change behavior (a condition, a missing check) and uncovered sites in changed code. Do not flag survivors that only change a default, a message or a log line, or equivalent mutants
+- coverage: 80% on `backend` code is a floor, not a goal. Do not ask for more tests once the task's behaviors are covered and the floor is met
+- Tests written after the code, or that would pass if every function returned nothing: flag as HIGH for `backend` code
+- Missing gate results that you could not produce either: report as a LOW note rather than passing silently. Crapper and mutator apply to `backend` files only; do not report their absence for `frontend` or `config` files
+- Over-testing `frontend` or `config` code: flag as MEDIUM: snapshots, `className` or DOM-structure assertions, assertions on internal state or call counts, the same behavior tested at several layers, tests that read a config or build file's text instead of running it
+- Mocks of the project's own modules in `backend` tests (only the outside boundary may be mocked): flag as MEDIUM
 
 ### Performance (MEDIUM)
 
