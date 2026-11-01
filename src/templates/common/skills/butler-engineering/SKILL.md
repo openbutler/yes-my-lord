@@ -10,8 +10,9 @@ The Engineering Team implements the solution and involves the architect only for
 ## Level 2 entry (engineering-only)
 
 There is no Product or Design Team at Level 2.
+
 1. Spawn `engineering-planner` in REQUIREMENTS mode (include `Pipeline level: 2`): "Feature: {feature_name}. The user's idea is: {description}. Write a lightweight `requirements.md`: what to build, acceptance criteria as simple bullets, technical constraints."
-2. **Gate G1** per the gate protocol. In `manual`/`semi`, wait for the human to approve `requirements.md`.
+2. **Gate G1** per the gate protocol (view: `card-review` over `requirements.md`). In `manual`/`semi`, wait for the human to approve `requirements.md`.
 3. Continue with Step 1 below (normally no architect), then Steps 4–6.
 
 ## `implement-only` entry
@@ -35,14 +36,16 @@ Spawn `architect`: "Feature: {feature_name}. Read all relevant spec files (ux-re
 Apply the gate protocol and write the choice to `specs/{feature_name}/architecture-choice.md`. In `manual` and `semi`, present:
 
 ```
-The architect produced technical-design.md with these macro decisions:
-🏗️ Stack: [...]   ☁️ Infrastructure: [...]   🔗 Integrations: [...]   💾 Data: [...]
-Options considered: [option A (recommended) vs option B, one line each]
+🏗️ Architecture choice — which option should we build on?
 
-Choose an option, say "approved" to proceed with the recommended one, or give feedback.
+technical-design.md macro decisions:
+Stack: [...]   Infrastructure: [...]   Integrations: [...]   Data: [...]
+Options considered: [option A (recommended) vs option B, one line each]
 ```
 
-**`manual`/`semi`: HARD STOP until the human chooses.** In `auto`, the advisor judges and picks. If the chosen option is not the recommended one, re-run the architect in REVISION mode with the choice first.
+With `Views: html`, render first: `html-view` (`option-compare`, architecture variant) over `## Options Considered` in `technical-design.md` → `specs/{feature_name}/views/g3-architecture.html`: one column per option with an inline SVG data flow, trade-off rows (stack, infrastructure, data, integrations, cost, reversibility), requirement coverage, and the architect's recommendation pre-selected; export target `architecture-choice.md`. Add the line `📄 Open \`specs/{feature_name}/views/g3-architecture.html\` — compare, pick one, then paste the export here.` under the package, then ask with the question tool: option A / option B / feedback.
+
+**`manual`/`semi`: HARD STOP until the human chooses.** Ingest a pasted export as `architecture-choice.md`. In `auto`, the advisor judges and picks. If the chosen option is not the recommended one, re-run the architect in REVISION mode with the choice first.
 
 Then spawn `engineering-planner`: "Read technical-design.md and requirements.md. Run Phase 2a: write specs/{feature_name}/engineering-tasks.md, converting the design into actionable implementation tasks." If the scope is `architecture`, stop once the tasks are written.
 
@@ -55,27 +58,38 @@ PASS → Step 5. RESTART → re-run the named agent with the feedback and review
 ## Step 5: Implementation (automated loop)
 
 ```
+Before the first task: record `git rev-parse HEAD` as `Base commit` in butler-state.md (keep it if already set)
 For each task still [ ] in engineering-tasks.md:
-  1. Spawn implementer with the task number
-  2. Evaluate: the task's Verify step, tests, typecheck, lint
+  1. Spawn implementer with the task number (add "Tree unverified: run the full suite as baseline" only for the first task or after a human edit)
+  2. Evaluate from the implementer's report: the task's Verify step and the scoped checks (changed-file tests, changed-file format/lint, typecheck). Do not re-run them yourself
   3. Fix loop (max 3 rounds per task): fix failures and re-evaluate; keep the change if the result improved, revert it if the same or worse
-  4. Run code-reviewer (and database-reviewer if schema, migration, or queries changed)
-  5. When the task passes, the implementer commits locally and marks [x] in engineering-tasks.md (it also adds a progress line to implementation-scores.md)
+  4. Run code-reviewer (and database-reviewer if schema, migration, or queries changed). Route its findings by severity:
+     - CRITICAL / HIGH: fix round now; the task stays [ ] until they are fixed. Send only these findings: "Fix round. Fix only these findings: {list with file:line}. Skip the baseline; run only the checks for the files you touch." Then re-review only the fix diff
+     - MEDIUM: append to `## Open findings` in implementation-scores.md (severity, file:line, finding, source review). No fix round now. If the next task touches the same file, add those findings to its prompt instead
+     - LOW: append to `## Open findings` too; never sent to a fix round. They surface at the Final review, where the human accepts or dismisses them
+  5. When the task passes, the implementer marks [x] in engineering-tasks.md and adds a progress line to implementation-scores.md. It never commits: changes stay in the working tree for the human
   6. Continue with the next task
+Before the final integration task: if any MEDIUM finding is still open, run ONE batched fix round with all of them (grouped by file, using the same "Fix round." prompt), then a code-reviewer pass on that diff (CRITICAL/HIGH from it → one more fix round). Mark each fixed finding as done in `## Open findings`.
+The full suite, smoke/e2e tests, build, and drift checks run in the plan's final integration task, after every other task. If any code changes after it passed (review fixes, T-fix tasks from G4), reopen it ([ ]) and run it again before presenting G4.
 ```
 
-Track progress in `specs/{feature_name}/implementation-scores.md`. Report after every 3 tasks, and on any failure. Never push, merge, or deploy.
+Track progress in `specs/{feature_name}/implementation-scores.md`. Report after every 3 tasks, and on any failure. Never commit, push, merge, or deploy; the human commits after the Final review.
 
 ## Step 6: Gate G4 — Final review
 
 Apply the gate protocol. In `manual` and `semi`, present:
 
 ```
-Engineering Team has completed implementation:
-✅ All {N} tasks complete   📊 Scores: [summary]
-🧪 Tests: {pass}/{total}   📝 Type errors: {count}   🔍 Lint issues: {count}
+✅ Final review — is the implementation acceptable?
 
-Please review the implementation. If everything looks good, we're done.
+All {N} tasks complete   Scores: [summary]
+Tests: {pass}/{total}   Type errors: {count}   Lint issues: {count}
+Flaky: {tests that failed once then passed, from implementation-scores.md, or "none"}
+Open findings: {count of LOW findings in `## Open findings`; they appear as margin notes in the review}
 ```
+
+With `Views: html`, render first: `html-view` (`diff-review`) → `specs/{feature_name}/views/g4-review.html`: the G4 hard-checks table on top, then the uncommitted diff against the recorded `Base commit` (`git diff {base}` plus untracked files from `git ls-files --others --exclude-standard` shown as new files; one collapsible block per file) with every open `code-reviewer` / `database-reviewer` finding as a severity-tagged margin note the human can accept or dismiss, plus an add-finding block; export target `gates/g4.md`. Add the line `📄 Open \`specs/{feature_name}/views/g4-review.html\` — review, accept or dismiss findings, then paste the export here.` under the package, then ask with the question tool: approve / adjust / stop.
+
+**`manual`/`semi`: HARD STOP until the human decides.** Ingest a pasted export into `gates/g4.md` as `## Human review`. `ADJUST` → turn `### Must fix (accepted)` and `### Added by human` into `T-fix-N` tasks in `engineering-tasks.md` (each with a `Verify:` line), record the dismissed findings in `implementation-scores.md` so the code-reviewer does not re-raise them, run Step 5 on the new tasks, re-render, present again (max 2 passes). `STOP` → stop.
 
 In `auto`, write the gate report and finish if all conditions are met. Update `specs/index.md`: status ✅ Complete, phase Complete.

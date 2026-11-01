@@ -27,7 +27,7 @@ Spec files allow for the inclusion of references to additional files via "#[[fil
 
 ## Spec Index
 
-When you create or update `technical-design.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of AGENTS.md for the full index format.
+When you create or update `technical-design.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of yes-my-lord.md for the full index format.
 
 **Important:** Before starting, check `specs/index.md` to see what documents already exist for this feature. Read ALL available spec documents (ux-research, ui-design, design-tokens) to inform your technical design.
 

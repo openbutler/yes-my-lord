@@ -1,4 +1,4 @@
-import { chmodSync, existsSync, rmSync } from "node:fs";
+import { chmodSync, existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import * as p from "@clack/prompts";
 import type { Language, TemplateEntry, UserConfig } from "../types";
@@ -39,10 +39,11 @@ function generateFormatterConfig(langs: Language[]): Record<string, unknown> {
 /**
  * Process opencode.jsonc template to inject formatter configuration.
  */
-function processOpencodeConfig(
+export function processOpencodeConfig(
 	templateContent: string,
 	langs: Language[],
 	vars: Record<string, string>,
+	instructionsPath?: string,
 ): string {
 	// First apply template variables
 	let content = render(templateContent, vars);
@@ -55,6 +56,13 @@ function processOpencodeConfig(
 		// Inject formatter configuration
 		config.formatter = generateFormatterConfig(langs);
 
+		// Register the shared instructions file (no duplicates, keep existing entries)
+		if (instructionsPath) {
+			const existing = Array.isArray(config.instructions) ? (config.instructions as unknown[]) : [];
+			if (!existing.includes(instructionsPath)) existing.push(instructionsPath);
+			config.instructions = existing;
+		}
+
 		// Re-serialize with proper formatting
 		content = JSON.stringify(config, null, "\t");
 	} catch {
@@ -65,6 +73,18 @@ function processOpencodeConfig(
 	}
 
 	return content;
+}
+
+const CLAUDE_MD_KEY = "claude/CLAUDE.md";
+
+/** Append the import line to an existing CLAUDE.md. Returns true if the file changed. */
+async function appendClaudeImport(dest: string, importLine: string): Promise<boolean> {
+	const text = readFileSync(dest, "utf8");
+	if (text.split("\n").some((l) => l.trim() === importLine)) return false;
+	let base = text.endsWith("\n") || text === "" ? text : `${text}\n`;
+	if (base !== "" && !base.endsWith("\n\n")) base += "\n";
+	await Bun.write(dest, `${base}${importLine}\n`);
+	return true;
 }
 
 /**
@@ -80,6 +100,15 @@ export async function install(config: UserConfig): Promise<number> {
 		return 0;
 	}
 
+	// VS Code instructions (.github/) have no global location: skip and tell the user once
+	const skippedGlobal =
+		config.scope === "global" && entries.some((entry) => isVscodeInstructions(entry));
+	if (skippedGlobal) {
+		p.log.info(
+			"Skipped VS Code instructions: .github/instructions has no global location (use local scope).",
+		);
+	}
+
 	if (config.dryRun) {
 		const paths = entries.flatMap((entry) => resolveDestinations(entry, config));
 		if (paths.length > 0) {
@@ -88,17 +117,24 @@ export async function install(config: UserConfig): Promise<number> {
 		if (prunedDirs.length > 0) {
 			p.log.info(`[dry-run] Would prune:\n${buildTree(prunedDirs)}`);
 		}
-		return entries.length;
+		return entries.filter((entry) => resolveDestinations(entry, config).length > 0).length;
 	}
 
+	const isGlobal = config.scope === "global";
+	const opencodeInstructions = isGlobal
+		? join(resolveBase("opencode", "global"), "yes-my-lord.md")
+		: ".opencode/yes-my-lord.md";
 	const vars: Record<string, string> = {
 		projectName: config.projectName ?? guessProjectName(),
+		instructionsImport: isGlobal ? "~/.claude/yes-my-lord.md" : ".claude/yes-my-lord.md",
+		opencodeInstructionsPath: opencodeInstructions,
 	};
 
 	// Check for conflicts upfront and ask once
 	let strategy: ConflictStrategy = "overwrite-all";
 	if (!config.force) {
 		const conflicts = entries
+			.filter((entry) => entry.key !== CLAUDE_MD_KEY)
 			.flatMap((entry) => resolveDestinations(entry, config))
 			.filter((dest) => existsSync(dest));
 
@@ -144,21 +180,47 @@ export async function install(config: UserConfig): Promise<number> {
 		let content: string;
 		// Special handling for opencode.jsonc to inject formatter config
 		if (entry.dest === "opencode.jsonc") {
-			content = processOpencodeConfig(raw, config.langs, vars);
+			content = processOpencodeConfig(raw, config.langs, vars, opencodeInstructions);
 		} else {
 			content = render(raw, vars);
 		}
 
 		for (const dest of resolveDestinations(entry, config)) {
+			// CLAUDE.md is never overwritten: append the import line instead
+			if (entry.key === CLAUDE_MD_KEY && existsSync(dest)) {
+				const importLine = `@${vars.instructionsImport}`;
+				if (await appendClaudeImport(dest, importLine)) {
+					p.log.info(`Appended ${importLine} to ${dest}`);
+					writtenPaths.push(dest);
+					written++;
+				} else {
+					p.log.info(`${dest} already imports ${importLine}`);
+				}
+				continue;
+			}
+
 			const force = config.force || strategy === "overwrite-all";
 			const skip = strategy === "skip-all" && existsSync(dest);
 
-			if (skip) continue;
+			const warnKept = () => {
+				if (entry.dest === "opencode.jsonc") {
+					p.log.warn(
+						`Kept existing ${dest}. Add this line to it: "instructions": ["${opencodeInstructions}"]`,
+					);
+				}
+			};
+
+			if (skip) {
+				warnKept();
+				continue;
+			}
 
 			const ok = await safeWrite(dest, content, {
 				force,
 				promptOverwrite: strategy === "one-by-one",
 			});
+
+			if (!ok) warnKept();
 
 			if (ok) {
 				if (entry.dest.endsWith(".sh")) {
@@ -235,6 +297,8 @@ function resolveDestinations(entry: TemplateEntry, config: UserConfig): string[]
 	const { dest, key } = entry;
 	const sourceScope = key.split("/")[0] ?? "";
 
+	if (config.scope === "global" && isVscodeInstructions(entry)) return [];
+
 	if (config.scope === "local") {
 		return [join(process.cwd(), dest)];
 	}
@@ -245,11 +309,11 @@ function resolveDestinations(entry: TemplateEntry, config: UserConfig): string[]
 		return [join(resolveBase(ide, "global"), dest.slice(prefix.length))];
 	}
 
-	if (sourceScope === "common") {
-		return config.ides.map((ide) => join(resolveBase(ide, "global"), dest));
-	}
-
 	return [join(resolveBase(sourceScope, "global"), dest)];
+}
+
+function isVscodeInstructions(entry: TemplateEntry): boolean {
+	return entry.dest.startsWith(".github/");
 }
 
 function getFeatureDirsToPrune(config: UserConfig): string[] {

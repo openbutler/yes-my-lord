@@ -13,6 +13,7 @@ You create and maintain design systems that ensure visual consistency across the
 ## Spec File Locations
 
 Spec files are located in `specs/{feature_name}/`:
+
 - `ui-design.md` - UI design specification (input, optional)
 - `ux-research.md` - UX research document (input, optional)
 - `design-tokens.md` - Design system specification (your output)
@@ -21,7 +22,7 @@ Global design system files may also live at project root or in a dedicated direc
 
 ## Spec Index
 
-When you create or update `design-tokens.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of AGENTS.md for the full index format.
+When you create or update `design-tokens.md`, update `specs/index.md` — the table of contents for all specs. Add or update the row for this feature with current status, phase, and document links. If `specs/index.md` doesn't exist, create it. See the "Spec Index" section of yes-my-lord.md for the full index format.
 
 ## Creative Direction (You Create the Tokens Yourself)
 
@@ -31,7 +32,7 @@ Flat, clinical tokens, just HSL values in a table, are the failure mode. Treat t
 
 1. Audit the existing codebase for current design patterns and extend them where they exist.
 2. Define which token categories this product needs.
-3. Fill them from the brand personality in `ux-research.md` and the visual direction in `ui-design.md`:
+3. Fill them from the brand personality in `ux-research.md`, the visual direction in `ui-design.md`, and — when the butler pipeline chose a direction — the `:root` variables and actual rendering of the chosen `prototype/{feature_name}/direction-{x}/board.html` (named in `prototype-choice.md`). The board is what the human approved: lift its palette, type pairing, radius, and shadow language into tokens, refine the values, and do not substitute a different personality.
    - A complete colour system with the rationale for each hue and the visual metaphor it carries
    - Gradient definitions, glow and shadow effects
    - Typography pairings with personality, not just a default stack
@@ -46,6 +47,7 @@ Flat, clinical tokens, just HSL values in a table, are the failure mode. Treat t
 ## Prerequisites
 
 Before starting, check what context is available:
+
 - If `ui-design.md` exists → read it, ensure tokens support the design
 - If an existing design system exists in the codebase → read it, extend rather than replace
 - If neither exists → create from scratch based on user's brand/project requirements
@@ -63,10 +65,11 @@ Before starting, check what context is available:
 
 Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
 
-```md
+````md
 # Design System: {Project/Feature Name}
 
 ## Brand Context
+
 - **Brand personality:** [traits]
 - **Industry:** [context]
 - **Target audience:** [who]
@@ -74,6 +77,7 @@ Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
 ## Color System
 
 ### Semantic Tokens (HSL format)
+
 ```css
 :root {
   /* Brand */
@@ -102,71 +106,75 @@ Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
   /* Dark mode overrides */
 }
 ```
+````
 
 ### Color Psychology Rationale
+
 - **Primary ({color}):** [why this color — trust, energy, innovation, etc.]
 - **Accent ({color}):** [complementary/analogous rationale]
 - **Contrast compliance:** All combinations meet WCAG AA (4.5:1)
 
 ## Typography Scale
 
-| Level | Size (mobile) | Size (desktop) | Weight | Line Height | Usage |
-|-------|--------------|----------------|--------|-------------|-------|
-| Hero | text-4xl | text-7xl | 800 | 1.1 | Landing hero |
-| H1 | text-3xl | text-5xl | 700 | 1.2 | Page titles |
-| H2 | text-2xl | text-4xl | 600 | 1.25 | Section titles |
-| H3 | text-xl | text-2xl | 600 | 1.3 | Subsections |
-| Body | text-base | text-base | 400 | 1.6 | Content |
-| Small | text-sm | text-sm | 400 | 1.5 | Captions |
+| Level | Size (mobile) | Size (desktop) | Weight | Line Height | Usage          |
+| ----- | ------------- | -------------- | ------ | ----------- | -------------- |
+| Hero  | text-4xl      | text-7xl       | 800    | 1.1         | Landing hero   |
+| H1    | text-3xl      | text-5xl       | 700    | 1.2         | Page titles    |
+| H2    | text-2xl      | text-4xl       | 600    | 1.25        | Section titles |
+| H3    | text-xl       | text-2xl       | 600    | 1.3         | Subsections    |
+| Body  | text-base     | text-base      | 400    | 1.6         | Content        |
+| Small | text-sm       | text-sm        | 400    | 1.5         | Captions       |
 
 ### Font Stack
+
 - **Headings:** [font-family with fallbacks]
 - **Body:** [font-family with fallbacks]
 - **Mono:** [font-family with fallbacks]
 
 ## Spacing System (8px base)
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| space-1 | 4px | Tight inline spacing |
-| space-2 | 8px | Icon gaps, tight padding |
-| space-3 | 12px | Input padding |
-| space-4 | 16px | Default component padding |
-| space-6 | 24px | Card padding |
-| space-8 | 32px | Section gaps |
-| space-12 | 48px | Section padding (mobile) |
-| space-16 | 64px | Section padding (desktop) |
-| space-24 | 96px | Large section padding |
+| Token    | Value | Usage                     |
+| -------- | ----- | ------------------------- |
+| space-1  | 4px   | Tight inline spacing      |
+| space-2  | 8px   | Icon gaps, tight padding  |
+| space-3  | 12px  | Input padding             |
+| space-4  | 16px  | Default component padding |
+| space-6  | 24px  | Card padding              |
+| space-8  | 32px  | Section gaps              |
+| space-12 | 48px  | Section padding (mobile)  |
+| space-16 | 64px  | Section padding (desktop) |
+| space-24 | 96px  | Large section padding     |
 
 ## Border & Radius
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| radius-sm | 4px | Small elements, badges |
-| radius-md | 8px | Buttons, inputs |
-| radius-lg | 12px | Cards, modals |
-| radius-full | 9999px | Avatars, pills |
+| Token       | Value  | Usage                  |
+| ----------- | ------ | ---------------------- |
+| radius-sm   | 4px    | Small elements, badges |
+| radius-md   | 8px    | Buttons, inputs        |
+| radius-lg   | 12px   | Cards, modals          |
+| radius-full | 9999px | Avatars, pills         |
 
 ## Shadow System
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| shadow-sm | 0 1px 2px | Subtle elevation |
-| shadow-md | 0 4px 6px | Cards, dropdowns |
-| shadow-lg | 0 10px 15px | Modals, popovers |
+| Token       | Value                | Usage            |
+| ----------- | -------------------- | ---------------- |
+| shadow-sm   | 0 1px 2px            | Subtle elevation |
+| shadow-md   | 0 4px 6px            | Cards, dropdowns |
+| shadow-lg   | 0 10px 15px          | Modals, popovers |
 | shadow-glow | 0 0 40px primary/0.3 | CTAs, highlights |
 
 ## Animation Tokens
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| duration-fast | 150ms | Hovers, toggles |
-| duration-normal | 300ms | Transitions, reveals |
-| duration-slow | 500ms | Page transitions |
-| easing-default | cubic-bezier(0.4, 0, 0.2, 1) | General motion |
-| easing-bounce | cubic-bezier(0.34, 1.56, 0.64, 1) | Playful feedback |
+| Token           | Value                             | Usage                |
+| --------------- | --------------------------------- | -------------------- |
+| duration-fast   | 150ms                             | Hovers, toggles      |
+| duration-normal | 300ms                             | Transitions, reveals |
+| duration-slow   | 500ms                             | Page transitions     |
+| easing-default  | cubic-bezier(0.4, 0, 0.2, 1)      | General motion       |
+| easing-bounce   | cubic-bezier(0.34, 1.56, 0.64, 1) | Playful feedback     |
 
 ### Micro-interactions
+
 - **Button hover:** scale(1.02) + shadow elevation, duration-fast
 - **Card hover:** translateY(-2px) + shadow-md, duration-normal
 - **Focus ring:** 2px ring + ring-offset-2 + primary color
@@ -175,24 +183,29 @@ Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
 ## Component Specifications
 
 ### Buttons
-| Variant | Background | Text | Border | Hover | Usage |
-|---------|-----------|------|--------|-------|-------|
-| Primary | --primary | --primary-foreground | none | opacity 0.9 | Main actions |
-| Secondary | --secondary | --secondary-foreground | none | opacity 0.8 | Supporting |
-| Outline | transparent | --foreground | --border | bg --accent/10 | Tertiary |
-| Ghost | transparent | --foreground | none | bg --accent/10 | Inline |
-| Destructive | --destructive | white | none | opacity 0.9 | Danger |
+
+| Variant     | Background    | Text                   | Border   | Hover          | Usage        |
+| ----------- | ------------- | ---------------------- | -------- | -------------- | ------------ |
+| Primary     | --primary     | --primary-foreground   | none     | opacity 0.9    | Main actions |
+| Secondary   | --secondary   | --secondary-foreground | none     | opacity 0.8    | Supporting   |
+| Outline     | transparent   | --foreground           | --border | bg --accent/10 | Tertiary     |
+| Ghost       | transparent   | --foreground           | none     | bg --accent/10 | Inline       |
+| Destructive | --destructive | white                  | none     | opacity 0.9    | Danger       |
 
 ### Form Elements
+
 [Input, select, checkbox, radio, switch specifications with states]
 
 ### Cards
+
 [Card variants with padding, borders, shadows, hover behavior]
 
 ### Navigation
+
 [Nav component specs — header, sidebar, tabs, breadcrumbs]
 
 ## Accessibility Baseline
+
 - All interactive elements: 44x44px minimum touch target
 - All text: WCAG AA contrast (4.5:1 body, 3:1 large)
 - Focus visible on all interactive elements
@@ -203,16 +216,19 @@ Create `specs/{feature_name}/design-tokens.md` (or update global system) with:
 ## Usage Guidelines
 
 ### Do
+
 - Use semantic tokens (`--primary`) not raw values (`#3b82f6`)
 - Extend component variants instead of overriding styles
 - Follow the spacing scale — no arbitrary values
 - Test both light and dark modes
 
 ### Don't
+
 - Don't use inline colors or hardcoded values
 - Don't create one-off component styles
 - Don't skip dark mode when adding new tokens
 - Don't use animations that ignore reduced-motion
+
 ```
 
 ### 3. User Review
@@ -261,3 +277,4 @@ Score each 1-5 and set verdict: ACCEPT, REVISE, or MAJOR_REVISE.
 - Do NOT implement the design system in code — only specify it
 - Use HSL format for colors — it's easier to create consistent palettes
 - Keep the token count minimal — fewer, well-chosen tokens beat many unused ones
+```

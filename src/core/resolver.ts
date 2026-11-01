@@ -12,7 +12,15 @@ import { TEMPLATES_DIR } from "../utils/discover.ts";
  * Root-level files in templates/common and templates/<ide> automatically map
  * to the project root. Add an entry here only for true exceptions.
  */
-const DEST_OVERRIDES: Record<string, string> = {};
+const DEST_OVERRIDES: Record<string, string> = {
+	"opencode/yes-my-lord.md": ".opencode/yes-my-lord.md",
+	"claude/yes-my-lord.md": ".claude/yes-my-lord.md",
+	"vscode/yes-my-lord.md": ".github/instructions/yes-my-lord.instructions.md",
+};
+
+/** Shared instructions body (installed once per selected IDE). */
+const INSTRUCTIONS_FILE = "yes-my-lord.md";
+const INSTRUCTIONS_HEADER = "yes-my-lord.header.md";
 
 /**
  * Derive the destination path from a template's relative path.
@@ -47,13 +55,21 @@ const HEADER_FEATURES = new Set(["agents", "commands"]);
  * Check if there's an IDE-specific header file for a feature file.
  * Returns the header path if found, undefined otherwise.
  */
-function getFeatureHeaderPath(ide: string, feature: string, fileName: string): string | undefined {
-	const headerPath = join(TEMPLATES_DIR, ide, feature, fileName);
+function getFeatureHeaderPath(
+	templatesDir: string,
+	ide: string,
+	feature: string,
+	fileName: string,
+): string | undefined {
+	const headerPath = join(templatesDir, ide, feature, fileName);
 	if (existsSync(headerPath)) {
 		return headerPath;
 	}
 	return undefined;
 }
+
+/** Header files are merged into other templates, never installed themselves. */
+const isInstallable = (file: string): boolean => !file.endsWith(".header.md");
 
 /**
  * Scan the templates directory and resolve which templates to install
@@ -70,39 +86,33 @@ export function resolveTemplates(
 	ides: string[],
 	features: string[],
 	selectedFiles?: Record<string, string[]>,
+	templatesDir: string = TEMPLATES_DIR,
 ): TemplateEntry[] {
 	const entries: TemplateEntry[] = [];
 	const seen = new Set<string>();
 
-	// 0. Include root-level files from common directory (shared across all IDEs)
-	const commonDir = join(TEMPLATES_DIR, "common");
-	if (existsSync(commonDir)) {
-		const commonRootFiles = readdirSync(commonDir).filter((f) => {
-			const fullPath = join(commonDir, f);
-			return statSync(fullPath).isFile();
-		});
-		for (const match of commonRootFiles) {
-			const key = `common/${match}`;
-			const dest = deriveDest(key);
-
-			if (!seen.has(dest)) {
-				seen.add(dest);
-				entries.push({
-					key,
-					dest,
-					srcPath: join(commonDir, match),
-				});
-			}
-		}
-	}
-
 	for (const ide of ides) {
-		const ideDir = join(TEMPLATES_DIR, ide);
+		const ideDir = join(templatesDir, ide);
 		if (!existsSync(ideDir)) continue;
 
-		// 1. Always include root-level files (e.g. CLAUDE.md, AGENTS.md, .mcp.json)
-		// IDE-specific root files override common root files
-		const rootFiles = readdirSync(ideDir).filter((f) => statSync(join(ideDir, f)).isFile());
+		// 0. Shared instructions body, once per IDE (logical key <ide>/yes-my-lord.md)
+		const instructionsSrc = join(templatesDir, "common", INSTRUCTIONS_FILE);
+		if (existsSync(instructionsSrc)) {
+			const key = `${ide}/${INSTRUCTIONS_FILE}`;
+			const dest = deriveDest(key);
+			if (!seen.has(dest)) {
+				seen.add(dest);
+				const entry: TemplateEntry = { key, dest, srcPath: instructionsSrc };
+				const headerPath = join(ideDir, INSTRUCTIONS_HEADER);
+				if (existsSync(headerPath)) entry.headerPath = headerPath;
+				entries.push(entry);
+			}
+		}
+
+		// 1. Always include root-level files (e.g. CLAUDE.md, .mcp.json); *.header.md never installed
+		const rootFiles = readdirSync(ideDir).filter(
+			(f) => isInstallable(f) && statSync(join(ideDir, f)).isFile(),
+		);
 		for (const match of rootFiles) {
 			const key = `${ide}/${match}`;
 			const dest = deriveDest(key);
@@ -122,10 +132,7 @@ export function resolveTemplates(
 			const allowed = selectedFiles?.[feature];
 
 			// Scan both common and IDE-specific feature dirs
-			const featureDirs = [
-				join(TEMPLATES_DIR, "common", feature),
-				join(TEMPLATES_DIR, ide, feature),
-			];
+			const featureDirs = [join(templatesDir, "common", feature), join(templatesDir, ide, feature)];
 
 			for (const featureDir of featureDirs) {
 				if (!existsSync(featureDir)) continue;
@@ -146,6 +153,7 @@ export function resolveTemplates(
 
 						// Copy all files within the plugin directory
 						for (const match of pluginGlob.scanSync({ cwd: pluginDir, onlyFiles: true })) {
+							if (!isInstallable(match)) continue;
 							const key = `${ide}/${feature}/${pluginName}/${match}`;
 							const dest = deriveDest(key);
 
@@ -167,6 +175,7 @@ export function resolveTemplates(
 				for (const match of glob.scanSync({ cwd: featureDir, onlyFiles: true })) {
 					// If specific files were selected for this feature, filter
 					if (allowed && !allowed.includes(match)) continue;
+					if (!isInstallable(match)) continue;
 
 					// Use IDE prefix for dest so common files land under .<ide>/
 					const key = `${ide}/${feature}/${match}`;
@@ -185,7 +194,7 @@ export function resolveTemplates(
 
 						// If this is from common/ and the feature supports headers, check for IDE-specific header
 						if (HEADER_FEATURES.has(feature) && featureDir.includes("/common/")) {
-							const headerPath = getFeatureHeaderPath(ide, feature, match);
+							const headerPath = getFeatureHeaderPath(templatesDir, ide, feature, match);
 							if (headerPath) {
 								entry.headerPath = headerPath;
 							}

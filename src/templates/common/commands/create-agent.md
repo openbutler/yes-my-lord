@@ -164,7 +164,7 @@ model: {model}
 ### Step 4: Registration (Optional)
 
 If requested, update:
-- `AGENTS.md` — Add to agent routing table
+- `yes-my-lord.md` — Add to agent routing table
 - `opencode.jsonc` — Add agent configuration
 
 ## ✅ EXAMPLES
@@ -252,7 +252,7 @@ model: github-copilot/claude-sonnet-4.5
 - [ ] OpenCode header created at `src/templates/opencode/agents/{name}.md`
 - [ ] No duplicate functionality with existing agents
 - [ ] Follows SEBASTIAN formatting conventions
-- [ ] AGENTS.md updated (if requested)
+- [ ] yes-my-lord.md updated (if requested)
 - [ ] opencode.jsonc updated (if requested)
 
 ## 📝 VERSION HISTORY

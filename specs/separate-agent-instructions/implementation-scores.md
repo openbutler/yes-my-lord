@@ -1,0 +1,13 @@
+- Task 1: src/core/resolver.test.ts; verify: red on 6/8 as expected before resolver change.
+- Task 2: templates/common/yes-my-lord.md (new), common/AGENTS.md (deleted), vscode/yes-my-lord.header.md (new); verify: ls common = agents commands skills yes-my-lord.md; PASS.
+- Task 3: src/core/resolver.ts; verify: resolver tests green (8/8), biome clean, no tsc errors in resolver; PASS.
+- fix-A: resolver.ts (shared isInstallable, templatesDir param), resolver.test.ts (discoverAllFeatures, header content, fixture test); resolver tests green
+- Task 4: src/core/installer.test.ts (15 tests; paths.ts mocked since bun homedir() ignores $HOME; temp dirs only); PASS
+- Task 5: installer.ts vscode global skip + note, common branch removed, dry-run count; PASS
+- Task 6: installer.ts opencode instructions injection + kept-file warn; PASS
+- Task 7: installer.ts CLAUDE.md append-only, instructionsImport var; templates/claude/CLAUDE.md import; PASS
+- fix-B: installer.ts appendClaudeImport async/awaited; installer.test.ts rejected-write regression; bun test 31 pass; PASS
+- Task 8: templates/claude/CLAUDE.md workflow wording; grep AGENTS.md empty; PASS
+- Task 9: butler, architect, ui-designer, design-system, ux-to-prompts, prd-clarifier, create-agent.md -> yes-my-lord.md; only learn/auto-learn/hooks.json refs remain; PASS
+- task 10 (butler-run): bun test 31/31; biome src/core 0 errors (2 baseline warnings); tsc 13 lines = baseline, none in installer/resolver; AGENTS.md grep = learn/auto-learn only; e2e local install x2 with --force in /tmp/opencode: project AGENTS.md byte-identical, CLAUDE.md kept + import appended once, 3 instruction files, opencode instructions entry
+follow-up: template instructions entry

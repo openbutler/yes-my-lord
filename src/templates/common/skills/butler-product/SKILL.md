@@ -11,17 +11,20 @@ The Product Team turns a raw idea into validated requirements. The **product-pla
 
 Create `specs/{feature_name}/idea.md` before spawning anything. In `manual` and `semi` autonomy, first ask the user once for anything to record beyond the request: context, constraints, and hypotheses to test, and add the answers.
 
-Set `clarification_mode` to `auto` by default. If the user says they want to answer the product clarification questions themselves, set it to `manual` and record the choice in `idea.md` and in the product-planner handoff.
+Set `clarification_mode` to `auto` by default. If the user wants to be involved in the product clarification questions, set it to `hybrid` (the product-strategist drafts answers, the human confirms or edits them) or `manual` (the human answers from scratch). Record the choice in `idea.md`, in `butler-state.md`, and in the product-planner handoff.
 
 ```md
 # Idea: {Feature Name}
-**Date:** {timestamp}   **Source:** User prompt
+
+**Date:** {timestamp} **Source:** User prompt
 **Immutability:** This file is the canonical record of the original idea. Never edit it.
 
 ## Original Idea
+
 > {verbatim user input}
 
 ## Context
+
 - **Mode:** {context_mode, else "Startup"}
 - **Clarification:** {clarification_mode, else "Auto"}
 - **Pipeline:** {selected pipeline}
@@ -37,20 +40,40 @@ Pipeline level: {N}
 The user's idea is: {description}
 Context mode: {context_mode, else "Startup"}
 Clarification mode: {clarification_mode, else "Auto"}
+Depth: {lean if scope is ideate · full if Level 4 · else standard}
 Treat specs/{feature_name}/idea.md as immutable source context; never modify it.
+Follow the Depth table in your instructions: it caps clarification rounds and decides whether MAJOR questions become assumptions.
 
 Operate in AUTONOMOUS mode. Spawn and orchestrate:
 1. ux-researcher → ux-research.md
-2. Product clarification loop (prd-clarifier QUESTION ↔ product-strategist ANSWER if auto; human answers if manual)
+2. Product clarification loop (prd-clarifier QUESTION ↔ product-strategist ANSWER if auto; in hybrid/manual, render the round with html-view and return NEEDS_HUMAN)
 3. requirements.md + product-tasks.md
 4. Team lead review → product-team-review.md
 All files go in specs/{feature_name}/.
 ```
 
+## Step 2b: Clarification rounds with the human (`hybrid` / `manual` only)
+
+The product-planner cannot talk to the human. When a round needs human answers it stops and returns one line:
+
+```
+NEEDS_HUMAN — round {N}: specs/{feature_name}/views/clarification-round-{N}.html → product-answers-round-{N}.md
+```
+
+Then:
+
+1. Present (HARD STOP): `📄 Open \`specs/{feature_name}/views/clarification-round-{N}.html\` — answer or edit, then paste the export here.`If the planner reports the round fits the question tool (≤3 LOW questions) or`Views: text`, ask the questions with the question tool instead.
+2. Ingest: write the export body verbatim to `specs/{feature_name}/product-answers-round-{N}.md` (question-tool answers: write them in the same `### PQ-{n}` / `**Decision:**` / `**Rationale:**` / `**Impact on UX Research:**` format, `Answered by: human`).
+3. Re-spawn the product-planner with the Step 2 prompt plus: `RESUME: product-answers-round-{N}.md now exists. Continue the clarification loop from its EVALUATE step; do not redo earlier rounds.`
+
+Repeat for every round the planner returns. Count the rounds in `butler-state.md` under Progress; they do not count as restarts.
+
 ## Step 3: Read the verdict
 
 Read `specs/{feature_name}/product-team-review.md`:
-- **PASS** → run Handoff Check H1 (Level 3–4, only if the scope includes design), then Gate G1.
+
+- **NEEDS_HUMAN** (returned by the planner before the review exists) → Step 2b.
+- **PASS** → run Handoff Check H1 (Level 3–4, only if the scope includes design; one round at Level 3), then Gate G1 (in `manual`/`semi` without the advisor review).
 - **RESTART** → spawn the product-planner again with the feedback (max 2 restarts).
 - **ESCALATE** → show the human the issues immediately.
 
@@ -59,17 +82,20 @@ Read `specs/{feature_name}/product-team-review.md`:
 Apply the gate protocol. In `manual` and `semi`, present:
 
 ```
-Product Team has completed their work:
-📄 idea.md — original immutable prompt
-📄 ux-research.md — [1-line summary]
-📄 product-clarifications.md — [N rounds, convergence status]
-📄 requirements.md — [N requirements with EARS acceptance criteria]
-📋 product-tasks.md — [N internal tasks]
+📄 Requirements review — are the use cases, hypotheses, and requirements right?
+
+idea.md — original immutable prompt
+ux-research.md — [1-line summary]
+product-clarifications.md — [N rounds, convergence status]
+requirements.md — [N requirements with EARS acceptance criteria]
+product-tasks.md — [N internal tasks]
 Team lead review: {PASS/details}
 
-Please review the use cases, hypotheses, and requirements. When you're satisfied, I'll hand off to the Design Team.
+Next, if approved: the Design Team.
 ```
 
-**`manual`/`semi`: HARD STOP until the human approves.** In `auto`, continue per the gate protocol. If the scope is `requirements`, stop here.
+With `Views: html`, render first: `html-view` (`card-review`) over `requirements.md` → `specs/{feature_name}/views/g1-requirements.html`, one card per user story (`US-n` / `US-E{n}`: story, scenario, acceptance criteria, priority) and one per NFR; target `gates/g1.md`. Add the line `📄 Open \`specs/{feature_name}/views/g1-requirements.html\` — review each story, then paste the export here.` under the package, then ask with the question tool: approve / adjust / stop.
+
+**`manual`/`semi`: HARD STOP until the human approves.** Ingest a pasted export into `gates/g1.md` as `## Human review`. `ADJUST` → spawn the product-planner in REVISION mode with only the `### Changes` and `### Dropped` blocks ("revise requirements.md; keep everything not listed"), re-render, present again (max 2 passes). `STOP` → stop. In `auto`, continue per the gate protocol. If the scope is `requirements`, stop here.
 
 Update `specs/index.md`: status 🟡 In Progress, phase Product.

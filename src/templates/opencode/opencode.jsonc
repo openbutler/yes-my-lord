@@ -1,404 +1,143 @@
 {
-    "$schema": "https://opencode.ai/config.json",
-    "update": "auto",
-    "experimental": {
-        "policies": [
-            { "action": "provider.use", "resource": "*", "effect": "deny" },
-            { "action": "provider.use", "resource": "github-copilot", "effect": "allow" },
-            { "action": "provider.use", "resource": "opencode", "effect": "allow" },
-            { "action": "provider.use", "resource": "opencode-go", "effect": "allow" },
-            // Hard blocks: policies never prompt and override saved approvals
-            { "action": "permission", "resource": "shell:git push *--force *", "effect": "deny" },
-            { "action": "permission", "resource": "shell:git push *-f *", "effect": "deny" },
-            { "action": "permission", "resource": "shell:rm -rf /*", "effect": "deny" },
-            { "action": "permission", "resource": "shell:rm -rf ~*", "effect": "deny" },
-            { "action": "permission", "resource": "shell:mkfs*", "effect": "deny" },
-            { "action": "permission", "resource": "shell:dd *of=/dev/*", "effect": "deny" },
-            { "action": "permission", "resource": "shell:chmod -R 777 *", "effect": "deny" }
-        ]
-    },
-    "default_agent": "plan",
-    "model": "github-copilot/claude-sonnet-5.5",
-    "formatter": {},
-    "agents": {
-        "title": {
-            "model": "github-copilot/gpt-6-luna"
-        }
-    },
-    "plugins": [
-        // "opencode-copilot-auth@latest",
-        // "./plugin/copilot-force-agent-header",
-        // "@pantheon-ai/opencode-warcraft-notifications",
-        // Removed: these two failed to install on OpenCode V2 (npm install error); re-add only after confirming a V2 build
-        // "@franlol/opencode-md-table-formatter@latest",
-        // "@tarquinen/opencode-dcp@latest"
+  "$schema": "https://opencode.ai/config.json",
+  "update": "auto",
+  "experimental": {
+    "background_compaction": true,
+    "policies": [
+      { "action": "provider.use", "resource": "*", "effect": "deny" },
+      {
+        "action": "provider.use",
+        "resource": "github-copilot",
+        "effect": "allow",
+      },
+      { "action": "provider.use", "resource": "opencode", "effect": "allow" },
+      {
+        "action": "provider.use",
+        "resource": "opencode-go",
+        "effect": "allow",
+      },
+      // Hard blocks: policies never prompt and override saved approvals
+      {
+        "action": "permission",
+        "resource": "shell:git push *--force *",
+        "effect": "deny",
+      },
+      {
+        "action": "permission",
+        "resource": "shell:git push *-f *",
+        "effect": "deny",
+      },
+      {
+        "action": "permission",
+        "resource": "shell:rm -rf /*",
+        "effect": "deny",
+      },
+      {
+        "action": "permission",
+        "resource": "shell:rm -rf ~*",
+        "effect": "deny",
+      },
+      { "action": "permission", "resource": "shell:mkfs*", "effect": "deny" },
+      {
+        "action": "permission",
+        "resource": "shell:dd *of=/dev/*",
+        "effect": "deny",
+      },
+      {
+        "action": "permission",
+        "resource": "shell:chmod -R 777 *",
+        "effect": "deny",
+      },
     ],
-    "mcp": {
-        "servers": {
-            "exa": {
-                "disabled": true,
-                "type": "remote",
-                "url": "https://mcp.exa.ai/mcp"
-            },
-            "fff": {
-                "type": "local",
-                "command": [
-                    "fff-mcp"
-                ],
-                "disabled": false
-            },
-            "context7": {
-                "disabled": true,
-                "type": "remote",
-                "url": "https://mcp.context7.com/mcp",
-                "headers": {
-                    "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
-                }
-            },
-            "deepwiki": {
-                "type": "remote",
-                "url": "https://mcp.deepwiki.com/mcp",
-                "disabled": true
-            },
-            "grep_app": {
-                "disabled": true,
-                "type": "remote",
-                "url": "https://mcp.grep.app"
-            },
-            "shadcn": {
-                "disabled": true,
-                "command": [
-                    "npx",
-                    "shadcn@latest",
-                    "mcp"
-                ],
-                "type": "local"
-            },
-            "chrome-devtools": {
-                "disabled": true,
-                "type": "local",
-                "command": [
-                    "npx",
-                    "-y",
-                    "chrome-devtools-mcp@latest"
-                ]
-            },
-            "mapbox-mcp": {
-                "disabled": true,
-                "type": "remote",
-                "url": "https://mcp.mapbox.com/mcp"
-            },
-            "next-devtools": {
-                "disabled": true,
-                "type": "local",
-                "command": [
-                    "npx",
-                    "-y",
-                    "next-devtools-mcp@latest"
-                ]
-            },
-        }
+  },
+  "default_agent": "plan",
+  "model": "github-copilot/claude-sonnet-5.5",
+  "formatter": {},
+  // Loads the yes-my-lord instructions in addition to the project's AGENTS.md
+  "instructions": ["{{opencodeInstructionsPath}}"],
+  "agents": {
+    "title": {
+      "model": "github-copilot/gpt-6-luna",
     },
-    "permissions": [
-        { "action": "webfetch", "resource": "*", "effect": "allow" },
-        { "action": "shell", "resource": "sst deploy", "effect": "deny" },
-        { "action": "shell", "resource": "sst dev", "effect": "deny" },
-        { "action": "shell", "resource": "rm *", "effect": "ask" },
-        // Pushing, merging, publishing, and history-destroying commands always need a human decision
-        { "action": "shell", "resource": "git push *", "effect": "ask" },
-        { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
-        { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
-        { "action": "shell", "resource": "git clean *", "effect": "ask" },
-        { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
-        { "action": "shell", "resource": "npm publish *", "effect": "ask" },
-        { "action": "shell", "resource": "bun publish *", "effect": "ask" },
-        { "action": "shell", "resource": "sudo *", "effect": "ask" },
-        { "action": "external_directory", "resource": "*", "effect": "allow" }
-    ],
-    // NOTE: `blacklist` arrays below are accepted but ignored in OpenCode V2 (no native equivalent).
-    "providers": {
-        "opencode": {
-            "blacklist": [
-                "big-pickle",
-                "claude-3-5-haiku",
-                "claude-haiku-4-5",
-                "claude-opus-4-1",
-                "claude-opus-4-5",
-                "claude-opus-4-6",
-                "claude-sonnet-4",
-                "claude-sonnet-4-5",
-                "claude-sonnet-4-6",
-                "gemini-3-flash",
-                "gemini-3-pro",
-                "gemini-3.1-pro",
-                "glm-4.6",
-                "glm-5",
-                "gpt-5",
-                "gpt-5-codex",
-                "gpt-5-nano",
-                "gpt-5.1",
-                "gpt-5.1-codex",
-                "gpt-5.1-codex-max",
-                "gpt-5.1-codex-mini",
-                "gpt-5.2",
-                "gpt-5.2-codex",
-                "gpt-5.3-codex",
-                "gpt-5.3-codex-spark",
-                "gpt-5.4",
-                "gpt-5.4-mini",
-                "gpt-5.4-nano",
-                "gpt-5.4-pro",
-                "grok-code",
-                "kimi-k2",
-                "kimi-k2-thinking",
-                "kimi-k2.5",
-                "minimax-m2.5",
-                "minimax-m2.7",
-                "qwen3-coder"
-            ]
+  },
+  "plugins": [
+    // "opencode-copilot-auth@latest",
+    // "./plugin/copilot-force-agent-header",
+    // "@pantheon-ai/opencode-warcraft-notifications",
+    // Tracing: sends prompts, tool inputs/outputs and reasoning to Langfuse. Needs keys in
+    // ~/.config/opencode/opencode-langfuse.json (publicKey, secretKey, baseUrl) or LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY env vars.
+    "@langfuse/opencode-observability-plugin@latest",
+    // Removed: these two failed to install on OpenCode V2 (npm install error); re-add only after confirming a V2 build
+    // "@franlol/opencode-md-table-formatter@latest",
+    // "@tarquinen/opencode-dcp@latest"
+  ],
+  "mcp": {
+    "servers": {
+      "exa": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.exa.ai/mcp",
+      },
+      "fff": {
+        "type": "local",
+        "command": ["fff-mcp"],
+        "disabled": false,
+      },
+      "context7": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
         },
-        "github-copilot": {
-            "blacklist": [
-                "claude-3.5-sonnet",
-                "claude-3.7-sonnet",
-                "claude-3.7-sonnet-thought",
-                "claude-opus-4",
-                "claude-opus-41",
-                "claude-sonnet-4",
-                "gemini-2.0-flash-001",
-                "gemini-2.5-pro",
-                "gpt-4.1",
-                "gpt-4o",
-                "gpt-5-mini",
-                "gpt-5",
-                "gpt-5-codex",
-                "gpt-5.1",
-                "gpt-5.1-codex",
-                "gpt-5.2",
-                "gpt-5.2-codex",
-                "grok-code-fast-1"
-            ],
-            "models": {
-                "claude-opus-4.5": {
-                    "settings": {
-                        "reasoningEffort": "high"
-                    }
-                },
-                "claude-sonnet-4.5": {
-                    "settings": {
-                        "reasoningEffort": "high"
-                    }
-                }
-            }
-        },
-        "openrouter": {
-            "blacklist": [
-                "allenai/molmo-2-8b:free",
-                "anthropic/claude-3.5-haiku",
-                "anthropic/claude-3.7-sonnet",
-                "anthropic/claude-haiku-4.5",
-                "anthropic/claude-opus-4",
-                "anthropic/claude-opus-4.1",
-                "anthropic/claude-opus-4.5",
-                "anthropic/claude-opus-4.6",
-                "anthropic/claude-sonnet-4",
-                "anthropic/claude-sonnet-4.5",
-                "anthropic/claude-sonnet-4.6",
-                "arcee-ai/trinity-large-preview:free",
-                "arcee-ai/trinity-mini:free",
-                "black-forest-labs/flux.2-flex",
-                "black-forest-labs/flux.2-klein-4b",
-                "black-forest-labs/flux.2-max",
-                "black-forest-labs/flux.2-pro",
-                "bytedance-seed/seedream-4.5",
-                "cognitivecomputations/dolphin-mistral-24b-venice-edition:free",
-                "cognitivecomputations/dolphin3.0-mistral-24b",
-                "cognitivecomputations/dolphin3.0-r1-mistral-24b",
-                "deepseek/deepseek-chat-v3-0324",
-                "deepseek/deepseek-chat-v3.1",
-                "deepseek/deepseek-r1-0528-qwen3-8b:free",
-                "deepseek/deepseek-r1-0528:free",
-                "deepseek/deepseek-r1-distill-llama-70b",
-                "deepseek/deepseek-r1-distill-qwen-14b",
-                "deepseek/deepseek-r1:free",
-                "deepseek/deepseek-v3-base:free",
-                "deepseek/deepseek-v3.1-terminus",
-                "deepseek/deepseek-v3.1-terminus:exacto",
-                "deepseek/deepseek-v3.2",
-                "deepseek/deepseek-v3.2-speciale",
-                "featherless/qwerky-72b",
-                "google/gemini-2.0-flash-001",
-                "google/gemini-2.0-flash-exp:free",
-                "google/gemini-2.5-flash",
-                "google/gemini-2.5-flash-lite",
-                "google/gemini-2.5-flash-lite-preview-09-2025",
-                "google/gemini-2.5-flash-preview-09-2025",
-                "google/gemini-2.5-pro",
-                "google/gemini-2.5-pro-preview-05-06",
-                "google/gemini-2.5-pro-preview-06-05",
-                "google/gemini-3-flash-preview",
-                "google/gemini-3-pro-preview",
-                "google/gemini-3.1-flash-lite-preview",
-                "google/gemini-3.1-pro-preview",
-                "google/gemini-3.1-pro-preview-customtools",
-                "google/gemma-2-9b-it",
-                "google/gemma-3-12b-it",
-                "google/gemma-3-12b-it:free",
-                "google/gemma-3-27b-it",
-                "google/gemma-3-27b-it:free",
-                "google/gemma-3-4b-it",
-                "google/gemma-3-4b-it:free",
-                "google/gemma-3n-e2b-it:free",
-                "google/gemma-3n-e4b-it",
-                "google/gemma-3n-e4b-it:free",
-                "inception/mercury",
-                "inception/mercury-2",
-                "inception/mercury-coder",
-                "kwaipilot/kat-coder-pro:free",
-                "liquid/lfm-2.5-1.2b-instruct:free",
-                "liquid/lfm-2.5-1.2b-thinking:free",
-                "meta-llama/llama-3.1-405b-instruct:free",
-                "meta-llama/llama-3.2-11b-vision-instruct",
-                "meta-llama/llama-3.2-3b-instruct:free",
-                "meta-llama/llama-3.3-70b-instruct:free",
-                "meta-llama/llama-4-scout:free",
-                "microsoft/mai-ds-r1:free",
-                "minimax/minimax-01",
-                "minimax/minimax-m1",
-                "minimax/minimax-m2",
-                "minimax/minimax-m2.1",
-                "minimax/minimax-m2.5",
-                "minimax/minimax-m2.7",
-                "mistralai/codestral-2508",
-                "mistralai/devstral-2512",
-                "mistralai/devstral-2512:free",
-                "mistralai/devstral-medium-2507",
-                "mistralai/devstral-small-2505",
-                "mistralai/devstral-small-2505:free",
-                "mistralai/devstral-small-2507",
-                "mistralai/mistral-7b-instruct:free",
-                "mistralai/mistral-medium-3",
-                "mistralai/mistral-medium-3.1",
-                "mistralai/mistral-nemo:free",
-                "mistralai/mistral-small-2603",
-                "mistralai/mistral-small-3.1-24b-instruct",
-                "mistralai/mistral-small-3.2-24b-instruct",
-                "mistralai/mistral-small-3.2-24b-instruct:free",
-                "moonshotai/kimi-dev-72b:free",
-                "moonshotai/kimi-k2",
-                "moonshotai/kimi-k2-0905",
-                "moonshotai/kimi-k2-0905:exacto",
-                "moonshotai/kimi-k2-thinking",
-                // "moonshotai/kimi-k2.5",
-                "moonshotai/kimi-k2:free",
-                "nousresearch/deephermes-3-llama-3-8b-preview",
-                "nousresearch/hermes-3-llama-3.1-405b:free",
-                "nousresearch/hermes-4-405b",
-                "nousresearch/hermes-4-70b",
-                "nvidia/nemotron-3-nano-30b-a3b:free",
-                "nvidia/nemotron-3-super-120b-a12b",
-                "nvidia/nemotron-3-super-120b-a12b-free",
-                "nvidia/nemotron-nano-12b-v2-vl:free",
-                "nvidia/nemotron-nano-9b-v2",
-                "nvidia/nemotron-nano-9b-v2:free",
-                "nvidia/nemotron-3-super-120b-a12b:free",
-                "openai/gpt-4.1",
-                "openai/gpt-4.1-mini",
-                "openai/gpt-4o-mini",
-                "openai/gpt-5",
-                "openai/gpt-5-codex",
-                "openai/gpt-5-image",
-                "openai/gpt-5-mini",
-                "openai/gpt-5-nano",
-                "openai/gpt-5-pro",
-                "openai/gpt-5.1",
-                "openai/gpt-5.1-chat",
-                "openai/gpt-5.1-codex",
-                "openai/gpt-5.1-codex-max",
-                "openai/gpt-5.1-codex-mini",
-                "openai/gpt-5.2",
-                "openai/gpt-5.2-chat",
-                "openai/gpt-5.2-codex",
-                "openai/gpt-5.2-pro",
-                "openai/gpt-5.3-codex",
-                "openai/gpt-5.4",
-                "openai/gpt-5.4-mini",
-                "openai/gpt-5.4-nano",
-                "openai/gpt-5.4-pro",
-                "openai/gpt-oss-120b",
-                "openai/gpt-oss-120b:exacto",
-                "openai/gpt-oss-120b:free",
-                "openai/gpt-oss-20b",
-                "openai/gpt-oss-20b:free",
-                "openai/gpt-oss-safeguard-20b",
-                "openai/o4-mini",
-                "openrouter/aurora-alpha",
-                "openrouter/free",
-                "openrouter/sherlock-dash-alpha",
-                "openrouter/sherlock-think-alpha",
-                "prime-intellect/intellect-3",
-                "qwen/qwen-2.5-coder-32b-instruct",
-                "qwen/qwen-2.5-vl-7b-instruct:free",
-                "qwen/qwen2.5-vl-32b-instruct:free",
-                "qwen/qwen2.5-vl-72b-instruct",
-                "qwen/qwen2.5-vl-72b-instruct:free",
-                "qwen/qwen3-14b:free",
-                "qwen/qwen3-235b-a22b-07-25",
-                "qwen/qwen3-235b-a22b-07-25:free",
-                "qwen/qwen3-235b-a22b-thinking-2507",
-                "qwen/qwen3-235b-a22b:free",
-                "qwen/qwen3-30b-a3b-instruct-2507",
-                "qwen/qwen3-30b-a3b-thinking-2507",
-                "qwen/qwen3-30b-a3b:free",
-                "qwen/qwen3-32b:free",
-                "qwen/qwen3-4b:free",
-                "qwen/qwen3-8b:free",
-                "qwen/qwen3-coder",
-                "qwen/qwen3-coder-30b-a3b-instruct",
-                "qwen/qwen3-coder-flash",
-                "qwen/qwen3-coder:exacto",
-                "qwen/qwen3-coder:free",
-                "qwen/qwen3-max",
-                "qwen/qwen3-next-80b-a3b-instruct",
-                "qwen/qwen3-next-80b-a3b-instruct:free",
-                "qwen/qwen3-next-80b-a3b-thinking",
-                "qwen/qwen3.5-397b-a17b",
-                "qwen/qwen3.5-plus-02-15",
-                "qwen/qwq-32b:free",
-                "rekaai/reka-flash-3",
-                "sarvamai/sarvam-m:free",
-                "sourceful/riverflow-v2-fast-preview",
-                "sourceful/riverflow-v2-max-preview",
-                "sourceful/riverflow-v2-standard-preview",
-                "stepfun/step-3.5-flash",
-                "stepfun/step-3.5-flash:free",
-                "thudm/glm-z1-32b:free",
-                "tngtech/deepseek-r1t2-chimera:free",
-                "tngtech/tng-r1t-chimera:free",
-                "x-ai/grok-3",
-                "x-ai/grok-3-beta",
-                "x-ai/grok-3-mini",
-                "x-ai/grok-3-mini-beta",
-                "x-ai/grok-4",
-                "x-ai/grok-4-fast",
-                "x-ai/grok-4.1-fast",
-                "x-ai/grok-4.20-beta",
-                "x-ai/grok-4.20-multi-agent-beta",
-                "x-ai/grok-code-fast-1",
-                "xiaomi/mimo-v2-flash",
-                "xiaomi/mimo-v2-omni",
-                "xiaomi/mimo-v2-pro",
-                "z-ai/glm-4.5",
-                "z-ai/glm-4.5-air",
-                "z-ai/glm-4.5-air:free",
-                "z-ai/glm-4.5v",
-                "z-ai/glm-4.6",
-                "z-ai/glm-4.6:exacto",
-                "z-ai/glm-4.7",
-                "z-ai/glm-4.7-flash",
-                "z-ai/glm-5",
-                "z-ai/glm-5-turbo"
-            ]
-        }
-    }
+      },
+      "deepwiki": {
+        "type": "remote",
+        "url": "https://mcp.deepwiki.com/mcp",
+        "disabled": true,
+      },
+      "grep_app": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.grep.app",
+      },
+      "shadcn": {
+        "disabled": true,
+        "command": ["npx", "shadcn@latest", "mcp"],
+        "type": "local",
+      },
+      "chrome-devtools": {
+        "disabled": true,
+        "type": "local",
+        "command": ["npx", "-y", "chrome-devtools-mcp@latest"],
+      },
+      "mapbox-mcp": {
+        "disabled": true,
+        "type": "remote",
+        "url": "https://mcp.mapbox.com/mcp",
+      },
+      "next-devtools": {
+        "disabled": true,
+        "type": "local",
+        "command": ["npx", "-y", "next-devtools-mcp@latest"],
+      },
+    },
+  },
+  "permissions": [
+    { "action": "webfetch", "resource": "*", "effect": "allow" },
+    { "action": "shell", "resource": "sst deploy", "effect": "deny" },
+    { "action": "shell", "resource": "sst dev", "effect": "deny" },
+    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    // Pushing, merging, publishing, and history-destroying commands always need a human decision
+    { "action": "shell", "resource": "git push *", "effect": "ask" },
+    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
+    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
+    { "action": "shell", "resource": "git clean *", "effect": "ask" },
+    { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
+    { "action": "shell", "resource": "npm publish *", "effect": "ask" },
+    { "action": "shell", "resource": "bun publish *", "effect": "ask" },
+    { "action": "shell", "resource": "sudo *", "effect": "ask" },
+    { "action": "external_directory", "resource": "*", "effect": "allow" },
+  ],
+  // NOTE: `blacklist` arrays below are accepted but ignored in OpenCode V2 (no native equivalent).
 }

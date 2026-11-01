@@ -1,6 +1,6 @@
 # {{projectName}}
 
-@AGENTS.md
+@{{instructionsImport}}
 
 ## Project Overview
 
@@ -8,4 +8,4 @@
 
 ## Workflow
 
-1. Read this file and AGENTS.md before starting work
+1. Read this file and the yes-my-lord instructions it imports before starting work

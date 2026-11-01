@@ -38,6 +38,7 @@ These MUST be flagged — they can cause real damage:
 - **Exposed secrets in logs** — Logging sensitive data (tokens, passwords, PII)
 
 **Common false positives** — verify context before flagging:
+
 - Environment variables in `.env.example` (not actual secrets)
 - Test credentials in test files (if clearly marked)
 - Public API keys (if meant to be public, e.g. Stripe publishable key)
@@ -78,7 +79,7 @@ function processUsers(users) {
     for (const user of users) {
       if (user.active) {
         if (user.email) {
-          user.verified = true;  // mutation!
+          user.verified = true; // mutation!
           results.push(user);
         }
       }
@@ -91,8 +92,8 @@ function processUsers(users) {
 function processUsers(users) {
   if (!users) return [];
   return users
-    .filter(user => user.active && user.email)
-    .map(user => ({ ...user, verified: true }));
+    .filter((user) => user.active && user.email)
+    .map((user) => ({ ...user, verified: true }));
 }
 ```
 
@@ -123,10 +124,14 @@ useEffect(() => {
 
 ```tsx
 // BAD: Using index as key with reorderable list
-{items.map((item, i) => <ListItem key={i} item={item} />)}
+{
+  items.map((item, i) => <ListItem key={i} item={item} />);
+}
 
 // GOOD: Stable unique key
-{items.map(item => <ListItem key={item.id} item={item} />)}
+{
+  items.map((item) => <ListItem key={item.id} item={item} />);
+}
 ```
 
 ### Node.js/Backend Patterns (HIGH)
@@ -143,9 +148,11 @@ When reviewing backend code:
 
 ```typescript
 // BAD: N+1 query pattern
-const users = await db.query('SELECT * FROM users');
+const users = await db.query("SELECT * FROM users");
 for (const user of users) {
-  user.posts = await db.query('SELECT * FROM posts WHERE user_id = $1', [user.id]);
+  user.posts = await db.query("SELECT * FROM posts WHERE user_id = $1", [
+    user.id,
+  ]);
 }
 
 // GOOD: Single query with JOIN or batch
@@ -156,6 +163,16 @@ const usersWithPosts = await db.query(`
   GROUP BY u.id
 `);
 ```
+
+### ub-mode Quality Gates (HIGH)
+
+The implementer already ran these gates and recorded the results (worst CRAP, duplicate count, mutation score) in its `implementation-scores.md` line. Read them there; do not re-run the tools. Run them yourself only when the results are missing or the diff changed after they were recorded, and then on the reviewed files only, passed explicitly (never `--changed`, which means every uncommitted file). Tools are in `$UB_TOOLS_DIR`, default `/home/user/projects/ai/others`; Python needs `pytest`/`coverage` in `.venv` and a `pytest.ini` or `conftest.py`.
+
+- crapper: flag any function with CRAP >= 10
+- dryer: flag duplicate pairs with score >= 0.8
+- mutator: flag surviving mutants and uncovered sites in changed code
+- Tests written after the code, or that would pass if every function returned nothing: flag as HIGH
+- Missing gate results that you could not produce either: report as a LOW note rather than passing silently
 
 ### Performance (MEDIUM)
 
@@ -169,7 +186,7 @@ const usersWithPosts = await db.query(`
 ### Best Practices (LOW)
 
 - **TODO/FIXME without tickets** — TODOs should reference issue numbers
--**Poor naming** — Single-letter variables (x, tmp, data) in non-trivial contexts
+  \-**Poor naming** — Single-letter variables (x, tmp, data) in non-trivial contexts
 - **Magic numbers** — Unexplained numeric constants
 - **Inconsistent formatting** — Mixed semicolons, quote styles, indentation
 
@@ -233,5 +250,6 @@ When reviewing AI-generated changes, prioritize:
 4. Unnecessary model-cost-inducing complexity
 
 Cost-awareness check:
+
 - Flag workflows that escalate to higher-cost models without clear reasoning need.
 - Recommend defaulting to lower-cost tiers for deterministic refactors.

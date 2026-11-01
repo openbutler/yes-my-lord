@@ -11,6 +11,7 @@ If `$ARGUMENTS` is empty, ask the user: "What's the product idea you want to run
 Before starting, ask the user TWO questions:
 
 **1. What's the context for this project?**
+
 - **Startup** — Building a business (full depth)
 - **Intrapreneurship** — Internal tool for an org (focus: ROI, adoption, alignment)
 - **Hackathon** — Time-boxed prototype (light: happy path focus)
@@ -20,6 +21,7 @@ Before starting, ask the user TWO questions:
 Default to **Startup** if the user skips.
 
 **2. Who answers product clarification questions?**
+
 - **Auto** — AI product-strategist answers (fully autonomous)
 - **Manual** — You answer them yourself (AI generates questions, you decide)
 
@@ -59,12 +61,12 @@ Spawn `product-planner` once — it orchestrates the entire Product Team interna
 You are the Product Team Lead for feature "{feature_name}".
 The user's idea is: {user's description}
 Context mode: {context from assessment}
-Clarification mode: {auto or manual from assessment}
+Clarification mode: {auto, hybrid, or manual from assessment}
 Treat `specs/{feature_name}/idea.md` as immutable source context. Read it if needed, but never modify it.
 
 Operate in AUTONOMOUS mode. Spawn and orchestrate:
 1. ux-researcher → ux-research.md
-2. Product clarification loop (prd-clarifier QUESTION ↔ product-strategist ANSWER if auto, or human answers if manual)
+2. Product clarification loop (prd-clarifier QUESTION ↔ product-strategist ANSWER if auto; in hybrid/manual the planner returns NEEDS_HUMAN and you relay the round to the human)
 3. Write requirements.md + product-tasks.md
 4. Team lead review → product-team-review.md
 
