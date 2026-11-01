@@ -118,7 +118,7 @@ After you complete a task and have verified your output:
 - Load the `ub-mode` skill before writing code and follow it: failing test first, fix root causes, subtract before you add, small verifiable units.
 - **Task kind decides the rules** (the `_Kind:_` line in the task; if missing, infer it from the files):
   - `backend`: everything below applies. Mock only the outside boundary (a paid API, the clock, the network), never the project's own modules.
-  - `frontend`: test-first is optional. Write a few behavior tests at most (render, user interaction, visible result, queried by role and text), each behavior at one level only. No snapshots, no `className` or DOM-structure assertions, no assertions on internal state or call counts, no unit test for a display-only component. Run dryer only; skip crapper and mutator and note "frontend task: crapper and mutator not applicable" in the `implementation-scores.md` line. Logic in a UI file goes into a pure function with `backend` rules.
+  - `frontend`: test-first is optional. Write a few behavior tests at most (render, user interaction, visible result, queried by role and text), each behavior at one level only. Test at the screen or user-flow level: one test file per route or flow, not one per component; a child component is covered through its parent's test. A component gets its own test file only when it has logic of its own (state, branching) or guards a security rule (untrusted data rendered as text, sandbox, CSP). Never drop a security assertion when merging or deleting tests. No snapshots, no `className` or DOM-structure assertions, no assertions on internal state or call counts, no unit test for a display-only component. Run dryer only; skip crapper and mutator and note "frontend task: crapper and mutator not applicable" in the `implementation-scores.md` line. Logic in a UI file goes into a pure function with `backend` rules.
   - `config`: no tests that read the file's text. Verify by running it or a one-time check; skip crapper and mutator.
 - For `backend` tasks, after the task's tests pass, run the gates from the project root on this task's changed files (as defined in Check scope; in a fix round, only the files the fix touched). Pass those files explicitly: never use `--changed`, which means every uncommitted file in the repo and grows with each task. Tools live in `$UB_TOOLS_DIR` (default `/home/user/projects/ai/others`):
   - `$UB_TOOLS_DIR/crapper/crapper --coverage-command "<coverage command for the tests of these files>" {files}` — every function must have CRAP < 10 (split it, test it, or both). This run produces the coverage both tools use.
@@ -144,6 +144,7 @@ After you complete a task and have verified your output:
 - Running the full suite, smoke tests, builds, or drift checks on every task or fix (they run in the final integration task)
 - Formatting or linting the whole repo instead of the changed files
 - Writing snapshot, styling, or DOM-structure tests for frontend components, or tests that read a config file's text
+- Adding a test file for each frontend component instead of one per screen or flow
 - Committing, amending, or pushing (the human commits)
 - Skipping the comprehension verification step (outside Fix-round mode)
 - Making assumptions about requirements without referencing source documents

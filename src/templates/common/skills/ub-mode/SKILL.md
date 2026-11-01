@@ -33,7 +33,7 @@ Every time you are asked to make a change follow:
 - See it fail for the reason you expect.
 - Make the smallest change that makes it pass.
 - If an honest test is impractical, do not write a bad one.
-- This applies to backend and business logic. Frontend code gets a few behavior tests plus a screenshot or typecheck, and the crapper and mutator gates apply to backend files only.
+- This applies to backend and business logic. Frontend code gets a few behavior tests at the screen or user-flow level (not one test file per component) plus a screenshot or typecheck, and the crapper and mutator gates apply to backend files only.
 
 ## Redesign From First Principles
 

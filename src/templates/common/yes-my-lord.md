@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 1. **Agent-First** — Delegate to specialized agents for domain tasks
 2. **Plan Before Execute** — Plan complex features before writing code
-3. **Test-Driven** — Write tests before implementation for backend and business logic, 80%+ coverage on that code; frontend gets a few behavior tests and a visual check instead of a coverage target
+3. **Test-Driven** — Write tests before implementation for backend and business logic, 80%+ coverage on that code; frontend gets a few behavior tests at the screen or user-flow level (not one test file per component) and a visual check instead of a coverage target
 4. **Security-First** — Never compromise on security; validate all inputs
 5. **Immutability** — Always create new objects, never mutate existing ones
 
