@@ -68,7 +68,7 @@ Format: a numbered checkbox list, at most two levels, for example:
 ```
 
 **Task kinds:** tag every task with `_Kind:_`, which decides how strict its tests are.
-- `backend`: business logic and anything with real rules: domain code, APIs, data access, parsing, validation, formatting, state machines. Logic found in a frontend file is extracted into a pure function and tagged `backend`. Add `_Layer: unit | integration_`: default to `unit`; use `integration` only at a real boundary (database, vector store, HTTP layer). Strict rules apply: test-first, crapper, mutator.
+- `backend`: business logic and anything with real rules: domain code, APIs, data access, parsing, validation, formatting, state machines. Logic found in a frontend file is extracted into a pure function and tagged `backend`. Add `_Layer: unit | integration_`: default to `unit`; use `integration` only at a real boundary (database, vector store, HTTP layer). In a separate test tree, the test file in `_Files:_` sits under its layer first, then mirrors the source path (`src/orders/rules.py` → `tests/unit/orders/test_rules.py`, or `tests/integration/orders/…`), so CI can run unit tests first. Strict rules apply: test-first, crapper, mutator.
 - `frontend`: presentation and interaction: components, routes, styling, view glue. Light rules: a few behavior tests at most, no crapper or mutator. Its `_Verify:_` is a scoped behavior test, or typecheck plus a screenshot or console check. Plan tests at the screen or user-flow level (extend the screen's existing test file); do not plan one test file per component.
 - `config`: Makefile, CI workflows, env files, build scripts. No tests that read the file's text. Verify by running it (for example `make -n`) or a one-time check.
 

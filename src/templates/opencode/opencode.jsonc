@@ -91,6 +91,11 @@
           "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}",
         },
       },
+      "copilotkit": {
+				"type": "remote",
+				"url": "https://mcp.copilotkit.ai/mcp",
+				"disabled": false
+			},
       "deepwiki": {
         "type": "remote",
         "url": "https://mcp.deepwiki.com/mcp",
@@ -120,6 +125,7 @@
         "disabled": true,
         "type": "local",
         "command": ["npx", "-y", "next-devtools-mcp@latest"],
+      },
       },
     },
   },

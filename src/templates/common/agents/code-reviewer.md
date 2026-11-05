@@ -176,6 +176,7 @@ The implementer already ran these gates and recorded the results (worst CRAP, du
 - Missing gate results that you could not produce either: report as a LOW note rather than passing silently. Crapper and mutator apply to `backend` files only; do not report their absence for `frontend` or `config` files
 - Over-testing `frontend` or `config` code: flag as MEDIUM: snapshots, `className` or DOM-structure assertions, assertions on internal state or call counts, the same behavior tested at several layers, a separate test file for a component its screen's test already covers, tests that read a config or build file's text instead of running it
 - Mocks of the project's own modules in `backend` tests (only the outside boundary may be mocked): flag as MEDIUM
+- A `backend` test file that is not under its layer (`tests/unit/`, `tests/integration/`, `tests/e2e/`) with a path mirroring the source, or that sits in a folder by test type (config, security): flag as LOW
 
 ### Performance (MEDIUM)
 
