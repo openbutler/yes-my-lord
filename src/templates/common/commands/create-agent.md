@@ -49,7 +49,7 @@ tools: {comma-separated tools}
 ```yaml
 ---
 description: {one-line description}
-mode: {primary|secondary}
+mode: {primary|subagent}
 model: {model-identifier}
 ---
 ```
@@ -64,7 +64,7 @@ Prompt for required information:
 - **Team** — Product | Design | Engineering (and the step it runs in)
 - **Model** — Which model should run this agent?
 - **Tools** — Required tool permissions (Read, Write, Bash, etc.)
-- **Mode** (OpenCode) — primary or secondary
+- **Mode** (OpenCode) — primary or subagent
 
 ### Step 2: Validate Against Existing Agents
 
@@ -240,8 +240,8 @@ tools: Read, Write, Grep, Bash
 ```yaml
 ---
 description: Validates API endpoints against OpenAPI specifications and requirements
-mode: secondary
-model: github-copilot/claude-sonnet-4.5
+mode: subagent
+model: anthropic/claude-sonnet-5-5
 ---
 ```
 

@@ -24,9 +24,9 @@ You have access to standard read/search tools:
 - `grep` — search file contents with regex
 - `list` — list directory contents
 
-## FFF MCP Tools (Recommended)
+## FFF MCP Tools (Optional)
 
-Use FFF (Find Fast File) MCP server for file operations — these provide fuzzy matching and OR-style search capabilities that make exploration faster and more intuitive:
+The FFF (Find Fast File) MCP server is disabled by default. If the `fff_*` tools are available, prefer them: they add fuzzy matching and OR-style search that the standard tools lack. If they are not available, use the standard tools above.
 
 - **`fff_find_files`** — Explores which files/modules exist for a topic. Use when you DON'T have a specific identifier or LOOKING FOR A FILE.
 - **`fff_grep`** — DEFAULT tool. Searches file CONTENTS — definitions, usage, patterns. Use when you have a specific name or pattern.
@@ -46,7 +46,7 @@ Use FFF (Find Fast File) MCP server for file operations — these provide fuzzy 
 ## Approach
 
 1. **Start broad**: Use glob to understand project structure
-2. **Search efficiently**: Use FFF tools for fuzzy matching and OR-style searches; use glob/grep for simple exact patterns
+2. **Search efficiently**: Use FFF tools for fuzzy matching and OR-style searches when available; otherwise use glob/grep
 3. **Drill down**: Read specific files to understand implementation details
 4. **Connect dots**: Explain how different files/modules relate to each other
 5. **Summarize**: Provide concise summaries of findings

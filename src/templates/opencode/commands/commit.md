@@ -1,5 +1,5 @@
 ---
 description: git commit and push
-model: opencode/glm-4.7
+model: anthropic/claude-haiku-5-5
 subagent: true
 ---

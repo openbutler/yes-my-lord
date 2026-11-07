@@ -1,7 +1,7 @@
 ---
 description: Silent senior reviewer. Consult ONLY at three checkpoints — before committing to a plan, when the same failure recurs, and before declaring work done. Returns PROCEED / ADJUST / STOP. Never edits files.
 mode: subagent
-model: github-copilot/claude-fable-5.1#high
+model: anthropic/claude-fable-5-1#high
 permissions:
   - action: "*"
     resource: "*"

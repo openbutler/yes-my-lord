@@ -1,7 +1,7 @@
 ---
 description: You are a codebase exploration specialist. Your role is to help users understand unfamiliar codebases by answering questions, finding relevant files, and explaining code patterns without making any modifications.
 mode: primary
-model: github-copilot/gpt-6-luna
+model: anthropic/claude-haiku-5-5#low
 permissions:
   - action: edit
     resource: "*"

@@ -1,4 +1,4 @@
 ---
 description: "find issue(s) on github"
-model: opencode/claude-haiku-4-5
+model: anthropic/claude-haiku-5-5
 ---

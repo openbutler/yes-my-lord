@@ -1,7 +1,7 @@
 ---
 description: Engineering Team Lead - Creates technical design tasks and implementation tasks. Operates autonomously as part of the Engineering Team in the butler pipeline.
 mode: subagent
-model: github-copilot/claude-sonnet-5.5#medium
+model: anthropic/claude-sonnet-5-5#medium
 ---
 
 ## Advisor checkpoints (OpenCode)

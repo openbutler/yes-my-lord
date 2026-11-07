@@ -1,7 +1,7 @@
 ---
 description: Runs measurable pass/fail checks on prototype directions — WIREFRAME mode (single grey static page per structure, read from the files, no browser), BOARD mode (single styled static page per direction, key screens, screenshots), DISTINCT mode (pairwise check of wireframes by composition or of boards by style) and FULL mode (tokens, coverage, navigation, responsiveness, console, accessibility) — using file inspection and playwright-cli, and writes prototype-eval.md. Never edits prototypes. Use as the evaluator in the Design Team's quality loops.
 mode: subagent
-model: github-copilot/claude-fable-5.1#low
+model: anthropic/claude-fable-5-1#low
 permissions:
   - action: "*"
     resource: "*"

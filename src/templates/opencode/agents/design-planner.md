@@ -1,7 +1,7 @@
 ---
 description: Design Team Lead - Creates comprehensive task lists for UI/UX design work including 6-pass methodology, design tokens, build prompts, and prototypes. Operates autonomously as part of the Design Team in the butler pipeline.
 mode: subagent
-model: github-copilot/claude-opus-5.5#high
+model: anthropic/claude-opus-5-5#high
 ---
 
 ## Advisor checkpoints (OpenCode)

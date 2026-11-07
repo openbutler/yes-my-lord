@@ -1,66 +1,33 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "update": "auto",
+  "compaction": {
+    "auto": true,
+    "keep": { "tokens": 50000 },
+    "buffer": "20%",
+  },
+  "warming": {
+    "prompt": "Do not perform any work. Reply with exactly: OK",
+    "interval": "auto",
+    "duration": "2 hours"
+  },
   "experimental": {
     "background_compaction": true,
-    "policies": [
-      { "action": "provider.use", "resource": "*", "effect": "deny" },
-      {
-        "action": "provider.use",
-        "resource": "github-copilot",
-        "effect": "allow",
-      },
-      { "action": "provider.use", "resource": "opencode", "effect": "allow" },
-      {
-        "action": "provider.use",
-        "resource": "opencode-go",
-        "effect": "allow",
-      },
-      // Hard blocks: policies never prompt and override saved approvals
-      {
-        "action": "permission",
-        "resource": "shell:git push *--force *",
-        "effect": "deny",
-      },
-      {
-        "action": "permission",
-        "resource": "shell:git push *-f *",
-        "effect": "deny",
-      },
-      {
-        "action": "permission",
-        "resource": "shell:rm -rf /*",
-        "effect": "deny",
-      },
-      {
-        "action": "permission",
-        "resource": "shell:rm -rf ~*",
-        "effect": "deny",
-      },
-      { "action": "permission", "resource": "shell:mkfs*", "effect": "deny" },
-      {
-        "action": "permission",
-        "resource": "shell:dd *of=/dev/*",
-        "effect": "deny",
-      },
-      {
-        "action": "permission",
-        "resource": "shell:chmod -R 777 *",
-        "effect": "deny",
-      },
-    ],
   },
   "default_agent": "plan",
-  "model": "github-copilot/claude-sonnet-5.5",
+  "model": "anthropic/claude-sonnet-5-5",
   "formatter": {},
   // Loads the yes-my-lord instructions in addition to the project's AGENTS.md
   "instructions": ["{{opencodeInstructionsPath}}"],
   "agents": {
     "title": {
-      "model": "github-copilot/gpt-6-luna",
+      "model": "anthropic/claude-haiku-5-5",
     },
   },
   "plugins": [
+    "opencode-claude-auth@latest",
+    // Sidebar panel: cache, token, cost and context usage per model and subagent. Its TUI part loads automatically from here.
+    "opencode-tui-usage@latest",
     // "opencode-copilot-auth@latest",
     // "./plugin/copilot-force-agent-header",
     // "@pantheon-ai/opencode-warcraft-notifications",
@@ -80,8 +47,10 @@
       },
       "fff": {
         "type": "local",
-        "command": ["fff-mcp"],
-        "disabled": false,
+        "command": [
+          "fff-mcp"
+        ],
+        "disabled": true,
       },
       "context7": {
         "disabled": true,
@@ -92,10 +61,10 @@
         },
       },
       "copilotkit": {
-				"type": "remote",
-				"url": "https://mcp.copilotkit.ai/mcp",
-				"disabled": false
-			},
+        "type": "remote",
+        "url": "https://mcp.copilotkit.ai/mcp",
+        "disabled": true
+      },
       "deepwiki": {
         "type": "remote",
         "url": "https://mcp.deepwiki.com/mcp",
@@ -108,13 +77,21 @@
       },
       "shadcn": {
         "disabled": true,
-        "command": ["npx", "shadcn@latest", "mcp"],
+        "command": [
+          "npx",
+          "shadcn@latest",
+          "mcp"
+        ],
         "type": "local",
       },
       "chrome-devtools": {
         "disabled": true,
         "type": "local",
-        "command": ["npx", "-y", "chrome-devtools-mcp@latest"],
+        "command": [
+          "npx",
+          "-y",
+          "chrome-devtools-mcp@latest"
+        ],
       },
       "mapbox-mcp": {
         "disabled": true,
@@ -124,26 +101,145 @@
       "next-devtools": {
         "disabled": true,
         "type": "local",
-        "command": ["npx", "-y", "next-devtools-mcp@latest"],
-      },
+        "command": [
+          "npx",
+          "-y",
+          "next-devtools-mcp@latest"
+        ],
       },
     },
   },
+  "policies": [
+    { "action": "provider.use", "resource": "*", "effect": "deny" },
+    {
+      "action": "provider.use",
+      "resource": "github-copilot",
+      "effect": "allow",
+    },
+    {
+      "action": "provider.use",
+      "resource": "opencode",
+      "effect": "allow"
+    },
+    {
+      "action": "provider.use",
+      "resource": "opencode-go",
+      "effect": "allow",
+    },
+    {
+      "action": "provider.use",
+      "resource": "anthropic",
+      "effect": "allow",
+    },
+    {
+      "action": "provider.use",
+      "resource": "openrouter",
+      "effect": "allow",
+    },
+    // Hard blocks: policies never prompt and override saved approvals
+    {
+      "action": "tool.use",
+      "resource": "shell:git push *--force *",
+      "effect": "deny",
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:git push *-f *",
+      "effect": "deny",
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -rf /*",
+      "effect": "deny",
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:rm -rf ~*",
+      "effect": "deny",
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:mkfs*",
+      "effect": "deny"
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:dd *of=/dev/*",
+      "effect": "deny",
+    },
+    {
+      "action": "tool.use",
+      "resource": "shell:chmod -R 777 *",
+      "effect": "deny",
+    },
+  ],
   "permissions": [
-    { "action": "webfetch", "resource": "*", "effect": "allow" },
-    { "action": "shell", "resource": "sst deploy", "effect": "deny" },
-    { "action": "shell", "resource": "sst dev", "effect": "deny" },
-    { "action": "shell", "resource": "rm *", "effect": "ask" },
+    {
+      "action": "webfetch",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "sst deploy",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "sst dev",
+      "effect": "deny"
+    },
+    {
+      "action": "shell",
+      "resource": "rm *",
+      "effect": "ask"
+    },
     // Pushing, merging, publishing, and history-destroying commands always need a human decision
-    { "action": "shell", "resource": "git push *", "effect": "ask" },
-    { "action": "shell", "resource": "gh pr merge *", "effect": "ask" },
-    { "action": "shell", "resource": "git reset --hard *", "effect": "ask" },
-    { "action": "shell", "resource": "git clean *", "effect": "ask" },
-    { "action": "shell", "resource": "git branch -D *", "effect": "ask" },
-    { "action": "shell", "resource": "npm publish *", "effect": "ask" },
-    { "action": "shell", "resource": "bun publish *", "effect": "ask" },
-    { "action": "shell", "resource": "sudo *", "effect": "ask" },
-    { "action": "external_directory", "resource": "*", "effect": "allow" },
+    {
+      "action": "shell",
+      "resource": "git push *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "gh pr merge *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git branch -D *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "npm publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "bun publish *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sudo *",
+      "effect": "ask"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "allow"
+    },
   ],
   // NOTE: `blacklist` arrays below are accepted but ignored in OpenCode V2 (no native equivalent).
 }

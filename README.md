@@ -93,6 +93,10 @@ yes-my-lord --edit my-stack
 yes-my-lord --preset my-stack -y -f
 ```
 
+## OpenCode Claude subscription auth
+
+The OpenCode template enables [`opencode-claude-auth@latest`](https://github.com/griffinmartin/opencode-claude-auth). It requires OpenCode 2 and Claude Code installed and authenticated. After installing the template, restart OpenCode, run `/connect`, choose **Anthropic → Import Claude Code subscription**, then use the Anthropic model IDs configured in `.opencode/agents/`. Some design-workflow options explicitly select other providers and require those providers to be connected. If you enable the Context7 MCP server, set `CONTEXT7_API_KEY` in the environment. The plugin is community-maintained; review its README and Anthropic's current subscription terms before using subscription credentials from OpenCode.
+
 ## Adding a new IDE
 
 Just create a folder under `src/templates/<ide-name>/` with feature subdirectories:
