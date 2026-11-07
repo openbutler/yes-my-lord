@@ -11,9 +11,9 @@ The Engineering Team implements the solution and involves the architect only for
 
 There is no Product or Design Team at Level 2.
 
-1. Spawn `engineering-planner` in REQUIREMENTS mode (include `Pipeline level: 2`): "Feature: {feature_name}. The user's idea is: {description}. Write a lightweight `requirements.md`: what to build, acceptance criteria as simple bullets, technical constraints."
-2. **Gate G1** per the gate protocol (view: `card-review` over `requirements.md`). In `manual`/`semi`, wait for the human to approve `requirements.md`.
-3. Continue with Step 1 below (normally no architect), then Steps 4–6.
+1. Spawn `engineering-planner` in REQUIREMENTS + TASKS mode (include `Pipeline level: 2`): "REQUIREMENTS + TASKS. Feature: {feature_name}. The user's idea is: {description}. Write a lightweight `requirements.md`: what to build, acceptance criteria as simple bullets, technical constraints. Then assess whether an architect is needed and, if not, write `engineering-tasks.md` in the same run."
+2. **Gate G1** per the gate protocol (view: `card-review` over `requirements.md`, with the task list below it). In `manual`/`semi`, wait for the human to approve both.
+3. If the planner replied "architect needed", continue with Steps 1 and 2 below. Otherwise skip Steps 1–4 (no second planner spawn and no team review at Level 2: the human just reviewed the plan) and go to Step 5, then Step 6.
 
 ## `implement-only` entry
 
@@ -63,13 +63,13 @@ For each task still [ ] in engineering-tasks.md:
   1. Spawn implementer with the task number (add "Tree unverified: run the full suite as baseline" only for the first task or after a human edit)
   2. Evaluate from the implementer's report: the task's Verify step and the scoped checks (changed-file tests, changed-file format/lint, typecheck). Do not re-run them yourself
   3. Fix loop (max 3 rounds per task): fix failures and re-evaluate; keep the change if the result improved, revert it if the same or worse
-  4. Run code-reviewer (and database-reviewer if schema, migration, or queries changed). Route its findings by severity:
+  4. Run code-reviewer in ADVERSARIAL mode (and database-reviewer if schema, migration, or queries changed). Per-task reviews use the reviewer's own model. On OpenCode, spawn it with `model: github-copilot/gpt-6.1-sol#high` instead (other harnesses: keep its own model) for the batched pass before the final integration task, the final review before G4, and any task that touches auth, secrets, permissions, or a trust boundary. Route its findings by severity:
      - CRITICAL / HIGH: fix round now; the task stays [ ] until they are fixed. Send only these findings: "Fix round. Fix only these findings: {list with file:line}. Skip the baseline; run only the checks for the files you touch." Then re-review only the fix diff
      - MEDIUM: append to `## Open findings` in implementation-scores.md (severity, file:line, finding, source review). No fix round now. If the next task touches the same file, add those findings to its prompt instead
      - LOW: append to `## Open findings` too; never sent to a fix round. They surface at the Final review, where the human accepts or dismisses them
   5. When the task passes, the implementer marks [x] in engineering-tasks.md and adds a progress line to implementation-scores.md. It never commits: changes stay in the working tree for the human
   6. Continue with the next task
-Before the final integration task: if any MEDIUM finding is still open, run ONE batched fix round with all of them (grouped by file, using the same "Fix round." prompt), then a code-reviewer pass on that diff (CRITICAL/HIGH from it → one more fix round). Mark each fixed finding as done in `## Open findings`.
+Before the final integration task: spawn implementer ONCE in Mutation-pass mode ("Mutation pass. Backend files changed since the last pass: {list}. Run the mutator on them, add tests for behavior-revealing survivors, delete dead code, report the mutation score.") and record its score in implementation-scores.md. Per-task runs skip the mutator on purpose. Then, if any MEDIUM finding is still open, run ONE batched fix round with all of them (grouped by file, using the same "Fix round." prompt), then a code-reviewer pass on that diff, ADVERSARIAL, on the stronger model above (CRITICAL/HIGH from it → one more fix round). Mark each fixed finding as done in `## Open findings`.
 The full suite, smoke/e2e tests, build, and drift checks run in the plan's final integration task, after every other task. If any code changes after it passed (review fixes, T-fix tasks from G4), reopen it ([ ]) and run it again before presenting G4.
 ```
 

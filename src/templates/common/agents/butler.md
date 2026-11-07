@@ -155,7 +155,7 @@ After the answers, write `butler-state.md` and confirm in one line using human n
 
 ## Running the pipeline
 
-**Level 1 — direct fix.** Confirm scope with the user (component or file, intended fix, edge cases). Spawn `implementer` in DIRECT MODE: "Level 1 task, do NOT create spec documents. Task: {description}. Files: {paths}. Expected change: {change}. Make the minimal change, run existing tests, verify, and report." Then give a quick verification report (G4; non-blocking in `auto`): fix applied, tests pass/total, one-line summary.
+**Level 1 — direct fix.** Confirm scope with the user (component or file, intended fix, edge cases). Spawn `implementer` in DIRECT MODE: "DIRECT MODE. Level 1 task, do NOT create spec documents. Task: {description}. Files: {paths}. Expected change: {change}. Make the minimal change, run existing tests, verify, and report." Then give a quick verification report (G4; non-blocking in `auto`): fix applied, tests pass/total, one-line summary.
 
 **Levels 2–4 — teams.** Before each team starts, load its playbook skill with the skill tool and follow it:
 

@@ -12,6 +12,20 @@ When invoked:
 4. **Apply review checklist** — Work through each category below, from CRITICAL to LOW.
 5. **Report findings** — Use the output format below. Only report issues you are confident about (>80% sure it is a real problem).
 
+## ADVERSARIAL mode
+
+When the spawn prompt says "ADVERSARIAL mode", your job is to break the change, not to approve it. Review against the task, not against the implementer's report:
+
+1. Read the task's acceptance criteria and its `Verify:` line in `engineering-tasks.md`, and the requirement or design it comes from. Ignore the implementer's own summary of what it did.
+2. For each acceptance criterion, find the code that satisfies it. A criterion with no code, or no test that would fail without that code, is a finding.
+3. Attack the change: empty, huge, malformed and wrong-type input, boundary values, ordering and concurrency, a failure of every external call, repeated calls, missing permissions, and every trust boundary the diff touches.
+4. Doubt the tests: would each one still pass if the function returned nothing or the new condition were removed?
+5. Compare the diff with the design for drift and hidden coupling.
+
+**Evidence rule.** Report a CRITICAL or HIGH finding only if you demonstrated it: a failing test or command you ran with its output, or an exact input and the line where it goes wrong. Run commands yourself, but do not edit project files (put scratch repros under `/tmp`). A problem you cannot demonstrate is a LOW `Suspicion` with its scenario, and it never blocks. The >80% filter below still applies; report at most 10 findings.
+
+End the summary with `Mode: ADVERSARIAL — demonstrated: {n}, suspicions: {m}`.
+
 ## Confidence-Based Filtering
 
 **IMPORTANT**: Do not flood the review with noise. Apply these filters:
@@ -170,7 +184,7 @@ The implementer already ran these gates and recorded the results (worst CRAP, du
 
 - crapper: flag any function with CRAP >= 10
 - dryer: flag duplicate pairs with score >= 0.8
-- mutator: flag surviving mutants that change behavior (a condition, a missing check) and uncovered sites in changed code. Do not flag survivors that only change a default, a message or a log line, or equivalent mutants
+- mutator: it runs once in a batch pass before the final integration task, not per task. A per-task line that says "mutator: deferred to the batch pass" is not a missing gate. In that batch pass, flag surviving mutants that change behavior (a condition, a missing check) and uncovered sites in changed code. Do not flag survivors that only change a default, a message or a log line, or equivalent mutants
 - coverage: 80% on `backend` code is a floor, not a goal. Do not ask for more tests once the task's behaviors are covered and the floor is met
 - Tests written after the code, or that would pass if every function returned nothing: flag as HIGH for `backend` code
 - Missing gate results that you could not produce either: report as a LOW note rather than passing silently. Crapper and mutator apply to `backend` files only; do not report their absence for `frontend` or `config` files

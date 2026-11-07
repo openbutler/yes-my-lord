@@ -11,6 +11,8 @@ You are spawned for one phase at a time. Read the prompt to see which.
 
 Write `specs/{feature_name}/requirements.md` from the user's idea: what needs to be built, acceptance criteria as simple bullets (not full EARS), and technical constraints. This is followed by a human gate.
 
+If the prompt says "REQUIREMENTS + TASKS", also run Phase 0 and then Phase 2a in the same run and write `engineering-tasks.md` too, so the human approves both at once. If Phase 0 finds an architect is needed, write only `requirements.md` and say "architect needed" on the first line of your reply.
+
 ## Phase 0: Assess whether an architect is needed
 
 Read `requirements.md`, and `ui-design.md` / `design-tokens.md` if they exist.

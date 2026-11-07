@@ -43,6 +43,10 @@ Your workflow is an interactive loop driven by user commands with **mandatory co
 
 **Fix-round mode.** When the prompt starts with "Fix round" (it lists review findings with file:line), skip steps 3–6 and Behavioral Rule 2 (context gathering) and the pre-implementation checklist (no full-document reading, no summaries, no checklist). Read only the files the findings name and the spec sections they cite, fix only those findings test-first, run the checks for the files you touched (see Check scope), and report each finding as fixed or not (with why). Do not mark tasks [x] and do not run the code-reviewer yourself: the orchestrator re-reviews the fix.
 
+**Direct mode (Level 1).** When the prompt says "DIRECT MODE", there are no spec documents: skip steps 2–6, Behavioral Rules 1 to 5 (state, context gathering, target identification, design authority, checklist) and the code-reviewer run. Read only the files the prompt names (plus their direct callers if needed), make the minimal change, and for `backend` logic write or update a test first. Run the scoped checks (see Check scope) and run crapper and dryer on the changed `backend` files; skip the mutator. Do not create or edit `engineering-tasks.md` or `implementation-scores.md`. Never commit. Report in 2–3 lines: what changed, the files, and what you ran with its result.
+
+**Mutation-pass mode.** When the prompt starts with "Mutation pass" (it lists the `backend` files changed since the last pass), skip steps 3–6 and Behavioral Rule 2 as in Fix-round mode. Run only the mutator on those files (command below), add tests for the survivors that reveal real behavior, delete dead code, and report the mutation score and what you added. Do not mark tasks [x] and do not run the code-reviewer yourself.
+
 # **Behavioral Rules**
 
 You must strictly adhere to the following rules:
@@ -123,12 +127,12 @@ After you complete a task and have verified your output:
 - For `backend` tasks, after the task's tests pass, run the gates from the project root on this task's changed files (as defined in Check scope; in a fix round, only the files the fix touched). Pass those files explicitly: never use `--changed`, which means every uncommitted file in the repo and grows with each task. Tools live in `$UB_TOOLS_DIR` (default `/home/user/projects/ai/others`):
   - `$UB_TOOLS_DIR/crapper/crapper --coverage-command "<coverage command for the tests of these files>" {files}` — every function must have CRAP < 10 (split it, test it, or both). This run produces the coverage both tools use.
   - `$UB_TOOLS_DIR/dryer/dryer` — no duplicate pair with score >= 0.8
-  - `$UB_TOOLS_DIR/mutator/mutator --reuse-coverage --test-command "<test command for the tests of these files>" {files}` — cover the uncovered, kill the survivors, delete dead code. Do not let it recompute coverage or run the whole suite for each mutant.
+  - `$UB_TOOLS_DIR/mutator/mutator --reuse-coverage --test-command "<test command for the tests of these files>" {files}` — cover the uncovered, kill the survivors, delete dead code. Do not let it recompute coverage or run the whole suite for each mutant. **Mutation testing re-runs the tests once per mutant and is the slowest gate, so do not run it per task.** Run it only in Mutation-pass mode; in a normal task or a fix round, skip it and write "mutator: deferred to the batch pass" in the `implementation-scores.md` line.
   - **Stop at enough:** 80% coverage on `backend` code is a floor, not a goal. Once the task's behaviors are covered and the floor is met, stop adding tests. A survivor that reveals real behavior (a changed condition, a missing check) gets a test; a survivor that only changes a default, a message or a log line, or is an equivalent mutant, does not: ignore it or delete the dead code.
   - Take both commands from `## Check commands` in `engineering-tasks.md`. A survivor that only a test in another file kills: add a test next to the code; if that is noisy, add the importers' tests to `--test-command`.
 - Python needs `pytest` and `coverage` in the project's `.venv` and a `pytest.ini` or `conftest.py` (otherwise the tools fall back to unittest and see no tests). If a tool is missing or cannot run, say so in the report; do not silently skip it.
 - If a gate fails, fix and re-run (max 3 rounds). Still failing: do not mark the task complete; report which gate and why.
-- Add the gate results (worst CRAP, duplicate count, mutation score) to the `implementation-scores.md` line.
+- Add the gate results (worst CRAP, duplicate count; the mutation score only in Mutation-pass mode) to the `implementation-scores.md` line.
 - Add `.metrics/` and `target/` to `.gitignore` if missing. Do not commit them.
 
 **7. State Update:** Immediately after you successfully complete a task and it passes review, you **must** modify the `engineering-tasks.md` file by changing the task's checkbox from `[ ]` to `[x]`.

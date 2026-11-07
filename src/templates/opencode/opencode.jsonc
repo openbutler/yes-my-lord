@@ -24,6 +24,21 @@
       "model": "anthropic/claude-haiku-5-5",
     },
   },
+  // Opus runs the butler. Its real window is 1M, so the 20% buffer would only compact at 800k and every call re-reads
+  // that context. A smaller limit makes compaction start at 200k (250k - 20%). The Copilot entry also sets `input`,
+  // which its catalog entry defines separately.
+  "providers": {
+    "github-copilot": {
+      "models": {
+        "claude-opus-5.5": { "limit": { "context": 250000, "input": 250000, "output": 128000 } },
+      },
+    },
+    "anthropic": {
+      "models": {
+        "claude-opus-5-5": { "limit": { "context": 250000, "output": 128000 } },
+      },
+    },
+  },
   "plugins": [
     "opencode-claude-auth@latest",
     // Sidebar panel: cache, token, cost and context usage per model and subagent. Its TUI part loads automatically from here.
