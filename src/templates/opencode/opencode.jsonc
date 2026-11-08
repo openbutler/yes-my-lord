@@ -23,6 +23,11 @@
     "title": {
       "model": "anthropic/claude-haiku-5-5",
     },
+    // Planning is read-only reasoning and plan sessions are short, so the stronger model costs little. The global
+    // `model` stays Sonnet for build, which runs the long sessions.
+    "plan": {
+      "model": "anthropic/claude-opus-5-5#medium",
+    },
   },
   // Opus runs the butler. Its real window is 1M, so the 20% buffer would only compact at 800k and every call re-reads
   // that context. A smaller limit makes compaction start at 200k (250k - 20%). The Copilot entry also sets `input`,

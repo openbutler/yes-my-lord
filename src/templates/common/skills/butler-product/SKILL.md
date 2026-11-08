@@ -73,9 +73,19 @@ Repeat for every round the planner returns. Count the rounds in `butler-state.md
 Read `specs/{feature_name}/product-team-review.md`:
 
 - **NEEDS_HUMAN** (returned by the planner before the review exists) → Step 2b.
-- **PASS** → run Handoff Check H1 (Level 3–4, only if the scope includes design; one round at Level 3), then Gate G1 (in `manual`/`semi` without the advisor review).
+- **PASS** → run Handoff check H1 (section below; Level 3–4, only if the scope includes design; one round at Level 3), then Gate G1 (in `manual`/`semi` without the advisor review).
 - **RESTART** → spawn the product-planner again with the feedback (max 2 restarts).
 - **ESCALATE** → show the human the issues immediately.
+
+## Handoff check H1 (Levels 3–4)
+
+Run it before Gate G1 when the scope includes design, so the human never sees requirements the designer cannot build from. Critic: `ui-designer`. Reads: `ux-research.md`, `requirements.md` (missing states, error cases, flows). Author who revises: `product-planner`. H1 runs before G1, so approved requirements are never changed silently.
+
+Spawn the critic with: "CRITIQUE mode. Do NOT edit the documents. Feature: {feature_name}. Read: {documents}. Write `specs/{feature_name}/{document}.critique.md` with: Assessment (1–2 sentences); Gaps Found (checklist, each with why it matters); Suggestions; Scores 1–5 for Completeness, Consistency, Clarity, Actionability; Verdict: ACCEPT | REVISE | MAJOR_REVISE."
+
+- `ACCEPT` → continue.
+- `REVISE` → spawn the author in REVISION mode with the critique. **Level 3: one round only**, do not re-critique after the revision. **Level 4: check again (max 2 rounds).**
+- `MAJOR_REVISE`, or (Level 4) not `ACCEPT` after 2 rounds → in `auto` ask the advisor; if it answers `STOP`, ask the human. In `manual`/`semi`, ask the human.
 
 ## Step 4: Gate G1 — Requirements review
 

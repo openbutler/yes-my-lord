@@ -1,5 +1,7 @@
 # Token Sheet
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 A design system rendered as it will actually look: swatches with hex and token names, a type scale set in the real font stack, spacing and radius samples, component variants, and a contrast table. Two uses:
 
 | Use                                                                                 | Input                                                           | Output                                                                                        |

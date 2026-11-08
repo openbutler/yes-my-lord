@@ -16,7 +16,7 @@ If the prompt says "REQUIREMENTS + TASKS", also run Phase 0 and then Phase 2a in
 ## Phase 0: Assess whether an architect is needed
 
 Read `requirements.md`, and `ui-design.md` / `design-tokens.md` if they exist.
-- **Architect needed** when ANY applies: new cloud resources or infrastructure; new technology stack choices; system-wide patterns (event-driven vs REST, monolith vs microservices); new data architecture (new databases, schemas, major migrations); cross-service communication or new integration points. At Pipeline level 4 the architect is always needed.
+- **Architect needed** when ANY applies: new kinds of cloud resources or infrastructure that have no precedent in this repo or in the project the human named as the reference (copying or adapting an existing pattern does not count); new technology stack choices; system-wide patterns (event-driven vs REST, monolith vs microservices); new data architecture (new databases, schemas, major migrations); cross-service communication or new integration points. At Pipeline level 4 the architect is always needed.
 - **Not needed** for: features inside existing components or modules, established libraries, UI that follows existing patterns, simple CRUD on existing models, configuration changes, bug fixes, refactors.
 
 Needed → Phase 1. Not needed → Phase 2a directly.

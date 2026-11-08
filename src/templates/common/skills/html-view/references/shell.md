@@ -1,5 +1,7 @@
 # Shell
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 Base page every view starts from. It provides: a neutral header, a content slot, a footer with the "no persistence" notice, and the export block (button + visible textarea + clipboard fallback).
 
 Copy the whole file, replace `{{...}}` placeholders, and put the view-specific markup inside `<main>` and the view-specific export logic inside `buildExport()`.
@@ -243,8 +245,21 @@ Copy the whole file, replace `{{...}}` placeholders, and put the view-specific m
 
         var ta = document.getElementById("export-text");
         var status = document.getElementById("export-status");
+        var copyBtn = document.getElementById("export-copy");
+        var ready = function () {
+          return true;
+        };
+        var needMsg = "";
 
         function refresh() {
+          var ok = ready();
+          copyBtn.disabled = !ok;
+          if (!ok) {
+            ta.value = "";
+            status.textContent = needMsg;
+            return;
+          }
+          status.textContent = "";
           ta.value = buildExport();
         }
 
@@ -298,6 +313,12 @@ Copy the whole file, replace `{{...}}` placeholders, and put the view-specific m
             buildBody = fn;
             refresh();
           },
+          // Block the export until the human has made a required choice (a gate verdict).
+          requireDecision: function (fn, message) {
+            ready = fn;
+            needMsg = message;
+            refresh();
+          },
         };
       })();
     </script>
@@ -306,6 +327,8 @@ Copy the whole file, replace `{{...}}` placeholders, and put the view-specific m
 ```
 
 ## Hooking in view logic
+
+A view that needs a deliberate choice before it can be exported (every gate verdict) calls `window.__view.requireDecision(fn, message)`: while `fn()` is false the copy button is disabled and the export text is empty.
 
 Templates replace `buildBody()` either by editing it in place or by calling `window.__view.setBody(fn)` from a second inline `<script>` placed after the shell script. The second form keeps the shell unchanged across views.
 

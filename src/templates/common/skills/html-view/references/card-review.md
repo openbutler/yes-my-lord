@@ -1,5 +1,7 @@
 # Card Review
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 For lists the human approves item by item: requirements at G1, the engineering task list before implementation starts, a feature list before a long build. Each item is a card with three verdicts — keep, change, drop — and a comment box that opens when the verdict is not "keep". The export is a gate feedback block the butler applies to the source file.
 
 Build on `shell.md`. This file shows the `<main>` content and `buildBody`.
@@ -20,6 +22,7 @@ Build on `shell.md`. This file shows the `<main>` content and `buildBody`.
 ## Human review
 
 **Verdict:** ADJUST
+**Revision:** 4 (AKS)
 **Reviewed:** 14 items · 11 keep · 2 change · 1 drop
 
 ### Changes
@@ -36,7 +39,7 @@ Build on `shell.md`. This file shows the `<main>` content and `buildBody`.
 Good shape. Reorder so onboarding comes before dashboard.
 ```
 
-Verdict is derived: all keep → `PROCEED`; any change or drop → `ADJUST`; the human can override with the explicit radio at the bottom (`STOP` is always available).
+The verdict is always chosen by the human: three radios at the bottom, none pre-selected, and the export stays disabled until one is chosen (`window.__view.requireDecision`, see `shell.md`). The page shows a suggestion (all keep → `PROCEED`; any change or drop → `ADJUST`) but never applies it, so an untouched page cannot be exported as an approval. `**Revision:**` copies the source file's own revision line (for example `Revision 4`) or its date: a gate report collects several dated review blocks, and each one must say which version it judged.
 
 ## Card markup
 
@@ -141,7 +144,13 @@ For requirements written in EARS, show the EARS sentence as the body and the lin
 ```html
 <script>
   (function () {
+    var REVISION = "{{revision}}"; // from the source file, e.g. "4 (AKS)"
     var cards = document.querySelectorAll(".card[data-id]");
+
+    function checked(name) {
+      var el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : "";
+    }
 
     function sync() {
       var n = { keep: 0, change: 0, drop: 0 };
@@ -153,10 +162,16 @@ For requirements written in EARS, show the EARS sentence as the body and the lin
       ["keep", "change", "drop"].forEach(function (k) {
         document.getElementById("count-" + k).textContent = n[k] + " " + k;
       });
+      document.getElementById("suggested").textContent =
+        "(suggested: " + (n.change || n.drop ? "ADJUST" : "PROCEED") + ")";
       return n;
     }
     document.addEventListener("change", sync);
     sync();
+
+    window.__view.requireDecision(function () {
+      return !!checked("gate");
+    }, "Choose a gate verdict below to enable the export.");
 
     window.__view.setBody(function () {
       var n = sync();
@@ -170,17 +185,13 @@ For requirements written in EARS, show the EARS sentence as the body and the lin
         if (v === "change") changes.push("- **" + id + "** — " + note);
         if (v === "drop") drops.push("- **" + id + "** — " + note);
       });
-      var override = document.querySelector('input[name="gate"]:checked');
-      var verdict = override
-        ? override.value
-        : changes.length || drops.length
-          ? "ADJUST"
-          : "PROCEED";
+      var verdict = checked("gate");
       var general = document.getElementById("general").value.trim();
       var out = [
         "## Human review",
         "",
         "**Verdict:** " + verdict,
+        "**Revision:** " + REVISION,
         "**Reviewed:** " +
           cards.length +
           " items · " +
@@ -208,33 +219,34 @@ For requirements written in EARS, show the EARS sentence as the body and the lin
   <label for="general">General note (ordering, missing items, tone)</label>
   <textarea id="general"></textarea>
   <label
-    >Gate verdict
-    <span class="muted">(auto: PROCEED if all keep, else ADJUST)</span></label
+    >Gate verdict (required)
+    <span class="muted" id="suggested"></span></label
   >
   <div class="verdicts" role="radiogroup" aria-label="Gate verdict">
     <label
       ><input type="radio" name="gate" value="PROCEED" /><span
-        >PROCEED</span
+        >Approve</span
       ></label
     >
     <label
       ><input type="radio" name="gate" value="ADJUST" /><span
-        >ADJUST</span
+        >Request changes</span
       ></label
     >
     <label
-      ><input type="radio" name="gate" value="STOP" /><span>STOP</span></label
+      ><input type="radio" name="gate" value="STOP" /><span>Stop</span></label
     >
   </div>
 </div>
 ```
 
-Leave the gate radios unchecked so the derived verdict applies unless the human deliberately overrides.
+Leave the gate radios unchecked. A verdict is a decision, so it is never defaulted or derived.
 
 ## Ingest
 
 The butler appends the export to the gate report, then:
 
+- No `**Verdict:**` line → not an approval. Treat the text as feedback and ask for the verdict.
 - `PROCEED` → continue.
 - `ADJUST` → re-spawn the owning agent (ux-researcher for requirements, engineering-planner for tasks) with the `### Changes` and `### Dropped` blocks as the only instructions, then re-render this view for a second pass. Max 2 passes before escalating.
 - `STOP` → stop and surface the general note.

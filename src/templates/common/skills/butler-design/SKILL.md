@@ -40,7 +40,7 @@ If the human changes `Formats` mid-run, run `ui-designer` SHARED mode again to r
 | 7   | `ux-to-prompts` ("self-contained build prompts with tokens baked in")                                                                                           | `ui-design.md`, `design-tokens.md`                                                                                      | `build-prompts.md`                                                                                                                           |
 | 8   | `prototype-builder` in **FULL mode** for the chosen direction only                                                                                              | `build-prompts.md`, chosen `board.html`                                                                                 | `prototype/{feature_name}/direction-{x}/` (screens, states, shared)                                                                          |
 
-**After step 6:** with `Views: html` and autonomy `manual`/`semi`, render `html-view` (`token-sheet`) → `specs/{feature_name}/views/design-tokens.html` from `design-tokens.md`, give the path in one line (`🎨 Design system — open \`specs/{feature_name}/views/design-tokens.html\`, adjust colours if you like, paste the export here.`) and ask with the question tool: looks right / adjust / stop. This is a quick confirmation, not a gate: skip it in `auto`(note the contrast table result in the gate report instead). A pasted export goes to`gates/design-tokens.md`; ADJUST → `design-system`REVISION with`### Token changes`and`### Notes` (max 2 passes). Failing contrast rows must be fixed before the sheet is shown. Then run Handoff Check H2 (only if the scope includes architecture or implementation) before building the full prototype.
+**After step 6:** with `Views: html` and autonomy `manual`/`semi`, render `html-view` (`token-sheet`) → `specs/{feature_name}/views/design-tokens.html` from `design-tokens.md`, give the path in one line (`🎨 Design system — open \`specs/{feature_name}/views/design-tokens.html\`, adjust colours if you like, paste the export here.`) and ask with the question tool: looks right / adjust / stop. This is a quick confirmation, not a gate: skip it in `auto`(note the contrast table result in the gate report instead). A pasted export goes to`gates/design-tokens.md`; ADJUST → `design-system`REVISION with`### Token changes`and`### Notes` (max 2 passes). Failing contrast rows must be fixed before the sheet is shown. Then run Handoff check H2 (section at the end of this skill; only if the scope includes architecture or implementation) before building the full prototype.
 
 ### Design models (one direction per model)
 
@@ -235,3 +235,13 @@ With `Views: html`, render first: `html-view` (`card-review`) → `specs/{featur
 - **switch direction** ("build B instead") → update `prototype-choice.md` (chosen by: human, reversed at G2), then redo steps 5–11 for the new direction.
 
 Update `specs/index.md`: status 🟡 In Progress, phase Design.
+
+## Handoff check H2 (Levels 3–4)
+
+Run it after `design-system`, when the scope includes architecture or implementation, before building the full prototype. Critic: `architect`. Reads: `ui-design.md`, `design-tokens.md` (buildable? detailed enough?). Author who revises: `ui-designer` or `design-system`.
+
+Spawn the critic with: "CRITIQUE mode. Do NOT edit the documents. Feature: {feature_name}. Read: {documents}. Write `specs/{feature_name}/{document}.critique.md` with: Assessment (1–2 sentences); Gaps Found (checklist, each with why it matters); Suggestions; Scores 1–5 for Completeness, Consistency, Clarity, Actionability; Verdict: ACCEPT | REVISE | MAJOR_REVISE."
+
+- `ACCEPT` → continue.
+- `REVISE` → spawn the author in REVISION mode with the critique. **Level 3: one round only**, do not re-critique after the revision. **Level 4: check again (max 2 rounds).**
+- `MAJOR_REVISE`, or (Level 4) not `ACCEPT` after 2 rounds → in `auto` ask the advisor; if it answers `STOP`, ask the human. In `manual`/`semi`, ask the human.

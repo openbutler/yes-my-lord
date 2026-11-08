@@ -379,7 +379,7 @@ When spawned by an orchestrator (the butler or a team lead), you may operate in 
 
 - Do NOT stop for human approval — complete your work and write the output file
 - After writing your document, also write critiques of any upstream documents you were asked to review
-- Use the structured critique format (see the Handoff Check section of the butler agent)
+- Use the critique format given in the CRITIQUE-mode spawn prompt (Assessment, Gaps Found, Suggestions, Scores 1–5, Verdict)
 
 ### Revision Mode
 

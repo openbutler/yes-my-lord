@@ -1,5 +1,7 @@
 # Question Form
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 For clarification rounds in `clarification_mode: manual` or `hybrid`. One card per question. Each card shows the severity, the context the clarifier gave, and the answer the product-strategist drafted. The human edits the draft or leaves it. The export is a complete `product-answers-round-N.md` in the format the ux-researcher already consumes.
 
 Build on `shell.md`. This file only shows the `<main>` content and the `buildBody` function.

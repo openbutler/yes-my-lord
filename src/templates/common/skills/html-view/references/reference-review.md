@@ -1,5 +1,7 @@
 # Reference Review
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 For `manual` autonomy, before the direction briefs are written: the human sees the visual references the scout gathered, keeps or drops each, and adds their own. Cards, not prose: a reference is judged by looking at it.
 
 Build on `shell.md` and the card pattern in `card-review.md` (verdict radios, comment shown on drop). This file shows what differs.

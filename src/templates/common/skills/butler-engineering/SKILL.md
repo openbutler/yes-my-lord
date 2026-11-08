@@ -23,7 +23,7 @@ Verify `engineering-tasks.md` (and its design inputs) exist and are approved, th
 
 Spawn `engineering-planner` (include `Pipeline level: {N}`): "Feature: {feature_name}. Read requirements.md, ui-design.md and design-tokens.md when they exist. Run your Phase 0 assessment: is an architect needed? Then write technical-design-tasks.md (architect needed) or engineering-tasks.md (not needed)."
 
-The planner decides using these criteria, which it holds itself: **architect needed** for new cloud resources or infrastructure, new technology stack choices, system-wide patterns, new data architecture, or cross-service integration points; **not needed** for features inside existing components, established libraries, UI that follows existing patterns, simple CRUD on existing models, configuration, bug fixes, and refactors. At Level 4 the architect is always invoked.
+The planner decides using these criteria, which it holds itself: **architect needed** for new kinds of cloud resources or infrastructure with no precedent in the repo or in the reference project the human named (copying or adapting an existing pattern does not count), new technology stack choices, system-wide patterns, new data architecture, or cross-service integration points; **not needed** for features inside existing components, established libraries, UI that follows existing patterns, simple CRUD on existing models, configuration, bug fixes, and refactors. At Level 4 the architect is always invoked.
 
 If no architect is needed, skip to Step 4.
 

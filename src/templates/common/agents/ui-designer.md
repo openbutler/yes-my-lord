@@ -446,7 +446,7 @@ When spawned by an orchestrator (the butler or a team lead), you may operate in 
   - **VISUAL mode** ("write the Visual Specifications for the chosen direction"): read `prototype-choice.md`, the chosen `direction.md` and `board.html`, keep passes 1–6 untouched, and append `## Visual Specifications` for that direction only.
   - No mode given → do everything in one go (passes, candidates, visual specs), as when run outside the pipeline.
 - After writing your document, also write critiques of any upstream documents you were asked to review
-- Use the structured critique format (see the Handoff Check section of the butler agent)
+- Use the critique format given in the CRITIQUE-mode spawn prompt (Assessment, Gaps Found, Suggestions, Scores 1–5, Verdict)
 
 ### Revision Mode
 

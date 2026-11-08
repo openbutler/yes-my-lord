@@ -1,5 +1,7 @@
 # Option Compare
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 Side-by-side comparison when the human picks one of 2–5 options: concept directions during ideation, wireframe structures at G2s, style directions at G2a, architecture options at G3. Each option gets a column with the same row structure so the human compares like with like. The advisor's recommendation is pre-selected. The export writes a `*-choice.md` file.
 
 Build on `shell.md`. This file shows the `<main>` content and `buildBody`.

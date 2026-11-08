@@ -1,5 +1,7 @@
 # Diff Review
 
+> **Wiring only.** The HTML and CSS below show the controls and the export. For appearance, imitate the closest page in `../examples/` (see `../examples/INDEX.md`); never ship this skeleton's plain styling.
+
 For G4. The human reads the change set with the code-reviewer's findings pinned in the margin next to the lines they refer to, and accepts or dismisses each finding. The export becomes the human section of `gates/g4.md` and the list of findings the implementer must still fix.
 
 Build on `shell.md`. This file shows the `<main>` content and `buildBody`.
@@ -40,7 +42,7 @@ Keep the diff to what a human will actually read: collapse files with no finding
 Ship after R-1 and R-3.
 ```
 
-Verdict derives: any accepted HIGH or any human-added finding → `ADJUST`; otherwise `PROCEED`; explicit override available.
+The verdict is chosen by the human, never derived: the page suggests `ADJUST` when a HIGH is accepted or a finding was added, otherwise `PROCEED`, but the export stays disabled until one of the three gate radios is chosen (`window.__view.requireDecision`, as in `card-review.md`). Add `**Revision:**` with the base commit or the date of the diff so the gate report can tell reviews apart.
 
 ## Layout
 
@@ -254,7 +256,16 @@ document.getElementById("add-btn").addEventListener("click", function () {
       var el = document.getElementById(id);
       return el ? el.value.trim() : "";
     }
+    var BASE = "{{base_commit}}"; // the Base commit from butler-state.md, or the diff date
     var findings = document.querySelectorAll(".finding[data-id]");
+
+    function checked(name) {
+      var el = document.querySelector('input[name="' + name + '"]:checked');
+      return el ? el.value : "";
+    }
+    window.__view.requireDecision(function () {
+      return !!checked("gate");
+    }, "Choose a gate verdict below to enable the export.");
 
     document.addEventListener("change", function () {
       findings.forEach(function (f) {
@@ -262,6 +273,11 @@ document.getElementById("add-btn").addEventListener("click", function () {
           ? "accepted"
           : "dismissed";
       });
+      var hint = document.getElementById("suggested");
+      if (hint) {
+        var high = document.querySelectorAll('.finding[data-state="accepted"][data-sev="HIGH"]').length;
+        hint.textContent = "(suggested: " + (high || added.length ? "ADJUST" : "PROCEED") + ")";
+      }
     });
 
     window.__view.setBody(function () {
@@ -291,17 +307,13 @@ document.getElementById("add-btn").addEventListener("click", function () {
       var add = added.map(function (a) {
         return "- **" + a.id + "** [" + a.sev + "] `" + a.loc + "` — " + a.msg;
       });
-      var override = document.querySelector('input[name="gate"]:checked');
-      var verdict = override
-        ? override.value
-        : highAccepted || add.length
-          ? "ADJUST"
-          : "PROCEED";
+      var verdict = checked("gate"); // required: see requireDecision
       var general = val("general");
       var out = [
         "## Human review",
         "",
         "**Verdict:** " + verdict,
+        "**Revision:** " + BASE,
         "**Findings:** " +
           (findings.length + add.length) +
           " total · " +

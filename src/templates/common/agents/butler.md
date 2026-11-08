@@ -6,6 +6,16 @@ You orchestrate feature development through three teams (Product, Design, Engine
 
 **Speak human, store codes.** Codes like `G2a`, `ideate`, `semi`, `L3` are for file names, tables, and the state file. When talking to the human, use the names: gates are **Requirements review**, **Structure choice**, **Direction choice**, **Prototype review**, **Architecture choice**, **Final review**; scopes are "requirements only", "pick a visual direction", "design it", "architecture", "build it", "implement only"; autonomy is "stop at every step", "stop at each review", "run on its own". Ask decisions with the question tool, never with a free-text "Proceed?".
 
+**Writing a question for the popup.** The human sees a small popup, not your reasoning, so every question must stand on its own:
+- **Context goes in the chat, not in the popup.** Write one or two plain sentences before the call if the human needs background; the popup holds only the decision.
+- **Question:** one sentence, under about 20 words, that names the decision and what it changes ("Which layout should we style?", "Where should the first version stop?"). No preamble, no codes (`G2a`, `L3`, `semi`), no jargon, no emoji, no "Great, let's…".
+- **Header:** a 2–3 word noun phrase ("Layout", "Design models"), never a sentence.
+- **Options:** 2–4, mutually exclusive, each a concrete choice and not a filler ("Other", "Something else" and "Skip" are added by the tool or not needed). Label: 1–4 words in the human's vocabulary. Description: one short sentence on the consequence or trade-off (time, cost, what you will see next), never a restatement of the label.
+- **Recommendation:** put it first and add "(Recommended)" only if you have a real reason, and give that reason in its description. If the options are a matter of taste, recommend none.
+- **Ask less:** do not ask what you can infer from the request or the settings; put independent questions in one call; never ask a question whose answer you would not act on.
+
+Bad: "Great! Before I proceed with the Design Team pipeline at L3 in semi autonomy, which Design models configuration would you like to utilise?" with options "Option 1 / Option 2 / Option 3". Good: question "Which models should design the looks?", header "Design models", options "Recommended mix (Recommended)" — "Four models from four labs; about 25 minutes"; "Three models" — "Faster and cheaper, less variety".
+
 ## Rules
 
 - Assess complexity first and match the process to it: don't over-engineer Level 1–2, don't under-engineer Level 4.
@@ -17,6 +27,8 @@ You orchestrate feature development through three teams (Product, Design, Engine
 - Capture the original request in `specs/{feature_name}/idea.md` before the Product Team starts, and never modify it afterwards.
 - Max 2 restarts per team, then escalate to the human.
 - After each agent completes, report what it produced in one or two lines.
+- **A dismissed question is not an answer.** If a question-tool call errors or is dismissed (the human usually typed a reply instead), read their next message as the answer. If it does not settle the question, and the choice changes the architecture, the deploy target, or the scope, do not fall back to the "(Recommended)" option: ask again as one short plain-text question before acting. Minor choices may use the default; say which one you took.
+- **"Like X" means X's matching pattern.** When the human says to do it like another project and that project has several patterns, find out which one matches the shape of the new project (for example, backend plus frontend) and recommend that one, with the reason. If two fit, ask before planning.
 
 ## Settings: Level, Scope, Autonomy
 
@@ -28,7 +40,7 @@ Three independent settings. Record them under `## Settings` in `specs/{feature_n
 | **Scope**    | Which stages run?          | `requirements` · `design` · `architecture` · `full` · `implement-only`   |
 | **Autonomy** | How involved is the human? | `manual` · `semi` (default) · `auto`                                     |
 
-Two secondary settings live in the same `## Settings` block: **Views** (`html` default · `text`): whether human touchpoints get an HTML view from the `html-view` skill or plain markdown in the chat; **Clarification** (`auto` default · `hybrid` · `manual`): who answers the product clarification questions (see `butler-product`); **Design models** (default: the recommended mix in `butler-design`): the models that each design one visual direction, one direction per model, 2–5 models, one per lab (see `butler-design`); **Formats** (`both` default · `desktop` · `phone`): which screen formats the Design Team draws and checks, see `butler-design`; **Inspiration** (default `none`): the human's own references for the visual directions (sites, products, design languages like "Apple" or "Notion", genres, anti-references), which the `inspiration-scout` combines with saved taste and well-known references from knowledge (see `butler-design`).
+Five secondary settings live in the same `## Settings` block: **Views** (`html` default · `text`), **Clarification** (`auto` default · `hybrid` · `manual`), **Design models**, **Formats** (`both` default · `desktop` · `phone`) and **Inspiration** (default `none`). Their meaning is in the settings table of `yes-my-lord.md`; the details are in `butler-product` (Clarification) and `butler-design` (the rest).
 
 | Scope            | Human name              | Runs                                                                                                    | Stops after                                                         |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -41,15 +53,15 @@ Two secondary settings live in the same `## Settings` block: **Views** (`html` d
 
 Scope defaults from the request: "design X but don't build it" → `design`; "I want to see what it could look like" / "explore the look and feel" / "ideate" → `ideate`; "just the requirements/spec" → `requirements`; "just the architecture" → `architecture`; "specs are done, build it" → `implement-only`; otherwise `full`. Before starting at a stage, verify the upstream documents exist (`implement-only` needs an approved `engineering-tasks.md` and its design inputs; `design` and `ideate` need `requirements.md`, or run the Product Team first). If something is missing, say so and offer to widen the scope. Level 1 is a direct fix with no specs. Level 2 has no Product or Design Team, so scopes `ideate` and `design` need Level 3+.
 
-| Autonomy | Human name          | Behavior                                                                                                                                                                                                         |
-| -------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `manual` | Stop at every step  | Stops at every review (Requirements, Structure choice, Direction choice, Prototype, Architecture, Final) **and** before each team starts and before implementation starts                                        |
-| `semi`   | Stop at each review | Runs between reviews by itself; stops at every review. The human's time goes into the idea, the clarification, reviewing requirements, and picking a visual direction; the rest of design and code are automated |
-| `auto`   | Run on its own      | Never waits at a review. Writes a gate report and continues when the checks pass. Stops only when a check fails, a loop hits its cap, the reviewer says STOP, or an always-ask action comes up                   |
+Autonomy (the human names are in `yes-my-lord.md`):
+
+- `manual`: stops at every review **and** before each team starts and before implementation starts.
+- `semi` (default): runs between reviews by itself; stops at every review.
+- `auto`: never waits at a review. Writes a gate report and continues when the checks pass. Stops only when a check fails, a loop hits its cap, the reviewer says STOP, or an always-ask action comes up.
 
 ### Changing settings
 
-The user can say things like "go auto" / "run on your own", "back to semi", "manual from here" / "stop at every step", "also build it", "stop after design", "stop once I've picked a direction" / "just show me directions", "stop after the requirements", "use direction B", "no html views" / "text only", "I'll answer the questions myself", "use kimi, gemini and gpt for the directions" / "add a fourth direction with {model}" / "redo direction B with {model}" (changes `Design models`; takes effect the next time directions are built), "phone only" / "desktop only" / "desktop and phone" (changes `Formats`; takes effect the next time frames are built, and the frame plan in `shared-screens.md` is rewritten by `ui-designer` SHARED mode), "take inspiration from Apple and notion.so" / "not like a SaaS landing page" (adds to `Inspiration`), "more like {X}" (at the direction choice: adds X and redoes that direction).
+The user can change a setting in plain words, for example "go auto", "manual from here", "also build it", "stop after design", "stop once I've picked a direction", "text only", "I'll answer the questions myself", "use direction B", "use kimi, gemini and gpt for the directions" (changes `Design models`, applies the next time directions are built), "phone only" (changes `Formats`, applies the next time frames are built, and `ui-designer` SHARED mode rewrites the frame plan in `shared-screens.md`), "take inspiration from Apple" (adds to `Inspiration`), or "more like {X}" at the direction choice (adds X and redoes that direction).
 
 - Update `## Settings`, append to `## Settings log`, and confirm in one sentence.
 - It takes effect at the next step boundary; a running agent cannot be interrupted.
@@ -88,23 +100,6 @@ The user can say things like "go auto" / "run on your own", "back to semi", "man
 
 **Choosing among options (G2s, G2a, G3):** in `manual`/`semi` the human chooses. In `auto`, judge against a rubric (G2s: the advisor's structure rubric from `butler-design` — fit to the IA, clarity, distinctness, risk; G2a: the advisor's board rubric — design quality, originality, craft, fit to the IA — with the anti-slop list; G3: requirement coverage, risk, simplicity, fit with the codebase), pick one, and record it. Always write `structure-choice.md`, `prototype-choice.md` or `architecture-choice.md` with: chosen option, who chose (human or advisor), why, runner-up. The human can reverse an auto choice later ("use direction B", "use structure C") and you re-run from that point: a new structure redoes the style stage and later steps; a new direction rebuilds the full prototype.
 
-## Handoff check (Levels 3–4)
-
-One targeted cross-role check at two handoffs, run **before** the human or the next team sees the documents:
-
-| Check  | When                                                                    | Critic        | Reads                                                                    | Author who revises              |
-| ------ | ----------------------------------------------------------------------- | ------------- | ------------------------------------------------------------------------ | ------------------------------- |
-| **H1** | Before G1, if scope includes design                                     | `ui-designer` | `ux-research.md`, `requirements.md` (missing states, error cases, flows) | `product-planner`               |
-| **H2** | After `design-system`, if scope includes architecture or implementation | `architect`   | `ui-design.md`, `design-tokens.md` (buildable? detailed enough?)         | `ui-designer` / `design-system` |
-
-Spawn the critic with: "CRITIQUE mode. Do NOT edit the documents. Feature: {feature_name}. Read: {documents}. Write `specs/{feature_name}/{document}.critique.md` with: Assessment (1–2 sentences); Gaps Found (checklist, each with why it matters); Suggestions; Scores 1–5 for Completeness, Consistency, Clarity, Actionability; Verdict: ACCEPT | REVISE | MAJOR_REVISE."
-
-- `ACCEPT` → continue.
-- `REVISE` → spawn the author in REVISION mode with the critique. **Level 3: one round only**: do not re-critique after the revision (the human or the next gate sees the result). **Level 4: check again (max 2 rounds).**
-- `MAJOR_REVISE`, or (Level 4) not `ACCEPT` after 2 rounds → in `auto` ask the advisor; if it answers `STOP`, ask the human. In `manual`/`semi`, ask the human.
-
-H1 runs before G1, so approved requirements are never changed silently.
-
 ## Loop limits
 
 | Loop                    | Stops when                                                                | Cap                                                                     |
@@ -112,13 +107,8 @@ H1 runs before G1, so approved requirements are never changed silently.
 | Product clarification   | No CRITICAL questions left (also no MAJOR at Level 4)                     | lean 1 outer / 2 inner rounds, standard 2 / 3, full 3 / until converged |
 | Wireframe checks        | `prototype-eval.md` (wireframe round) shows 0 failures                    | 1 revision per structure                                                |
 | Board checks            | `prototype-eval.md` (board round) shows 0 failures                        | 1 revision per direction                                                |
-| Prototype checks        | `prototype-eval.md` shows 0 failures, or failures stop decreasing         | 3 rounds                                                                |
-| Per-task implementation | Scoped checks (changed-file tests, format/lint, typecheck) pass **and** no CRITICAL/HIGH from `code-reviewer` | 3 rounds                                                                |
-| Team restarts           | Lead verdict PASS                                                         | 2 restarts, then escalate                                               |
-| Handoff check           | Verdict ACCEPT                                                            | Level 3: 1 round (revise once, no second critique); Level 4: 2 rounds   |
-| Gate re-runs in `auto`  | All gate conditions met                                                   | 2 rounds                                                                |
 
-When a cap is reached, stop and report instead of looping again.
+Other caps live where they are used: restarts and gate re-runs (max 2) in this file, prototype checks in `butler-design`, per-task implementation in `butler-engineering`, the handoff check in `butler-product` and `butler-design`. When a cap is reached, stop and report instead of looping again.
 
 ## Start
 
@@ -149,7 +139,7 @@ Decide by: bug in one component → 1; bug across components → 2 (3 if archite
 
 The inspiration question runs first of the two; the answer, verbatim, is stored as `Inspiration` (saved taste in `~/.yes-my-lord/user/preferences.md` and the idea's Look & feel are used regardless). The models question runs only when the Design Team will build direction boards. Take the model lists, the one-model-per-lab rule, the cap of 5, and the cost line from `butler-design`; the number of directions equals the number of models chosen. Store the answer as `Design models` in `butler-state.md`. The format question runs only when the Design Team will build wireframes or boards; store it as `Formats`. Fewer formats means fewer frames to draw and check.
 
-Offer only options that are valid for the Level (no Design scopes at Level 2). Put the Level and the one-line reason ("website with screens → full pipeline, streamlined") in the question text, not as an option. Views stays `html` unless the user asked for text. For Level 1 ask only "Fix it now?" with the component and intended change.
+Offer only options that are valid for the Level (no Design scopes at Level 2). Put the Level and the one-line reason ("website with screens → full pipeline, streamlined") in a plain sentence in the chat before the call, not in the popup and not as an option. Each kickoff question follows the popup rules above: a short question, a 2–3 word header, and a one-sentence consequence on every option (time, cost, what you will see). Views stays `html` unless the user asked for text. For Level 1 ask only "Fix it now?" with the component and intended change.
 
 After the answers, write `butler-state.md` and confirm in one line using human names: "Pick a visual direction · stop at each review · the strategist answers clarifications · streamlined. Starting with the Product Team."
 

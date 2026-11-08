@@ -35,6 +35,16 @@ OpenCode opens a workspace `.html` file in place when the user clicks its link i
 
 Design for the most restrictive case, the web iframe. Every constraint below follows from it.
 
+## Look and feel
+
+A view that looks like its markdown is a failed view. Humans stop reading past about a hundred lines of markdown; a page they will actually read has structure they can scan.
+
+1. **Start from an example, not from a blank page.** `examples/INDEX.md` maps each touchpoint to a finished page (from Thariq Shihipar's html-effectiveness gallery, Apache-2.0). Read the closest one in full, then rebuild it with the real content. Copy its palette, type, spacing, cards, chips and tables. Do not use the HTML skeletons in `references/` for appearance: they only show the wiring.
+2. **Never show markdown source as the page.** No `<pre>` or `<textarea>` holding the document. Headings become sections, tables become `<table>`, lists become lists or cards, severities and statuses become chips, long parts become `<details>`, flows become inline SVG (not a mermaid fence).
+3. **Decision first.** The top of the page says what the human must decide and shows the summary that lets them decide; detail follows.
+4. **Proportion.** A view stays under about 150 KB. For a diff show the changed hunks with a few lines of context, collapse lockfiles and generated files, and link long documents rather than pasting them.
+5. **Check it.** Before presenting, run `node scripts/check-view.mjs specs/{feature}/views/{name}.html` (path relative to this skill). On FAIL, fix what it names and run it once more; if it still fails, say so in the one-line message.
+
 ## Rules
 
 1. **One file, fully self-contained.** Inline all CSS and JS. No `<link>`, no external `<script src>`, no relative `<img src>` or `<iframe src>`, no web fonts. Inline SVG and data URIs are fine. A view that needs a second file is broken on the web.
@@ -43,7 +53,7 @@ Design for the most restrictive case, the web iframe. Every constraint below fol
 4. **Export is the only output.** Every view ends with an export button that produces markdown. The user copies it and pastes it into the chat. Nothing else leaves the page.
 5. **Clipboard has a fallback.** `navigator.clipboard.writeText` is often blocked in the iframe. On failure, fall back to selecting a visible `<textarea>` and `document.execCommand("copy")`. Always show the textarea with the export text so the user can select it by hand.
 6. **Export starts with a marker line.** First line of every export is `<!-- → specs/{feature}/{target-file}.md -->`. The ingesting agent uses it to know where the body goes.
-7. **Neutral chrome.** The view's own styling must not compete with content it is judging. When comparing prototype directions, the comparison page is grayscale system-font; only the directions have color.
+7. **Neutral chrome when judging visuals.** When the page compares prototype directions or wireframes (G2s, G2a), its own styling stays grayscale and system-font so only the previews have color. Every other view follows the examples.
 8. **Pre-fill with the agent's draft.** Fields are never empty. The strategist's drafted answer, the advisor's recommended option, and the planner's default scope are already filled in. The human edits or confirms.
 9. **Keyboard reachable.** Every control is a native `<button>`, `<input>`, `<select>`, or `<textarea>` with a visible label. Tab order follows reading order.
 10. **Disposable.** Views are regenerated from markdown each time. Never edit a view by hand to fix content; fix the markdown and re-render.
@@ -76,14 +86,17 @@ When the user pastes text:
 
 - **Starts with a marker line** → strip the marker, write the body verbatim to the file it names, then continue the playbook from that file. Do not rewrite or "clean up" the user's text.
 - **No marker** → treat as free-text gate feedback. Record it in the gate report under `## Human feedback` and apply it.
+- **No `**Verdict:**` line on a gate export** → not an approval. Treat it as feedback and ask for the verdict. A gate verdict is never defaulted.
 - **Partial export** (some fields untouched) → the view emits untouched fields with their pre-filled default and the suffix `(default)`. Accept them as decisions.
 
 ## Templates
 
-Each reference file contains a complete working example plus the parts that vary.
+Each reference file defines the wiring of one kind of view: its inputs, its export format, and its controls. Appearance comes from `examples/` (see "Look and feel"); where a reference's CSS differs from an example, the example wins.
 
 | File                             | Use for                                                                                                                                                                                                  |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `examples/INDEX.md` | Finished example pages to imitate for appearance, one per touchpoint. Read this before building any view. |
+| `scripts/check-view.mjs` | Hard checks on a finished view (no markdown in `<pre>`, real styling, self-contained, export present, size). |
 | `references/shell.md`            | Base page shell, footer, export button, clipboard fallback. Start here for every view.                                                                                                                   |
 | `references/question-form.md`    | Clarification rounds. One card per question: severity, context, drafted answer, editable.                                                                                                                |
 | `references/option-compare.md`   | Side-by-side options: concept directions, prototype directions, architecture options. Pick one, add a note.                                                                                              |
