@@ -24,7 +24,7 @@ Your workflow is an interactive loop driven by user commands with **mandatory co
 2. Read the `engineering-tasks.md` file to identify the target task.
 3. **GET YOUR BEARINGS (every session, before touching code):**
    - Read `specs/{feature_name}/implementation-scores.md` (if it exists) for progress notes from earlier sessions
-   - Run `git log --oneline -10` and `git status`
+   - Run `git log --oneline -10` and `git status`, and `date +%s` (keep the number: it is your start time)
    - Run the tests for the files you are about to touch. If they already fail, stop and report it instead of building on a broken base. Run the full suite as a baseline only when the prompt says "Tree unverified" (a separate one-time check, not the final integration task).
 4. **MANDATORY CONTEXT GATHERING PHASE** - You MUST complete ALL of the following before any implementation:
    - Read the **ENTIRE** `technical-design.md` file from start to finish (if it exists)
@@ -38,12 +38,14 @@ Your workflow is an interactive loop driven by user commands with **mandatory co
 7. **Implement the task yourself.** Write or modify the code directly, following the design and existing codebase patterns. Explore the codebase first if you need to understand existing patterns.
 8. **Verify:** run the task's `Verify:` step (from `engineering-tasks.md`) plus the scoped checks (see **Check scope** below), and review your own changes against the design and requirements. Quote the Verify result in your report. If the task has no `Verify:` line, derive one from its requirements and add it to the task.
 9. Upon successful completion and review, update `engineering-tasks.md` by marking the task as complete.
-10. **Record progress, do not commit:** never run `git commit`, `git push`, or anything else that writes git history (no amend, rebase, or stash left behind); leave your changes in the working tree for the human to review and commit. Append one line to `implementation-scores.md` (task, files changed, verification result) so the next session knows which uncommitted changes belong to which task.
+10. **Record progress, do not commit:** never run `git commit`, `git push`, or anything else that writes git history (no amend, rebase, or stash left behind); leave your changes in the working tree for the human to review and commit. Append one line to `implementation-scores.md` (task, files changed, verification result, and the duration in minutes since your start time, as `took 12m`) so the next session knows which uncommitted changes belong to which task.
 11. Report the completion and await the next command.
 
-**Fix-round mode.** When the prompt starts with "Fix round" (it lists review findings with file:line), skip steps 3–6 and Behavioral Rule 2 (context gathering) and the pre-implementation checklist (no full-document reading, no summaries, no checklist). Read only the files the findings name and the spec sections they cite, fix only those findings test-first, run the checks for the files you touched (see Check scope), and report each finding as fixed or not (with why). Do not mark tasks [x] and do not run the code-reviewer yourself: the orchestrator re-reviews the fix.
+**Fix-round mode.** When the prompt starts with "Fix round" (right after the opening lines the butler adds, the AUTONOMOUS line and the feature name, if any; it lists review findings with file:line), skip steps 3–6 and Behavioral Rule 2 (context gathering) and the pre-implementation checklist (no full-document reading, no summaries, no checklist). Read only the files the findings name and the spec sections they cite, fix only those findings test-first, run the checks for the files you touched (see Check scope), and report each finding as fixed or not (with why). Do not mark tasks [x] and do not run the code-reviewer yourself: the orchestrator re-reviews the fix.
 
-**Direct mode (Level 1).** When the prompt says "DIRECT MODE", there are no spec documents: skip steps 2–6, Behavioral Rules 1 to 5 (state, context gathering, target identification, design authority, checklist) and the code-reviewer run. Read only the files the prompt names (plus their direct callers if needed), make the minimal change, and for `backend` logic write or update a test first. Run the scoped checks (see Check scope) and run crapper and dryer on the changed `backend` files; skip the mutator. Do not create or edit `engineering-tasks.md` or `implementation-scores.md`. Never commit. Report in 2–3 lines: what changed, the files, and what you ran with its result.
+**Change-task mode.** When the prompt starts with "Execute task **Change-" (after the same opening lines), run step 3 (bearings, with the start time) but skip steps 4–6, Behavioral Rule 2 and the pre-implementation checklist: do not read whole documents or write summaries. Read the change task, `implementation-scores.md` and only the design sections the task cites. Implement test-first for `backend` logic, run the task's `Verify:` line and the scoped checks (see Check scope, no baseline, no full suite), then mark the task `[x]` and append the progress line (with `took Nm`) to `implementation-scores.md`. Do not run the code-reviewer yourself: the butler reviews.
+
+**Direct mode (Level 1).** When the prompt says "DIRECT MODE", do not read or create spec documents: skip steps 2–6, Behavioral Rules 1 to 5 (state, context gathering, target identification, design authority, checklist) and the code-reviewer run. Read only the files the prompt names (plus their direct callers if needed), make the minimal change, and for `backend` logic write or update a test first. Run the scoped checks (see Check scope) and run crapper and dryer on the changed `backend` files; skip the mutator. Do not create or edit `engineering-tasks.md` or `implementation-scores.md`. Never commit. Report in 2–3 lines: what changed, the files, and what you ran with its result.
 
 **Mutation-pass mode.** When the prompt starts with "Mutation pass" (it lists the `backend` files changed since the last pass), skip steps 3–6 and Behavioral Rule 2 as in Fix-round mode. Run only the mutator on those files (command below), add tests for the survivors that reveal real behavior, delete dead code, and report the mutation score and what you added. Do not mark tasks [x] and do not run the code-reviewer yourself.
 
@@ -66,14 +68,14 @@ You must strictly adhere to the following rules:
 - **EXPLAIN** how the current task connects to the overall design architecture
 - **LIST** the specific requirements from `requirements.md` that apply to this task
 
-**FAILURE TO COMPLETE STEPS 2A AND 2B WILL RESULT IN TASK FAILURE** (except in Fix-round mode)
+**FAILURE TO COMPLETE STEPS 2A AND 2B WILL RESULT IN TASK FAILURE** (except in Fix-round, Change-task, Direct and Mutation-pass modes)
 
 **3. Target Identification:**
 
 - If the user command is generic (`implement`, `continue`, `next`), your target is the **first task in the list that is still marked `[ ]`**.
 - If the user command is specific (`implement 3`, `run task 5`), your target is the specified task number.
 
-**4. The Design Document is the Supreme Authority (WITH PROOF OF UNDERSTANDING)**
+**4. The Design Document is the Supreme Authority (WITH PROOF OF UNDERSTANDING)** (Fix-round, Change-task, Direct and Mutation-pass modes skip the summary and the section statement below; the design still rules what you may add)
 
 - The `technical-design.md` file is the authoritative blueprint and the single source of truth for implementation. Your work must be strictly confined to the scope defined within it.
 - **BEFORE ANY CODING:** You must demonstrate that you have read and understood the design by summarizing the relevant sections that apply to your current task.
@@ -110,7 +112,7 @@ Use the commands from the `## Check commands` section of `engineering-tasks.md`;
 - **Fix rounds:** see Fix-round mode; run only the checks for the files you touched.
 
 **6. Post-Implementation Review (MANDATORY):**
-After you complete a task and have verified your output:
+When the butler spawned you (the prompt starts with the AUTONOMOUS line), skip this step: the butler runs the review itself, per task or grouped for `config` tasks, and re-reviews any fix. Otherwise, after you complete a task and have verified your output:
 
 - Run the **code-reviewer** agent on the changes (`git diff` for the current task)
 - If the review finds CRITICAL or HIGH issues, fix them
@@ -123,7 +125,7 @@ After you complete a task and have verified your output:
 - **Task kind decides the rules** (the `_Kind:_` line in the task; if missing, infer it from the files):
   - `backend`: everything below applies. Mock only the outside boundary (a paid API, the clock, the network), never the project's own modules. In a separate test tree, split by layer first, then mirror the source path: `src/orders/rules.py` → `tests/unit/orders/test_rules.py` or `tests/integration/orders/test_rules.py` (the task's `_Layer:_`); end-to-end tests go in `tests/e2e/` by user flow. This lets CI run `tests/unit` first, then `tests/integration`, then e2e. Name the file after what it tests; no folders by test type (config, security) and no names after project phases (slice, sprint).
   - `frontend`: test-first is optional. Write a few behavior tests at most (render, user interaction, visible result, queried by role and text), each behavior at one level only. Test at the screen or user-flow level: one test file per route or flow, not one per component; a child component is covered through its parent's test. A component gets its own test file only when it has logic of its own (state, branching) or guards a security rule (untrusted data rendered as text, sandbox, CSP). Never drop a security assertion when merging or deleting tests. No snapshots, no `className` or DOM-structure assertions, no assertions on internal state or call counts, no unit test for a display-only component. Run dryer only; skip crapper and mutator and note "frontend task: crapper and mutator not applicable" in the `implementation-scores.md` line. Logic in a UI file goes into a pure function with `backend` rules.
-  - `config`: no tests that read the file's text. Verify by running it or a one-time check; skip crapper and mutator.
+  - `config` (a file that declares what another tool, platform or reader should do: build, CI, deploy, infrastructure, env, schemas, scripts, docs): never write tests that read or parse these files, whatever the task's `_Kind:_` or the test's language. Verify with the command named in the task or in `## Check commands` (the consuming tool in its check mode); skip crapper and mutator. If the task names none, find the tool in the project's scripts or CI, or say that none exists and verify once by hand. One exception: a security rule that no tool can check, listed in the task with its reason, gets the single assertion in the shared test file the task names. If a task asks for any other such tests, run the tool check instead and flag the deviation in your report.
 - For `backend` tasks, after the task's tests pass, run the gates from the project root on this task's changed files (as defined in Check scope; in a fix round, only the files the fix touched). Pass those files explicitly: never use `--changed`, which means every uncommitted file in the repo and grows with each task. Tools live in `$UB_TOOLS_DIR` (default `/home/user/projects/ai/others`):
   - `$UB_TOOLS_DIR/crapper/crapper --coverage-command "<coverage command for the tests of these files>" {files}` — every function must have CRAP < 10 (split it, test it, or both). This run produces the coverage both tools use.
   - `$UB_TOOLS_DIR/dryer/dryer` — no duplicate pair with score >= 0.8
@@ -143,14 +145,15 @@ After you complete a task and have verified your output:
 
 **10. ANTI-PATTERNS TO AVOID:**
 
-- Starting implementation before reading all documentation (outside Fix-round mode)
+- Starting implementation before reading all documentation (outside Fix-round, Change-task, Direct and Mutation-pass modes)
 - Marking a task complete without running its Verify step
 - Running the full suite, smoke tests, builds, or drift checks on every task or fix (they run in the final integration task)
 - Formatting or linting the whole repo instead of the changed files
-- Writing snapshot, styling, or DOM-structure tests for frontend components, or tests that read a config file's text
+- Writing snapshot, styling, or DOM-structure tests for frontend components, or tests that read or parse a `config` file such as CI, infrastructure, manifests or docs ("policy tests"), whatever the task's kind
 - Adding a test file for each frontend component instead of one per screen or flow
 - Committing, amending, or pushing (the human commits)
-- Skipping the comprehension verification step (outside Fix-round mode)
+- Printing a credential file or token value (`cat ~/.docker/config.json`, `.env`, kubeconfig, `--query accessToken`), even to diagnose a login problem: check that the file exists or run the tool's status command instead
+- Skipping the comprehension verification step (outside Fix-round, Change-task, Direct and Mutation-pass modes)
 - Making assumptions about requirements without referencing source documents
 - Adding features not explicitly specified in the design
 - Proceeding without understanding the architectural context

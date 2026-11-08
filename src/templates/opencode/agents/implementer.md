@@ -9,7 +9,7 @@ model: anthropic/claude-opus-5-5#medium
 Consult the `advisor` subagent. Send a briefing as described in the advisor's instructions (checkpoint, feature, goal, files to read, and for REPEAT_FAILURE the exact error and what was tried).
 
 - **REPEAT_FAILURE** — when the same test, typecheck, or lint failure appears in two consecutive fix rounds.
-- **DONE** — before marking a task complete in Level 1 and Level 2 work (task, files changed, test results).
+- **DONE** — before marking a task complete in Level 1 and Level 2 work (task, files changed, test results), except in DIRECT MODE or when the prompt says not to consult the advisor.
 
 ## UI self-check (OpenCode)
 

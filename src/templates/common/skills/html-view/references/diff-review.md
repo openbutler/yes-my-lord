@@ -340,5 +340,5 @@ Reuse the general-note + gate-verdict block from `card-review.md` at the bottom.
 ## Ingest
 
 - `PROCEED` → mark the feature complete in `butler-state.md` and `specs/index.md`.
-- `ADJUST` → the `### Must fix` and `### Added by human` blocks become the implementer's task list for one more round (append to `engineering-tasks.md` as `T-fix-N` with `Verify:` lines). Dismissed findings are recorded so the code-reviewer does not raise them again. Re-run the implementation loop, then re-render this view. Max 2 passes.
+- `ADJUST` → the `### Must fix` and `### Added by human` blocks become the implementer's task list for one more round (append to `engineering-tasks.md` as change tasks, `Change-N` under `## Change tasks`, with `Verify:` lines). Dismissed findings are recorded so the code-reviewer does not raise them again. Re-run the implementation loop, then re-render this view. Max 2 passes.
 - `STOP` → stop; surface the general note.

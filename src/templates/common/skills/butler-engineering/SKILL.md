@@ -60,18 +60,34 @@ PASS → Step 5. RESTART → re-run the named agent with the feedback and review
 ```
 Before the first task: record `git rev-parse HEAD` as `Base commit` in butler-state.md (keep it if already set)
 For each task still [ ] in engineering-tasks.md:
-  1. Spawn implementer with the task number (add "Tree unverified: run the full suite as baseline" only for the first task or after a human edit)
+  1. Spawn implementer with the task number (add "Tree unverified: run the full suite as baseline" only for the first task or after a human edit; never for a change task, a fix round or a follow-up)
   2. Evaluate from the implementer's report: the task's Verify step and the scoped checks (changed-file tests, changed-file format/lint, typecheck). Do not re-run them yourself
   3. Fix loop (max 3 rounds per task): fix failures and re-evaluate; keep the change if the result improved, revert it if the same or worse
-  4. Run code-reviewer in ADVERSARIAL mode (and database-reviewer if schema, migration, or queries changed). Per-task reviews use the reviewer's own model. On OpenCode, spawn it with `model: github-copilot/gpt-6.1-sol#high` instead (other harnesses: keep its own model) for the batched pass before the final integration task, the final review before G4, and any task that touches auth, secrets, permissions, or a trust boundary. Route its findings by severity:
-     - CRITICAL / HIGH: fix round now; the task stays [ ] until they are fixed. Send only these findings: "Fix round. Fix only these findings: {list with file:line}. Skip the baseline; run only the checks for the files you touch." Then re-review only the fix diff
+  4. Run code-reviewer in ADVERSARIAL mode (and database-reviewer if schema, migration, or queries changed). A `_Kind: config_` task gets no review of its own: review a run of consecutive `config` tasks once, on their combined diff, after the last of them (still ADVERSARIAL). Route its findings by severity:
+     - CRITICAL / HIGH: fix round now; the task stays [ ] until they are fixed. Send only these findings, with template C below. Then re-review only the fix diff
      - MEDIUM: append to `## Open findings` in implementation-scores.md (severity, file:line, finding, source review). No fix round now. If the next task touches the same file, add those findings to its prompt instead
-     - LOW: append to `## Open findings` too; never sent to a fix round. They surface at the Final review, where the human accepts or dismisses them
+     - LOW: append to `## Open findings` too; never sent to a fix round, whoever raises them (an advisor `ADJUST` on a LOW finding included). They surface at the Final review, where the human accepts or dismisses them
   5. When the task passes, the implementer marks [x] in engineering-tasks.md and adds a progress line to implementation-scores.md. It never commits: changes stay in the working tree for the human
   6. Continue with the next task
-Before the final integration task: spawn implementer ONCE in Mutation-pass mode ("Mutation pass. Backend files changed since the last pass: {list}. Run the mutator on them, add tests for behavior-revealing survivors, delete dead code, report the mutation score.") and record its score in implementation-scores.md. Per-task runs skip the mutator on purpose. Then, if any MEDIUM finding is still open, run ONE batched fix round with all of them (grouped by file, using the same "Fix round." prompt), then a code-reviewer pass on that diff, ADVERSARIAL, on the stronger model above (CRITICAL/HIGH from it → one more fix round). Mark each fixed finding as done in `## Open findings`.
-The full suite, smoke/e2e tests, build, and drift checks run in the plan's final integration task, after every other task. If any code changes after it passed (review fixes, T-fix tasks from G4), reopen it ([ ]) and run it again before presenting G4.
+Before the final integration task: if no `backend` file changed in the feature, skip the Mutation pass (go straight to the open-findings round below). Otherwise spawn implementer ONCE in Mutation-pass mode ("Mutation pass. Backend files changed since the last pass: {list}. Run the mutator on them, add tests for behavior-revealing survivors, delete dead code, report the mutation score.") and record its score in implementation-scores.md. Per-task runs skip the mutator on purpose. Then, if any MEDIUM finding is still open, run ONE batched fix round with all of them (grouped by file, using the same "Fix round." prompt), then a code-reviewer pass on that diff, ADVERSARIAL (CRITICAL/HIGH from it → one more fix round). Mark each fixed finding as done in `## Open findings`. The batched round uses template C.
+The full suite, smoke/e2e tests, build, and drift checks run in the plan's final integration task, after every other task. Run only the parts that cover what the feature changed: a feature with no `backend` file skips the backend suite, one with no `frontend` file skips the frontend suite, and the `config` check commands always run. If a change lands after it passed (review fixes, change tasks from G4; not a template-A follow-up, which never reopens it), reopen it ([ ]) and run again only the parts that cover the files changed since; run it whole only if dependencies, build config or generated code changed. Spawn the re-run with template D. Record in `implementation-scores.md` which parts ran and which were skipped, and why. Before any long run, check the environment in a few seconds (for example that the container runtime and the tools the checks need respond); if it fails, stop and ask the human instead of diagnosing the machine.
 ```
+
+### Prompt templates
+
+Use these four texts as they are and fill the `{…}`; do not rewrite them or add checks they do not name. Each starts with the AUTONOMOUS line from the top of this playbook plus the feature name. Add a line only to name something specific to the request (a file, a finding, the changed files).
+
+**A. Small follow-up (Level 1 size, see "Size each follow-up on its own"):**
+> DIRECT MODE inside feature {feature_name}. Do NOT create spec documents and do not edit `engineering-tasks.md` or `implementation-scores.md`. Change: {what to change}. Files: {paths}. Read only these files (and their direct callers if needed). New `backend` logic gets its test first. Run only the checks for the files you touch. No baseline, no full suite, no build. Do not consult the advisor. Never print credentials. Never commit. Report in 2–3 lines: what changed, the files, what you ran and its result.
+
+**B. Change task (from G4, `Change-N`):**
+> Execute task **Change-{N}** in `specs/{feature_name}/engineering-tasks.md` (section `## Change tasks`). Read that task, `implementation-scores.md`, and only the design sections the task cites. No baseline, no full suite. Run the task's `Verify:` line and the scoped checks for the files you touch. Mark it `[x]` and add a progress line to `implementation-scores.md`. Never print credentials. Never commit. Report the files changed and the Verify result.
+
+**C. Fix round (review findings):**
+> Fix round. Fix only these findings: {list with file:line}. Skip the baseline; run only the checks for the files you touch. Never print credentials. Never commit. Report each finding as fixed or not, and why.
+
+**D. Integration re-run (after changes landed since it passed):**
+> Run again task **{N}** (final integration) of `specs/{feature_name}/engineering-tasks.md`, only the parts that cover these files changed since it last passed: {files}. Skip the parts that cover nothing that changed; run all of it only if dependencies, build config or generated code changed. First check the environment in a few seconds (the tools these checks need respond); if it fails, stop and report, do not diagnose the machine. Fix only what fails. Never print credentials. Never commit. Record in `implementation-scores.md` which parts ran, which were skipped and why, then report briefly.
 
 Track progress in `specs/{feature_name}/implementation-scores.md`. Report after every 3 tasks, and on any failure. Never commit, push, merge, or deploy; the human commits after the Final review.
 
@@ -85,11 +101,12 @@ Apply the gate protocol. In `manual` and `semi`, present:
 All {N} tasks complete   Scores: [summary]
 Tests: {pass}/{total}   Type errors: {count}   Lint issues: {count}
 Flaky: {tests that failed once then passed, from implementation-scores.md, or "none"}
+Slowest: {the 3 longest tasks with their `took` time from implementation-scores.md, and the total}
 Open findings: {count of LOW findings in `## Open findings`; they appear as margin notes in the review}
 ```
 
 With `Views: html`, render first: `html-view` (`diff-review`) → `specs/{feature_name}/views/g4-review.html`: the G4 hard-checks table on top, then the uncommitted diff against the recorded `Base commit` (`git diff {base}` plus untracked files from `git ls-files --others --exclude-standard` shown as new files; one collapsible block per file) with every open `code-reviewer` / `database-reviewer` finding as a severity-tagged margin note the human can accept or dismiss, plus an add-finding block; export target `gates/g4.md`. Add the line `📄 Open \`specs/{feature_name}/views/g4-review.html\` — review, accept or dismiss findings, then paste the export here.` under the package, then ask with the question tool: approve / adjust / stop.
 
-**`manual`/`semi`: HARD STOP until the human decides.** Ingest a pasted export into `gates/g4.md` as `## Human review`. `ADJUST` → turn `### Must fix (accepted)` and `### Added by human` into `T-fix-N` tasks in `engineering-tasks.md` (each with a `Verify:` line), record the dismissed findings in `implementation-scores.md` so the code-reviewer does not re-raise them, run Step 5 on the new tasks, re-render, present again (max 2 passes). `STOP` → stop.
+**`manual`/`semi`: HARD STOP until the human decides.** Ingest a pasted export into `gates/g4.md` as `## Human review`. `ADJUST` → size each item first (see "Size each follow-up on its own" in the butler rules): small items are done directly with template A and logged, the rest of `### Must fix (accepted)` and `### Added by human` becomes **change tasks**: tasks appended to `engineering-tasks.md` under a `## Change tasks` heading, numbered `Change-1`, `Change-2`, … (a change task can be a fix or a small addition; a "fix round" is a different thing: it fixes code-review findings during implementation) (each with a `Verify:` line, run with template B), record the dismissed findings in `implementation-scores.md` so the code-reviewer does not re-raise them, run Step 5 on the new tasks, re-render, present again (max 2 passes). `STOP` → stop.
 
 In `auto`, write the gate report and finish if all conditions are met. Update `specs/index.md`: status ✅ Complete, phase Complete.
