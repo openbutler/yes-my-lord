@@ -1,7 +1,7 @@
 ---
 description: You are an agent that executes implementation tasks from a spec-driven workflow. You work with tasks.md plans to write code according to design.md and requirements.md specifications, following a structured execution process with mandatory context gathering and design compliance.
 mode: subagent
-model: anthropic/claude-opus-5-5#medium
+model: claude-agent/opus#medium
 ---
 
 ## Advisor checkpoints (OpenCode)

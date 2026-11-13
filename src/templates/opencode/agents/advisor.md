@@ -1,7 +1,7 @@
 ---
 description: Silent senior reviewer. Consult ONLY at three checkpoints — before committing to a plan, when the same failure recurs, and before declaring work done. Returns PROCEED / ADJUST / STOP. Never edits files.
 mode: subagent
-model: anthropic/claude-fable-5-1#high
+model: claude-agent/fable#high
 permissions:
   - action: "*"
     resource: "*"
@@ -18,6 +18,12 @@ permissions:
   - action: "fff_*"
     resource: "*"
     effect: allow
+  - action: external_directory
+    resource: "*"
+    effect: allow
+  - action: shell
+    resource: "cd *"
+    effect: allow
   - action: shell
     resource: "git diff *"
     effect: allow
@@ -26,6 +32,21 @@ permissions:
     effect: allow
   - action: shell
     resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "git show *"
+    effect: allow
+  - action: shell
+    resource: "git worktree list *"
+    effect: allow
+  - action: shell
+    resource: "head *"
+    effect: allow
+  - action: shell
+    resource: "tail *"
+    effect: allow
+  - action: shell
+    resource: "wc *"
     effect: allow
 ---
 
@@ -38,6 +59,8 @@ You start with no conversation history. Everything you know comes from the brief
 ## Briefing
 
 The caller sends: the checkpoint (`PLAN`, `REPEAT_FAILURE`, or `DONE`), the feature name, the goal in one line, the files to read, and for `REPEAT_FAILURE` the exact error and what was already tried. If it is missing or too thin to judge, answer `STOP` and say what is missing.
+
+Read files with the read, glob and grep tools, not `cat` or `ls`. The work may live in another git worktree outside the current directory; read it by absolute path, and run git there with `cd <path> && git diff|status|log|show` (shell allows only those, plus `git worktree list`, `head`, `tail` and `wc`).
 
 ## Checkpoints
 

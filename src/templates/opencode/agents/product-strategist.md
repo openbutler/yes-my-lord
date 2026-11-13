@@ -1,7 +1,7 @@
 ---
 description: Product decision-maker that answers product clarification questions. Acts as the product owner brain — makes scope calls, decides edge cases, sets priorities.
 mode: subagent
-model: anthropic/claude-sonnet-5-5#medium
+model: claude-agent/sonnet#medium
 permissions:
   - action: edit
     resource: "*"

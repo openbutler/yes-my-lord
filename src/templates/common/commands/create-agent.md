@@ -241,7 +241,7 @@ tools: Read, Write, Grep, Bash
 ---
 description: Validates API endpoints against OpenAPI specifications and requirements
 mode: subagent
-model: anthropic/claude-sonnet-5-5
+model: claude-agent/sonnet
 ---
 ```
 

@@ -15,18 +15,18 @@
     "background_compaction": true,
   },
   "default_agent": "plan",
-  "model": "anthropic/claude-sonnet-5-5",
+  "model": "claude-agent/sonnet",
   "formatter": {},
   // Loads the yes-my-lord instructions in addition to the project's AGENTS.md
   "instructions": ["{{opencodeInstructionsPath}}"],
   "agents": {
     "title": {
-      "model": "anthropic/claude-haiku-5-5",
+      "model": "claude-agent/haiku",
     },
     // Planning is read-only reasoning and plan sessions are short, so the stronger model costs little. The global
     // `model` stays Sonnet for build, which runs the long sessions.
     "plan": {
-      "model": "anthropic/claude-opus-5-5#medium",
+      "model": "claude-agent/opus#medium",
     },
   },
   // Opus runs the butler. Its real window is 1M, so the 20% buffer would only compact at 800k and every call re-reads
@@ -38,14 +38,15 @@
         "claude-opus-5.5": { "limit": { "context": 250000, "input": 250000, "output": 128000 } },
       },
     },
-    "anthropic": {
+    "claude-agent": {
       "models": {
-        "claude-opus-5-5": { "limit": { "context": 250000, "output": 128000 } },
+        "opus": { "limit": { "context": 250000, "output": 128000 } },
       },
     },
   },
   "plugins": [
     "opencode-claude-auth@latest",
+    "opencode-quota-gui",
     // Sidebar panel: cache, token, cost and context usage per model and subagent. Its TUI part loads automatically from here.
     "opencode-tui-usage@latest",
     // "opencode-copilot-auth@latest",
@@ -148,13 +149,13 @@
     },
     {
       "action": "provider.use",
-      "resource": "anthropic",
-      "effect": "allow",
-    },
-    {
-      "action": "provider.use",
       "resource": "openrouter",
       "effect": "allow",
+    },
+    { 
+      "action": "provider.use", 
+      "resource": "claude-agent", 
+      "effect": "allow" 
     },
     // Hard blocks: policies never prompt and override saved approvals
     {
@@ -261,5 +262,9 @@
       "effect": "allow"
     },
   ],
+   "dashboard": {
+    "enabled": true,
+    "port": 4144
+  }
   // NOTE: `blacklist` arrays below are accepted but ignored in OpenCode V2 (no native equivalent).
 }
