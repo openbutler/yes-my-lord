@@ -33,6 +33,7 @@ Every time you are asked to make a change follow:
 - See it fail for the reason you expect.
 - Make the smallest change that makes it pass.
 - If an honest test is impractical, do not write a bad one.
+- Stay inside the task's test budget: one test per acceptance criterion plus the edge cases that matter. Fold near-identical cases into one parametrized test, and do not test a private helper that its public function's tests already cover.
 - This applies to backend and business logic. Frontend code gets a few behavior tests at the screen or user-flow level (not one test file per component) plus a screenshot or typecheck, and the crapper and mutator gates apply to backend files only.
 
 ## Redesign From First Principles
@@ -110,7 +111,7 @@ Every time you are asked to make a change follow:
 ## Crapper
 
 - Use the crapper tool
-- Reduce each function under CRAP 10 by splitting it, by testing it, or both.
+- Reduce each function you changed or added under CRAP 30 by splitting it, by testing it, or both. Leave untouched functions alone.
 - Consider whether case statements are worth reducing.
 
 ## Dryer
@@ -119,7 +120,7 @@ Every time you are asked to make a change follow:
 
 ## Mutator
 
-- Use the mutator tool
+- Use the mutator tool, only on files the plan tags `Critical` (security, parsing, money, state and IDs, limits). It re-runs the tests once per mutant, so every other file skips it.
 - Cover the uncovered.
 - Kill the survivors that change behavior. Ignore those that only change a default, a message or a log line.
 - Delete dead code.

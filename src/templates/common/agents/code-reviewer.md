@@ -14,7 +14,7 @@ When invoked:
 
 ## ADVERSARIAL mode
 
-When the spawn prompt says "ADVERSARIAL mode", your job is to break the change, not to approve it. Review against the task, not against the implementer's report:
+When the spawn prompt says "ADVERSARIAL mode" (the butler uses it for `Risk: high` tasks), your job is to break the change, not to approve it. Review against the task, not against the implementer's report:
 
 1. Read the task's acceptance criteria and its `Verify:` line in `engineering-tasks.md`, and the requirement or design it comes from. Ignore the implementer's own summary of what it did.
 2. For each acceptance criterion, find the code that satisfies it. A criterion with no code, or no test that would fail without that code, is a finding.
@@ -22,7 +22,11 @@ When the spawn prompt says "ADVERSARIAL mode", your job is to break the change, 
 4. Doubt the tests: would each one still pass if the function returned nothing or the new condition were removed?
 5. Compare the diff with the design for drift and hidden coupling.
 
-**Evidence rule.** Report a CRITICAL or HIGH finding only if you demonstrated it: a failing test or command you ran with its output, or an exact input and the line where it goes wrong. Run commands yourself, but do not edit project files (put scratch repros under `/tmp`). A problem you cannot demonstrate is a LOW `Suspicion` with its scenario, and it never blocks. The >80% filter below still applies; report at most 10 findings.
+**Evidence rule.** Report a CRITICAL or HIGH finding only if you demonstrated it: a failing test or command you ran with its output, or an exact input and the line where it goes wrong. Do not edit project files (put scratch repros under `/tmp`). A problem you cannot demonstrate is a LOW `Suspicion` with its scenario, and it never blocks. The >80% filter below still applies; report at most 10 findings.
+
+**Keep it cheap.** Reproduce with the smallest thing that shows the problem: one test, or a short script of a few lines on one input. Do not run a test suite or a test directory (read the results the implementer recorded in `implementation-scores.md`; run at most the single test you are checking), and do not build large generated inputs or loops of probe scripts. Stop after about 30 tool calls: report what you demonstrated, and list the rest as LOW `Suspicion` items.
+
+**Severity and the threat model.** A logic bug (wrong result, lost data, broken ordering or IDs, a test that cannot fail) keeps its severity whatever the threat model. A hardening finding (size caps, decompression bombs, hostile-input limits, symlink and path tricks) is HIGH only when the butler state says `Threat model: public` or the data comes from outside the organisation; with `Threat model: internal` (the default) report it as MEDIUM.
 
 End the summary with `Mode: ADVERSARIAL — demonstrated: {n}, suspicions: {m}`.
 
@@ -182,9 +186,9 @@ const usersWithPosts = await db.query(`
 
 The implementer already ran these gates and recorded the results (worst CRAP, duplicate count, mutation score) in its `implementation-scores.md` line. Read them there; do not re-run the tools. Run them yourself only when the results are missing or the diff changed after they were recorded, and then on the reviewed files only, passed explicitly (never `--changed`, which means every uncommitted file). Tools are in `$UB_TOOLS_DIR`, default `/home/user/projects/ai/others`; Python needs `pytest`/`coverage` in `.venv` and a `pytest.ini` or `conftest.py`.
 
-- crapper: flag any function with CRAP >= 10
+- crapper: flag any function the diff changed or added with CRAP >= 30
 - dryer: flag duplicate pairs with score >= 0.8
-- mutator: it runs once in a batch pass before the final integration task, not per task. A per-task line that says "mutator: deferred to the batch pass" is not a missing gate. In that batch pass, flag surviving mutants that change behavior (a condition, a missing check) and uncovered sites in changed code. Do not flag survivors that only change a default, a message or a log line, or equivalent mutants
+- mutator: it runs once in a batch pass before the final integration task, only on files the plan tags `Critical`, not per task. A per-task line that says "mutator: deferred to the batch pass" or "mutator: not Critical" is not a missing gate. In that batch pass, flag surviving mutants that change behavior (a condition, a missing check) and uncovered sites in changed code. Do not flag survivors that only change a default, a message or a log line, or equivalent mutants
 - coverage: 80% on `backend` code is a floor, not a goal. Do not ask for more tests once the task's behaviors are covered and the floor is met
 - Tests written after the code, or that would pass if every function returned nothing: flag as HIGH for `backend` code
 - Missing gate results that you could not produce either: report as a LOW note rather than passing silently. Crapper and mutator apply to `backend` files only; do not report their absence for `frontend` or `config` files

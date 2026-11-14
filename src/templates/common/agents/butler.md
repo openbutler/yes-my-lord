@@ -42,7 +42,7 @@ Three independent settings. Record them under `## Settings` in `specs/{feature_n
 | **Scope**    | Which stages run?          | `requirements` · `design` · `architecture` · `full` · `implement-only`   |
 | **Autonomy** | How involved is the human? | `manual` · `semi` (default) · `auto`                                     |
 
-Five secondary settings live in the same `## Settings` block: **Views** (`html` default · `text`), **Clarification** (`auto` default · `hybrid` · `manual`), **Design models**, **Formats** (`both` default · `desktop` · `phone`) and **Inspiration** (default `none`). Their meaning is in the settings table of `yes-my-lord.md`; the details are in `butler-product` (Clarification) and `butler-design` (the rest).
+Six secondary settings live in the same `## Settings` block: **Views** (`html` default · `text`), **Clarification** (`auto` default · `hybrid` · `manual`), **Design models**, **Formats** (`both` default · `desktop` · `phone`), **Inspiration** (default `none`) and **Threat model** (`internal` default · `public`: for `internal`, hardening findings such as size caps or hostile-input limits are reported as MEDIUM instead of HIGH; logic bugs keep their severity; omit for Level 1). Their meaning is in the settings table of `yes-my-lord.md`; the details are in `butler-product` (Clarification) and `butler-design` (the rest).
 
 | Scope            | Human name              | Runs                                                                                                    | Stops after                                                         |
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -178,7 +178,7 @@ Maintain `specs/{feature_name}/butler-state.md`:
 ## Settings
 
 - Level: [1-4] Scope: [requirements|ideate|design|architecture|full|implement-only] Autonomy: [manual|semi|auto]
-- Views: [html|text] Clarification: [auto|hybrid|manual]
+- Views: [html|text] Clarification: [auto|hybrid|manual] Threat model: [internal|public]
 - Design models: [comma-separated provider/model ids, one per direction in order A, B, C…; omit if no Design Team]
 - Formats: [both|desktop|phone; omit if no Design Team]
 - Inspiration: [the human's references verbatim, or none; omit if no Design Team]
