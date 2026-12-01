@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spec-Driven Development for AI Agents — a beginner's guide</title>
+<style>
+  :root {
+    --ivory:#FAF9F5; --slate:#141413; --clay:#D97757; --oat:#E3DACC; --olive:#788C5D;
+    --gray-150:#F0EEE6; --gray-300:#D1CFC5; --gray-500:#87867F; --gray-700:#3D3D3A; --white:#FFFFFF;
+    --serif: ui-serif, Georgia, 'Times New Roman', serif;
+    --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, 'SF Mono', Menlo, Monaco, monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:var(--sans); background:var(--ivory); color:var(--gray-700); line-height:1.6; padding:56px 32px 120px; -webkit-font-smoothing:antialiased; }
+  .page { max-width:1040px; margin:0 auto; }
+  code { font-family:var(--mono); font-size:0.88em; background:var(--gray-150); border:1px solid var(--gray-300); border-radius:5px; padding:1px 6px; color:var(--slate); }
+  header.page-head { margin-bottom:40px; max-width:820px; }
+  .eyebrow { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-500); margin-bottom:12px; }
+  h1 { font-family:var(--serif); font-weight:500; font-size:40px; line-height:1.15; color:var(--slate); margin-bottom:18px; letter-spacing:-.01em; }
+  .prompt-box { background:var(--gray-150); border:1.5px solid var(--gray-300); border-radius:12px; padding:16px 20px; font-size:15px; }
+  .prompt-box .label { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--gray-500); display:block; margin-bottom:6px; }
+  section { margin-bottom:64px; }
+  .sec-head { display:flex; align-items:baseline; gap:14px; margin-bottom:8px; }
+  .sec-head .num { font-family:var(--mono); font-size:12px; background:var(--oat); color:var(--slate); padding:3px 9px; border-radius:8px; }
+  .sec-head h2 { font-family:var(--serif); font-weight:500; font-size:27px; color:var(--slate); letter-spacing:-.01em; }
+  .sec-intro { font-size:15px; color:var(--gray-500); max-width:740px; margin-bottom:26px; }
+  p.body { max-width:740px; margin-bottom:14px; font-size:15px; }
+  .summary { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:64px; }
+  @media (max-width:900px){ .summary { grid-template-columns:repeat(2,1fr); } }
+  .summary .cell { background:var(--white); border:1.5px solid var(--gray-300); border-radius:12px; padding:18px 20px; }
+  .summary .k { font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--gray-500); margin-bottom:6px; }
+  .summary .v { font-size:17px; color:var(--slate); font-weight:600; }
+  .summary .v.accent { color:var(--clay); }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:24px; }
+  @media (max-width:860px){ .two { grid-template-columns:1fr; } }
+  .box { background:var(--white); border:1.5px solid var(--gray-300); border-radius:12px; padding:20px 22px; }
+  .box h3 { font-family:var(--serif); font-weight:500; font-size:19px; color:var(--slate); margin-bottom:8px; }
+  .box p, .box li { font-size:14px; color:var(--gray-700); }
+  .box ul { padding-left:18px; }
+  .box li { margin-bottom:4px; }
+  .box.bad { border-top:4px solid var(--clay); }
+  .box.good { border-top:4px solid var(--olive); }
+  .quote { font-family:var(--mono); font-size:12.5px; background:var(--gray-150); border:1px dashed var(--gray-300); border-radius:8px; padding:10px 12px; margin:10px 0; color:var(--slate); }
+  .callout { background:var(--oat); border-radius:12px; padding:18px 22px; max-width:820px; color:var(--slate); font-size:15px; }
+  .callout strong { font-family:var(--serif); font-weight:500; }
+  .diagram { background:var(--white); border:1.5px solid var(--gray-300); border-radius:12px; padding:24px; overflow-x:auto; }
+  .diagram svg { display:block; min-width:820px; }
+  .diagram text { font-family:var(--mono); }
+  .caption { font-size:13px; color:var(--gray-500); margin-top:12px; }
+  .docs { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .docs { grid-template-columns:1fr; } }
+  .doc { background:var(--white); border:1.5px solid var(--gray-300); border-radius:12px; overflow:hidden; }
+  .doc .doc-label { padding:10px 16px; background:var(--gray-150); border-bottom:1.5px solid var(--gray-300); font-family:var(--mono); font-size:12px; color:var(--gray-700); }
+  .doc .doc-body { padding:16px 18px; }
+  .doc h3 { font-family:var(--serif); font-weight:500; font-size:19px; color:var(--slate); margin-bottom:4px; }
+  .doc .q { font-size:13px; color:var(--clay); font-weight:600; margin-bottom:10px; }
+  .doc ul { padding-left:18px; font-size:13.5px; }
+  .doc li { margin-bottom:4px; }
+  .steps { display:flex; flex-direction:column; }
+  .step { display:grid; grid-template-columns:44px 1fr; gap:0 16px; }
+  .step .dot-col { display:flex; flex-direction:column; align-items:center; }
+  .step .dot { width:30px; height:30px; border-radius:50%; background:var(--clay); color:var(--white); font-family:var(--mono); font-size:13px; font-weight:600; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .step .line { width:2px; flex:1; background:var(--gray-300); margin:4px 0; }
+  .step:last-child .line { display:none; }
+  .step .sb { padding-bottom:26px; }
+  .step .sb h3 { font-family:var(--serif); font-weight:500; font-size:19px; color:var(--slate); margin-bottom:4px; }
+  .step .sb p { font-size:14px; max-width:680px; }
+  .tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  .tag { font-family:var(--mono); font-size:11.5px; background:var(--gray-150); border:1px solid var(--gray-300); border-radius:6px; padding:3px 8px; color:var(--gray-700); }
+  .tag.you { background:#F3D9CC; border-color:#E8BFA9; color:#8A3B1E; }
+  .tag.agent { background:#E4E9DC; border-color:#C9D3BA; color:#4B5C39; }
+  .table { border:1.5px solid var(--gray-300); border-radius:12px; overflow:hidden; background:var(--white); }
+  .table .row { display:grid; gap:0; }
+  .table.c3 .row { grid-template-columns:1.1fr 90px 1.9fr; }
+  .table.c3b .row { grid-template-columns:1.1fr 1.2fr 1.6fr; }
+  .table.c5 .row { grid-template-columns:1fr 1.3fr 1.6fr 1.3fr 1.3fr; }
+  .table .mini { font-family:var(--mono); font-size:11px; color:var(--gray-500); }
+  .table a { color:var(--clay); }
+  @media (max-width:780px){ .table .row { grid-template-columns:1fr !important; } }
+  .table .row + .row { border-top:1.5px solid var(--gray-300); }
+  .table .cell { padding:13px 18px; font-size:13.5px; }
+  .table .cell + .cell { border-left:1.5px solid var(--gray-300); }
+  @media (max-width:780px){ .table .cell + .cell { border-left:none; border-top:1px dashed var(--gray-300); } }
+  .table .head { background:var(--gray-150); font-weight:600; color:var(--slate); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .sev { display:inline-block; font-family:var(--mono); font-size:11px; padding:2px 8px; border-radius:6px; font-weight:600; }
+  .sev.high { background:#F3D9CC; color:#8A3B1E; }
+  .sev.med { background:var(--oat); color:var(--slate); }
+  .sev.low { background:#E4E9DC; color:#4B5C39; }
+  details.ex { background:var(--white); border:1.5px solid var(--gray-300); border-radius:10px; padding:12px 18px; margin-bottom:12px; max-width:820px; }
+  details.ex summary { cursor:pointer; font-weight:600; color:var(--slate); font-size:15px; }
+  details.ex p { margin-top:8px; font-size:14px; }
+  .example-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:900px){ .example-grid { grid-template-columns:1fr; } }
+  .ex-card { background:var(--white); border:1.5px solid var(--gray-300); border-radius:12px; overflow:hidden; }
+  .ex-card .doc-label { padding:10px 16px; background:var(--gray-150); border-bottom:1.5px solid var(--gray-300); font-family:var(--mono); font-size:12px; }
+  .ex-card .doc-body { padding:16px 18px; font-size:13.5px; }
+  .ex-card ul { padding-left:18px; }
+  .ex-card li { margin-bottom:6px; }
+  .ex-card .ac { border-left:3px solid var(--olive); padding-left:10px; margin:8px 0; }
+  .ex-card .ac b { font-family:var(--mono); font-size:11.5px; color:var(--gray-500); display:block; }
+  .check-list { list-style:none; max-width:760px; }
+  .check-list li { display:flex; gap:12px; align-items:flex-start; background:var(--white); border:1.5px solid var(--gray-300); border-radius:10px; padding:12px 16px; margin-bottom:10px; }
+  .check-list input { margin-top:4px; width:18px; height:18px; accent-color:var(--clay); flex-shrink:0; }
+  .check-list label { font-size:14.5px; cursor:pointer; }
+  .check-list label span { display:block; font-size:13px; color:var(--gray-500); }
+  .tool { background:var(--white); border:1.5px solid var(--gray-300); border-radius:12px; padding:22px; max-width:820px; }
+  .tool label.f { display:block; font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--gray-500); margin:12px 0 4px; }
+  .tool input[type=text], .tool textarea { width:100%; font:inherit; font-size:14px; color:var(--slate); background:var(--ivory); border:1.5px solid var(--gray-300); border-radius:8px; padding:9px 12px; }
+  .tool textarea { min-height:90px; resize:vertical; }
+  .tool textarea.out { min-height:300px; font-family:var(--mono); font-size:12.5px; line-height:1.55; }
+  .row-btn { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:16px 0 4px; }
+  button { font:inherit; font-size:14px; font-weight:600; padding:9px 16px; border-radius:8px; border:1.5px solid var(--clay); background:var(--clay); color:var(--white); cursor:pointer; }
+  button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline:2px solid var(--slate); outline-offset:2px; }
+  #export-status { font-size:13px; color:var(--gray-500); }
+  footer { max-width:820px; margin-top:48px; font-size:13px; color:var(--gray-500); border-top:1px solid var(--gray-300); padding-top:18px; }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <div class="eyebrow">Beginner's guide · Working with AI coding agents</div>
+    <h1>Spec-Driven Development for AI Agents</h1>
+    <div class="prompt-box">
+      <span class="label">The question this page answers</span>
+      How do I get an AI agent to build what I actually mean, without it guessing, drifting, or rewriting everything three times?
+    </div>
+  </header>
+
+  <div class="summary">
+    <div class="cell"><div class="k">What it is</div><div class="v accent">Write first, build second</div></div>
+    <div class="cell"><div class="k">You write</div><div class="v">What &amp; why</div></div>
+    <div class="cell"><div class="k">Agent writes</div><div class="v">How &amp; code</div></div>
+    <div class="cell"><div class="k">First spec</div><div class="v">~10 minutes</div></div>
+  </div>
+
+  <section>
+    <div class="sec-head"><span class="num">01</span><h2>The problem with "just prompt it"</h2></div>
+    <p class="sec-intro">Most beginners start by typing a one-line request. It works for tiny tasks. It breaks down as soon as the task has more than a few moving parts.</p>
+    <div class="two">
+      <div class="box bad">
+        <h3>Without a spec</h3>
+        <div class="quote">"Add dark mode to my app."</div>
+        <ul>
+          <li>The agent guesses: toggle or system setting? Which pages? Saved where?</li>
+          <li>You see the result, discover it's not what you meant, and re-prompt.</li>
+          <li>Each fix changes something else. After an hour you no longer know what "done" is.</li>
+          <li>A new chat session has forgotten everything.</li>
+        </ul>
+      </div>
+      <div class="box good">
+        <h3>With a spec</h3>
+        <div class="quote">"Implement <code>requirements.md</code>, following <code>design.md</code>, task by task."</div>
+        <ul>
+          <li>Decisions are made once, in writing, before any code exists.</li>
+          <li>"Done" is a checklist you can tick, not a feeling.</li>
+          <li>Any agent, in any fresh session, can pick up where the last stopped.</li>
+          <li>Mistakes are caught in a 1-page document, not in 800 lines of code.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">02</span><h2>The core idea</h2></div>
+    <p class="sec-intro">Spec-driven development flips the usual order. The spec is the source of truth; the code is its output.</p>
+    <div class="callout">
+      <strong>Think of the agent as a very fast contractor with no memory.</strong>
+      You wouldn't tell a contractor "build me a kitchen" and walk away. You'd agree on a plan, a drawing and a list of jobs. A spec is that plan, written so an agent can follow it and you can check it.
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">03</span><h2>The flow</h2></div>
+    <p class="sec-intro">Each step produces one small document. You review each one before the next step starts. Cheap to change now, expensive to change later.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 900 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flow: Idea, Requirements, Design, Tasks, Implement, Verify, Review">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#87867F"/></marker>
+        </defs>
+        <g font-size="12" fill="#141413">
+          <rect x="10"  y="50" width="104" height="60" rx="10" fill="#fff" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="62"  y="77" text-anchor="middle" font-weight="600">Idea</text><text x="62" y="95" text-anchor="middle" fill="#87867F" font-size="10.5">you</text>
+          <rect x="142" y="50" width="104" height="60" rx="10" fill="#fff" stroke="#D97757" stroke-width="2"/>
+          <text x="194" y="77" text-anchor="middle" font-weight="600">Requirements</text><text x="194" y="95" text-anchor="middle" fill="#87867F" font-size="10.5">what + why</text>
+          <rect x="274" y="50" width="104" height="60" rx="10" fill="#fff" stroke="#D97757" stroke-width="2"/>
+          <text x="326" y="77" text-anchor="middle" font-weight="600">Design</text><text x="326" y="95" text-anchor="middle" fill="#87867F" font-size="10.5">how</text>
+          <rect x="406" y="50" width="104" height="60" rx="10" fill="#fff" stroke="#D97757" stroke-width="2"/>
+          <text x="458" y="77" text-anchor="middle" font-weight="600">Tasks</text><text x="458" y="95" text-anchor="middle" fill="#87867F" font-size="10.5">small steps</text>
+          <rect x="538" y="50" width="104" height="60" rx="10" fill="#141413"/>
+          <text x="590" y="77" text-anchor="middle" font-weight="600" fill="#FAF9F5">Implement</text><text x="590" y="95" text-anchor="middle" fill="#C9B98A" font-size="10.5">agent</text>
+          <rect x="670" y="50" width="104" height="60" rx="10" fill="#fff" stroke="#788C5D" stroke-width="2"/>
+          <text x="722" y="77" text-anchor="middle" font-weight="600">Verify</text><text x="722" y="95" text-anchor="middle" fill="#87867F" font-size="10.5">tests, checks</text>
+          <rect x="802" y="50" width="88" height="60" rx="10" fill="#fff" stroke="#D1CFC5" stroke-width="1.5"/>
+          <text x="846" y="77" text-anchor="middle" font-weight="600">Review</text><text x="846" y="95" text-anchor="middle" fill="#87867F" font-size="10.5">you</text>
+        </g>
+        <g stroke="#87867F" stroke-width="1.5" fill="none">
+          <path d="M114 80 L142 80" marker-end="url(#ar)"/><path d="M246 80 L274 80" marker-end="url(#ar)"/>
+          <path d="M378 80 L406 80" marker-end="url(#ar)"/><path d="M510 80 L538 80" marker-end="url(#ar)"/>
+          <path d="M642 80 L670 80" marker-end="url(#ar)"/><path d="M774 80 L802 80" marker-end="url(#ar)"/>
+        </g>
+        <path d="M722 110 C 722 170, 590 170, 590 112" stroke="#D97757" stroke-width="1.5" fill="none" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+        <text x="656" y="162" font-size="10.5" fill="#D97757" text-anchor="middle">fails? fix and re-check</text>
+        <g font-size="10.5" fill="#87867F"><text x="194" y="36" text-anchor="middle">you approve</text><text x="326" y="36" text-anchor="middle">you approve</text><text x="458" y="36" text-anchor="middle">you approve</text></g>
+      </svg>
+      <p class="caption">Orange boxes are the three documents you read and approve. The dashed loop is where the agent checks its own work against the spec.</p>
+    </div>
+
+    <div class="steps" style="margin-top:36px">
+      <div class="step"><div class="dot-col"><span class="dot">1</span><span class="line"></span></div><div class="sb"><h3>Idea → Requirements</h3><p>Turn your idea into a list of things the product must do, each with a way to check it. No technology yet.</p><div class="tags"><span class="tag you">you lead</span><span class="tag agent">agent drafts &amp; asks questions</span></div></div></div>
+      <div class="step"><div class="dot-col"><span class="dot">2</span><span class="line"></span></div><div class="sb"><h3>Requirements → Design</h3><p>The agent reads your codebase and proposes how to build it: files, data, interfaces, trade-offs. You check it fits your project.</p><div class="tags"><span class="tag agent">agent leads</span><span class="tag you">you approve</span></div></div></div>
+      <div class="step"><div class="dot-col"><span class="dot">3</span><span class="line"></span></div><div class="sb"><h3>Design → Tasks</h3><p>Break the design into small, ordered jobs. Each one ends with a line saying how to prove it works.</p><div class="tags"><span class="tag agent">agent drafts</span><span class="tag you">you skim</span></div></div></div>
+      <div class="step"><div class="dot-col"><span class="dot">4</span><span class="line"></span></div><div class="sb"><h3>Implement + Verify</h3><p>The agent does one task at a time, runs the check, and only moves on when it passes.</p><div class="tags"><span class="tag agent">agent</span></div></div></div>
+      <div class="step"><div class="dot-col"><span class="dot">5</span></div><div class="sb"><h3>Review</h3><p>You compare the result against the requirements. A second agent with fresh context can review first and flag problems.</p><div class="tags"><span class="tag you">you decide</span></div></div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">04</span><h2>The three documents</h2></div>
+    <p class="sec-intro">Plain markdown files. Short on purpose: if you can't read it in two minutes, it's too long.</p>
+    <div class="docs">
+      <div class="doc">
+        <div class="doc-label">requirements.md</div>
+        <div class="doc-body">
+          <h3>What and why</h3>
+          <div class="q">"What must be true when we're done?"</div>
+          <ul>
+            <li>The problem, in two sentences</li>
+            <li>Who it's for</li>
+            <li>A numbered list of requirements</li>
+            <li>For each: <b>acceptance criteria</b>, a check anyone can answer yes or no to</li>
+            <li>What is <i>not</i> included</li>
+          </ul>
+        </div>
+      </div>
+      <div class="doc">
+        <div class="doc-label">design.md</div>
+        <div class="doc-body">
+          <h3>How</h3>
+          <div class="q">"How will we build it here?"</div>
+          <ul>
+            <li>Approach and why it was chosen over alternatives</li>
+            <li>Files and components to add or change</li>
+            <li>Data shapes and interfaces</li>
+            <li>Risks and open questions</li>
+            <li>Which requirement each part serves</li>
+          </ul>
+        </div>
+      </div>
+      <div class="doc">
+        <div class="doc-label">tasks.md</div>
+        <div class="doc-body">
+          <h3>Steps</h3>
+          <div class="q">"What do we do first, second, third?"</div>
+          <ul>
+            <li>A checklist of small tasks, each under an hour of work</li>
+            <li>Ordered so each one builds on the last</li>
+            <li>Each links back to a requirement</li>
+            <li>Each ends with <code>Verify:</code>, the command or check that proves it works</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">05</span><h2>A worked example: dark-mode toggle</h2></div>
+    <p class="sec-intro">The same small feature, carried through all three documents. Notice how each one gets more concrete.</p>
+    <div class="example-grid">
+      <div class="ex-card">
+        <div class="doc-label">requirements.md</div>
+        <div class="doc-body">
+          <p><b>Problem:</b> Users who work at night find the white interface too bright.</p>
+          <div class="ac"><b>REQ-1</b>A user can switch between light and dark theme from the header.</div>
+          <div class="ac"><b>REQ-2</b>The choice is remembered after a page reload.</div>
+          <div class="ac"><b>REQ-3</b>On first visit, the theme follows the operating system setting.</div>
+          <p style="margin-top:10px"><b>Out of scope:</b> custom colours, per-page themes.</p>
+        </div>
+      </div>
+      <div class="ex-card">
+        <div class="doc-label">design.md</div>
+        <div class="doc-body">
+          <ul>
+            <li><b>Approach:</b> CSS variables switched by a <code>data-theme</code> attribute on <code>&lt;html&gt;</code>. Chosen over duplicate stylesheets: one source of colours.</li>
+            <li><b>Storage:</b> <code>localStorage</code> key <code>theme</code> (serves REQ-2).</li>
+            <li><b>Default:</b> read <code>prefers-color-scheme</code> when no key exists (REQ-3).</li>
+            <li><b>Files:</b> <code>theme.css</code>, <code>ThemeToggle</code> component, small <code>theme.ts</code> helper.</li>
+            <li><b>Risk:</b> a flash of the wrong theme on load. Set the attribute in an inline script before first paint.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="ex-card">
+        <div class="doc-label">tasks.md</div>
+        <div class="doc-body">
+          <ul>
+            <li><b>T1</b> Move all colours into CSS variables. <i>(REQ-1)</i><br><code>Verify:</code> app looks identical to before.</li>
+            <li><b>T2</b> Add the dark palette under <code>[data-theme=dark]</code>. <i>(REQ-1)</i><br><code>Verify:</code> setting the attribute by hand turns the page dark.</li>
+            <li><b>T3</b> Write <code>theme.ts</code> to read, save and apply. <i>(REQ-2, REQ-3)</i><br><code>Verify:</code> unit tests pass.</li>
+            <li><b>T4</b> Add the header toggle. <i>(REQ-1)</i><br><code>Verify:</code> click switches theme; reload keeps it.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">06</span><h2>Why agents, specifically, need this</h2></div>
+    <p class="sec-intro">Humans can lean on shared memory and hallway conversations. Agents can't.</p>
+    <details class="ex" open><summary>They forget between sessions</summary><p>A new chat starts blank. A spec file on disk is the memory: point the agent at it and it knows the goal, the decisions and what's already done.</p></details>
+    <details class="ex" open><summary>They fill gaps with confident guesses</summary><p>An agent rarely says "I'm not sure". If the prompt is silent on something, it picks an answer. Writing the answer down removes the guess.</p></details>
+    <details class="ex" open><summary>They can check themselves, if you give them something to check</summary><p>Acceptance criteria and <code>Verify:</code> lines turn "looks right" into a command that passes or fails. The agent can loop until it passes.</p></details>
+    <details class="ex" open><summary>Several agents can work from the same plan</summary><p>One writes requirements, another designs, another builds, another reviews. The spec files are how they hand work to each other, and how you stay in the loop.</p></details>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">07</span><h2>Where you stay in control</h2></div>
+    <p class="sec-intro">You don't need to read code to steer. You need to read three short documents at the right moments.</p>
+    <div class="table c3b">
+      <div class="row"><div class="cell head">Checkpoint</div><div class="cell head">You read</div><div class="cell head">You ask yourself</div></div>
+      <div class="row"><div class="cell"><b>After requirements</b></div><div class="cell"><code>requirements.md</code></div><div class="cell">Is this what I meant? Is anything missing, or something I never asked for? Can I answer yes/no to every criterion?</div></div>
+      <div class="row"><div class="cell"><b>After design</b></div><div class="cell"><code>design.md</code></div><div class="cell">Does it reuse what we already have? Does every part serve a requirement? Are the trade-offs acceptable?</div></div>
+      <div class="row"><div class="cell"><b>After tasks</b></div><div class="cell"><code>tasks.md</code></div><div class="cell">Are the steps small? Does every one have a way to prove it worked?</div></div>
+      <div class="row"><div class="cell"><b>After build</b></div><div class="cell">Results + the diff</div><div class="cell">Does it meet every requirement? Do the checks pass? Anything surprising in the change?</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">08</span><h2>The frameworks, compared</h2></div>
+    <p class="sec-intro">The method is the same everywhere: spec first, code second. The tools differ in how heavy they are, what they produce, and where they live. Summaries are from each project's public docs (checked November 2026); these projects change fast, so confirm install steps in their READMEs.</p>
+    <div class="table c5">
+      <div class="row"><div class="cell head">Framework</div><div class="cell head">What it is</div><div class="cell head">Typical flow</div><div class="cell head">Good fit</div><div class="cell head">Watch out for</div></div>
+      <div class="row">
+        <div class="cell"><b>DIY markdown</b><br><span class="mini">this guide</span></div>
+        <div class="cell">No tool: three files you write with your agent.</div>
+        <div class="cell"><code>requirements.md</code> → <code>design.md</code> → <code>tasks.md</code></div>
+        <div class="cell">Learning the idea; small features; any agent.</div>
+        <div class="cell">You enforce the discipline yourself. Nothing reminds you to review.</div>
+      </div>
+      <div class="row">
+        <div class="cell"><b>GitHub Spec Kit</b><br><span class="mini">github/spec-kit</span></div>
+        <div class="cell">Open-source toolkit from GitHub. A CLI sets up slash commands for your coding agent.</div>
+        <div class="cell"><code>/speckit.constitution</code> (project rules) → specify → clarify → plan → tasks → analyze → implement</div>
+        <div class="cell">New ("greenfield") projects; teams that want fixed, repeatable steps and written project principles.</div>
+        <div class="cell">Many files per feature. Users report the agent sometimes ignores the constitution when generating tasks.</div>
+      </div>
+      <div class="row">
+        <div class="cell"><b>OpenSpec</b><br><span class="mini">Fission-AI/OpenSpec</span></div>
+        <div class="cell">Lightweight, open-source layer built around <em>changes</em> to an existing set of specs.</div>
+        <div class="cell"><code>/opsx:propose</code> → review the plan → <code>/opsx:apply</code> → <code>/opsx:archive</code> (merges the change into <code>openspec/specs/</code>)</div>
+        <div class="cell">Existing codebases; teams who want the specs to stay a living description of the product.</div>
+        <div class="cell">Less structure for design and UX. You decide how thorough each proposal is.</div>
+      </div>
+      <div class="row">
+        <div class="cell"><b>BMAD-METHOD</b><br><span class="mini">bmad-code-org</span></div>
+        <div class="cell">A whole "agile team" of role-playing agents (analyst, product manager, architect, scrum master, developer, QA, UX…).</div>
+        <div class="cell">Analysis → planning (PRD) → architecture → stories → build, each with a named agent, in tracks sized to the project.</div>
+        <div class="cell">Bigger products; people who think in agile roles and want a full process.</div>
+        <div class="cell">Heaviest to learn. Lots of ceremony, which is overkill for small changes.</div>
+      </div>
+      <div class="row">
+        <div class="cell"><b>Kiro</b><br><span class="mini">AWS</span></div>
+        <div class="cell">An IDE (not a scaffolder) with specs built into the editor.</div>
+        <div class="cell">Requirements (user stories with EARS-style acceptance criteria) → design → tasks, driven from the IDE.</div>
+        <div class="cell">Beginners who want a guided, visual experience with no config.</div>
+        <div class="cell">You adopt its editor. The process lives in the product, not in your repo's agent config.</div>
+      </div>
+      <div class="row">
+        <div class="cell"><b>yes-my-lord</b><br><span class="mini">this repo</span></div>
+        <div class="cell">CLI that installs a team of agents and gates for Claude Code, OpenCode or Copilot.</div>
+        <div class="cell">Product → Design → Engineering teams with human gates and automatic check loops. <a href="yes-my-lord-explained.html">Read the guide</a>.</div>
+        <div class="cell">Features that span product, UI and code; people who want review points built in.</div>
+        <div class="cell">The most moving parts. Light changes should use the lowest level.</div>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:22px">
+      <strong>How to choose.</strong> New to all this? Start with DIY markdown for a week. Want ready-made commands in your agent? Spec Kit (greenfield) or OpenSpec (existing code). Want a full agile-team simulation? BMAD. Prefer an IDE that does it for you? Kiro. Want design and review gates in the same pipeline? yes-my-lord. They are not exclusive: they all produce markdown, so you can switch.
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">09</span><h2>Common beginner mistakes</h2></div>
+    <div class="table c3">
+      <div class="row"><div class="cell head">Mistake</div><div class="cell head">Impact</div><div class="cell head">Fix</div></div>
+      <div class="row"><div class="cell">Requirements say "should be fast and nice" with no way to check.</div><div class="cell"><span class="sev high">HIGH</span></div><div class="cell">Write criteria as yes/no checks: "the page loads in under 2 seconds on the test device".</div></div>
+      <div class="row"><div class="cell">Skipping review and letting the agent run all steps at once.</div><div class="cell"><span class="sev high">HIGH</span></div><div class="cell">Stop after requirements and after design. Errors there multiply into every later step.</div></div>
+      <div class="row"><div class="cell">Tasks that are too big ("build the backend").</div><div class="cell"><span class="sev med">MED</span></div><div class="cell">Split until each task is one focused change you could verify in one command.</div></div>
+      <div class="row"><div class="cell">Mixing "what" and "how" in the requirements.</div><div class="cell"><span class="sev med">MED</span></div><div class="cell">Requirements describe behaviour. Technology choices belong in the design.</div></div>
+      <div class="row"><div class="cell">Spec drifts from the code after changes.</div><div class="cell"><span class="sev med">MED</span></div><div class="cell">When the plan changes, update the spec first, then the code. Never the other way round.</div></div>
+      <div class="row"><div class="cell">Writing a 20-page spec for a 10-line fix.</div><div class="cell"><span class="sev low">LOW</span></div><div class="cell">Small change, small spec. For a tiny fix, a prompt is fine.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="num">10</span><h2>Your first spec in 10 minutes</h2></div>
+    <p class="sec-intro">Pick a small feature you actually want. Tick these off as you go (ticks aren't saved if you reload).</p>
+    <ul class="check-list">
+      <li><input type="checkbox" id="c1"><label for="c1">Pick one small feature<span>Something you could describe in one sentence. Avoid "rewrite everything".</span></label></li>
+      <li><input type="checkbox" id="c2"><label for="c2">Write the problem in two sentences<span>Who has it, and what goes wrong today?</span></label></li>
+      <li><input type="checkbox" id="c3"><label for="c3">List 3 to 5 requirements<span>Each one a behaviour, not a technology.</span></label></li>
+      <li><input type="checkbox" id="c4"><label for="c4">Give each one a yes/no acceptance check<span>"A user can… and sees…"</span></label></li>
+      <li><input type="checkbox" id="c5"><label for="c5">Write what is out of scope<span>This is what stops the agent adding extras.</span></label></li>
+      <li><input type="checkbox" id="c6"><label for="c6">Ask the agent to draft the design, then read it<span>"Read requirements.md and write design.md. Don't write code yet."</span></label></li>
+      <li><input type="checkbox" id="c7"><label for="c7">Ask for tasks, each with a Verify line<span>Then say: "Do task 1 only, then stop."</span></label></li>
+    </ul>
+  </section>
+
+  <section id="export">
+    <div class="sec-head"><span class="num">11</span><h2>Starter template</h2></div>
+    <p class="sec-intro">Fill in two fields, then copy the result into a new <code>requirements.md</code>. Give it to your agent and ask it to find the gaps.</p>
+    <div class="tool">
+      <label class="f" for="f-name">Feature name</label>
+      <input type="text" id="f-name" value="dark-mode-toggle">
+      <label class="f" for="f-problem">The problem, in one or two sentences</label>
+      <textarea id="f-problem">Users who work at night find the white interface too bright and have no way to change it.</textarea>
+      <div class="row-btn">
+        <button type="button" id="export-copy">Copy as markdown</button>
+        <span id="export-status" role="status" aria-live="polite"></span>
+      </div>
+      <label class="f" for="export-text">Export text — paste it into the chat or into requirements.md</label>
+      <textarea id="export-text" class="out" readonly spellcheck="false"></textarea>
+    </div>
+  </section>
+
+  <footer>
+    Nothing on this page is saved. If you reload, your ticks and edits are gone, so copy the template before leaving.
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var nameEl = document.getElementById("f-name");
+  var probEl = document.getElementById("f-problem");
+  var ta = document.getElementById("export-text");
+  var status = document.getElementById("export-status");
+
+  function slug(s) {
+    var t = s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return t || "my-feature";
+  }
+
+  function buildExport() {
+    var name = slug(nameEl.value);
+    var problem = probEl.value.trim() || "Describe who has the problem and what goes wrong today.";
+    return [
+      "<!-- → specs/" + name + "/requirements.md -->",
+      "# " + name + " — Requirements",
+      "",
+      "## Problem",
+      problem,
+      "",
+      "## Who it is for",
+      "- (the person who will use this)",
+      "",
+      "## Requirements",
+      "",
+      "### REQ-1: (a behaviour, not a technology)",
+      "**Acceptance criteria**",
+      "- [ ] A user can … and sees …",
+      "- [ ] When … happens, the result is …",
+      "",
+      "### REQ-2: (another behaviour)",
+      "**Acceptance criteria**",
+      "- [ ] …",
+      "",
+      "## Out of scope",
+      "- (things the agent must NOT add)",
+      "",
+      "## Open questions",
+      "- (anything you are unsure about; ask the agent to list gaps here)",
+      ""
+    ].join("\n");
+  }
+
+  function refresh() { ta.value = buildExport(); }
+
+  function fallbackCopy() {
+    ta.focus(); ta.select();
+    try { return document.execCommand("copy"); } catch (e) { return false; }
+  }
+
+  function copy() {
+    refresh();
+    function done(ok) {
+      status.textContent = ok ? "Copied." : "Could not copy automatically. The text is selected, press Ctrl/Cmd+C.";
+      if (!ok) { ta.focus(); ta.select(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(ta.value).then(function () { done(true); }, function () { done(fallbackCopy()); });
+    } else {
+      done(fallbackCopy());
+    }
+  }
+
+  document.getElementById("export-copy").addEventListener("click", copy);
+  nameEl.addEventListener("input", refresh);
+  probEl.addEventListener("input", refresh);
+  refresh();
+})();
+</script>
+</body>
+</html>

@@ -87,7 +87,8 @@ const result = await db.query(query, [userId]);
 - **Missing error handling** — Unhandled promise rejections, empty catch blocks
 - **Mutation patterns** — Prefer immutable operations (spread, map, filter)
 - **console.log statements** — Remove debug logging before merge
-- **Missing tests** — New `backend` code paths without test coverage (not a finding for `frontend` or `config` code)
+- **Missing tests** — New `backend` code paths without test coverage (not a finding for `frontend` or `config` code). Name the specific behavior no test covers; "could use more cases" is not a finding
+- **Test bloat** (MEDIUM) — Tests over 1.5× the task's `_Tests:_` budget with no reason given, near-duplicate cases that should be one parametrized test, or tests of a private helper its public function's tests already cover. The fix is to fold or delete tests; never drop a behavior or a security assertion
 - **Dead code** — Commented-out code, unused imports, unreachable branches
 
 ```typescript
@@ -184,7 +185,7 @@ const usersWithPosts = await db.query(`
 
 ### ub-mode Quality Gates (HIGH)
 
-The implementer already ran these gates and recorded the results (worst CRAP, duplicate count, mutation score) in its `implementation-scores.md` line. Read them there; do not re-run the tools. Run them yourself only when the results are missing or the diff changed after they were recorded, and then on the reviewed files only, passed explicitly (never `--changed`, which means every uncommitted file). Tools are in `$UB_TOOLS_DIR`, default `/home/user/projects/ai/others`; Python needs `pytest`/`coverage` in `.venv` and a `pytest.ini` or `conftest.py`.
+The implementer already ran these gates and recorded the results (worst CRAP, duplicate count, `tests: {added}/{budget}`, mutation score) in its `implementation-scores.md` line. Read them there; do not re-run the tools. Run them yourself only when the results are missing or the diff changed after they were recorded, and then on the reviewed files only, passed explicitly (never `--changed`, which means every uncommitted file). Tools are in `$UB_TOOLS_DIR`, default `/home/user/projects/ai/others`; Python needs `pytest`/`coverage` in `.venv` and a `pytest.ini` or `conftest.py`.
 
 - crapper: flag any function the diff changed or added with CRAP >= 30
 - dryer: flag duplicate pairs with score >= 0.8

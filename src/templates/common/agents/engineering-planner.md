@@ -78,7 +78,7 @@ Format: a numbered checkbox list, at most two levels, for example:
 **Risk, Critical files and test budget.** They decide how much checking a task gets, so set them on every task:
 - `_Risk: high | low_` (default `low`). `high` when the task holds logic that can silently go wrong: parsing, state and IDs, ordering, concurrency or async, data changes, limits and quotas, security, or test infrastructure (fixtures, fakes, helpers other tests depend on). `low` for fixtures of data, contracts, wiring, wording, labels, docs, config and simple UI. The butler gives `high` tasks an ADVERSARIAL review and reviews `low` tasks together, in a group.
 - `_Critical: {files}_` (`backend` tasks only, optional): the files of the task where a wrong mutation would hurt (security, parsing, money, state and IDs, limits). Only these files get the mutator, in the one batch pass. Leave it out when no file qualifies; most tasks have none.
-- `_Tests: {n} ({what they cover})_` (`backend` and `frontend` tasks): the test budget, one test per acceptance criterion plus the edge cases that matter, folding near-identical cases into one parametrized test. The implementer stays inside it unless a real behavior is left uncovered.
+- `_Tests: {n} ({what they cover})_` (`backend` and `frontend` tasks): the test budget, one test per acceptance criterion plus the edge cases that matter, folding near-identical cases into one parametrized test. The implementer stays inside it unless a real behavior is left uncovered. A `backend` or `frontend` task without a `_Tests:_` line is a plan defect: fix it before you finish.
 
 **E2E:** do not plan e2e tests while the project has no deployed environment, unless the user asks.
 
