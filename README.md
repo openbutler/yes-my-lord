@@ -8,6 +8,37 @@ Scaffold production-ready AI agent configs for **Claude Code**, **VS Code + Copi
 bunx yes-my-lord
 ```
 
+### Run it from a clone with `bun link`
+
+If you cloned this repo (or want to try local changes), `bun link` makes the `yes-my-lord` command available in every folder, without publishing anything.
+
+Requirements: [Bun](https://bun.sh) installed, with `~/.bun/bin` on your `PATH`.
+
+```bash
+# 1. Once, inside this repo
+git clone <this-repo-url> yes-my-lord
+cd yes-my-lord
+bun install
+bun link                      # registers the `yes-my-lord` command globally
+
+# 2. Anywhere else
+cd ~/projects/my-app
+yes-my-lord                   # interactive wizard
+yes-my-lord --dry-run         # preview, writes nothing
+yes-my-lord -y -i opencode claude --features rules skills hooks agents
+```
+
+Because the link points at your clone, edits to `src/` and `src/templates/` apply immediately. There is no rebuild step.
+
+To remove it:
+
+```bash
+cd yes-my-lord
+bun unlink
+```
+
+If the shell says `command not found: yes-my-lord`, add Bun's bin folder to your `PATH` (`export PATH="$HOME/.bun/bin:$PATH"` in `~/.zshrc` or `~/.bashrc`) and open a new terminal.
+
 ## Usage
 
 ### Interactive wizard
@@ -61,9 +92,13 @@ yes-my-lord --add rules           # pick which rules to add
 | `--add <feature>` | `-a` | Add individual templates from a feature |
 | `--dry-run` | | Show what would be created without writing |
 | `--force` | `-f` | Overwrite existing files without prompting |
+| `--skip-existing` | | Skip all existing files without prompting |
 | `--global` | `-g` | Install to global IDE config dirs (`~/.claude`, etc.) |
+| `--scope <scope>` | | Install scope: `local` or `global` |
 | `--yes` | `-y` | Accept all defaults (non-interactive) |
-| `--lang <language>` | `-l` | Project language: `typescript`, `python`, `rust`, `go`, `generic` |
+| `--langs <languages...>` | `-l` | Project languages: `typescript`, `python`, `rust`, `go`, `generic` |
+| `--ides <ides...>` | `-i` | IDEs to configure: `claude`, `vscode`, `opencode` |
+| `--features <features...>` | | Features to include: `rules`, `skills`, `hooks`, `agents`, `settings` (default with `-y`: `rules skills hooks`) |
 | `--version` | `-V` | Print version |
 | `--help` | `-h` | Show help |
 
